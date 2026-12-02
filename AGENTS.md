@@ -19,7 +19,8 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 
 - Feature-first folders under `lib/features/<feature>/` with presentation, state and domain layers.
 - Riverpod for state and dependency injection. Override providers in tests.
-- Repositories sit behind interfaces. Implementations use `shared_preferences`.
+- Repositories sit behind interfaces. Implementations use `shared_preferences` (`SharedPreferencesAsync` where appropriate). Do not add other storage packages.
+- Avoid new packages unless the issue requires them. Say why in the PR.
 - Domain logic (filtering, selection, skip rules) is pure Dart with no Flutter imports.
 - Navigation: `NavigationBar` with `IndexedStack` for the three tabs. Push Quest Reveal and Active Quest on top.
 - Quest data: a bundled JSON asset, loaded once at startup and validated against the schema in `PRODUCT.md`.
@@ -31,7 +32,9 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Name files in `snake_case`, classes in `UpperCamelCase`, and private members with a leading underscore.
 - Put no magic values in widgets. Colours, spacing and text styles come from `lib/core/theme/`.
 - Write unit tests for pure logic and widget tests for screens. Mirror the `lib/` structure under `test/`.
-- Persistence tests must use real storage behaviour: write, read back, and restart the store against the same backing file. Do not test persistence with only in-memory fakes.
+- Persistence is verified with integration tests on real device or emulator storage: write, restart the app or store, and read back. Mocked `shared_preferences` is acceptable only for pure serialisation logic.
+- Golden tests compare against approved baselines only. Regenerating a baseline needs the user's approval in the PR.
+- Maps and native persistence behaviour must be verified on a real device before their issues close.
 - Do not add a dependency without stating why in the pull request.
 
 ## Design rules
@@ -55,7 +58,9 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 
 - Run `dart format --set-exit-if-changed .`, `flutter analyze` and `flutter test` before reporting success.
 - Report failing output faithfully. Do not claim success without evidence.
-- Preview builds are produced by CI (x64 runners). The VPS is aarch64 and has no official Flutter SDK; do not assume local Flutter tooling exists there.
+- Flutter builds and tests run in GitHub Actions on x64 runners. The VPS is aarch64 with no official Flutter SDK. Do not install unofficial Flutter SDKs or change VPS infrastructure.
+- Web previews are built on demand (manual workflow trigger), not on every push, to conserve CI usage. They are served privately over Tailscale, never publicly.
+- Issues list their dependencies explicitly. Do not start an issue whose dependencies are open.
 
 ## Git
 

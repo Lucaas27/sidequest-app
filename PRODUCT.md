@@ -41,6 +41,7 @@ Sidequest turns free time into small, memorable adventures. Instead of a directo
 **Features**
 
 - Discover: time, budget and mood filters; "Find a quest" and "Surprise me".
+- **Surprise me:** applies the time and budget filters (unset means any) and ignores mood. It picks one eligible quest at random, excluding session skips and the quest shown immediately before. If nothing is eligible, it shows the same no-match state as Find.
 - Quest Reveal: accept, skip or save.
 - Active quest: one at a time. A Continue Quest card appears on Discover.
 - Skipped quests do not repeat within a session.
@@ -50,7 +51,7 @@ Sidequest turns free time into small, memorable adventures. Instead of a directo
 
 **Navigation:** three tabs (Discover, Saved, Quest Log). Discover is always the launch screen.
 
-**Storage:** local only, via `shared_preferences`.
+**Storage:** local only, via `shared_preferences` (using `SharedPreferencesAsync` where appropriate). Persistence is verified with integration tests on real storage, plus real-device checks.
 
 ## Out of scope (MVP)
 
@@ -94,7 +95,7 @@ Sheets: Replace current quest?, Abandon this quest?
 
 - Which mood tags make up the fixed vocabulary? (Proposed: six to eight.)
 - Are the success measures trackable without analytics in the MVP? If not, we measure them through manual testing with couples.
-- Should the Surprise me button ignore filters entirely, or keep them?
+- Is the Surprise me behaviour above right, or should it ignore time and budget too? (Current definition is in Features; change it only through a decision.)
 
 ## Decisions
 
@@ -111,10 +112,20 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-02 | Urban Adventure visual identity | Contemporary urban lifestyle brand (see DESIGN.md) |
 | 2026-12-02 | Riverpod, shared_preferences, feature-first folders | Testable structure, simple to learn |
 | 2026-12-02 | Build a visual prototype before core logic | Validate the interface early |
+| 2026-12-02 | Urban Adventure replaces the earlier forest/lime direction | Better fit for younger urban audience |
+| 2026-12-02 | Persistence tested with real-storage integration tests (option A) | Catches real platform behaviour that mocks hide |
+| 2026-12-02 | Flutter builds and tests run in GitHub Actions (x64); no unofficial Flutter SDK on the ARM64 VPS | Official toolchain only; VPS infrastructure unchanged |
+| 2026-12-02 | Web previews built on demand and served privately over Tailscale | Conserves CI usage; keeps previews private |
+| 2026-12-02 | Golden tests compare against approved baselines only | Visual changes need explicit review |
+| 2026-12-02 | Surprise me uses time and budget filters, ignores mood, avoids repeats | Predictable, testable behaviour |
+| 2026-12-02 | Maps and native persistence need real-device verification | Emulators and mocks don't cover these |
+| 2026-12-02 | Avoid unnecessary packages and architecture | Keeps the MVP small and learnable |
 
-## Backlog themes
+## Backlog
 
-1. Foundation: theme, navigation, CI and preview workflow.
+Tracked on GitHub with milestones (one per theme below) and labels for type, area, priority and workflow. Dependencies are listed in each issue.
+
+1. Foundation: theme, navigation, CI and on-demand preview.
 2. Visual prototype with sample data (Discover and Quest Reveal).
 3. Dataset and filtering logic.
 4. Active quest and completion.
@@ -122,5 +133,3 @@ Sheets: Replace current quest?, Abandon this quest?
 6. Maps integration.
 7. Full curated dataset.
 8. Polish and accessibility.
-
-Detailed issues are tracked on GitHub once approved.
