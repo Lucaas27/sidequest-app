@@ -1,0 +1,126 @@
+# Sidequest — Product
+
+> Go off script.
+
+## Purpose
+
+Sidequest turns free time into small, memorable adventures. Instead of a directory of places, it decides for you: set your time, budget and mood, and it reveals one quest to accept, skip or save.
+
+## Users
+
+- **Primary (MVP):** younger couples who struggle to decide what to do together.
+- **Later:** solo users, then friend groups.
+- **Test market:** Manchester, UK. The app is not restricted to one city.
+
+## Problems
+
+- Deciding what to do takes longer than doing it.
+- Activity directories give options, not decisions.
+- Ideas are forgotten unless saved somewhere easy to find.
+
+## Core loop
+
+1. Set time, budget and mood on Discover.
+2. Reveal a quest.
+3. Accept, skip or save it.
+4. Complete the accepted quest and see it in the Quest Log.
+
+## Current scope (MVP)
+
+**Quest categories**
+
+- **Anywhere quests:** doable at home or without relying on location.
+- **Explore quests:** open a Google Maps "near me" search. No device location permission and no city selection.
+
+**Quest content**
+
+- Bundled JSON dataset, drafted once by an LLM and manually reviewed.
+- Fields: `id`, `title`, `description`, `category`, `durationMinutes` (range), `costTier` (free / low / medium), `moodTags` (fixed vocabulary), `bonusChallenge` (optional), `mapsQuery` (Explore only).
+- Quests describe a behaviour or a type of place. They never name a specific venue.
+
+**Features**
+
+- Discover: time, budget and mood filters; "Find a quest" and "Surprise me".
+- Quest Reveal: accept, skip or save.
+- Active quest: one at a time. A Continue Quest card appears on Discover.
+- Skipped quests do not repeat within a session.
+- Saved: bookmarked quests.
+- Quest Log: completed quests with completion dates, stored locally.
+- Completion: a single tap. No photos or proof.
+
+**Navigation:** three tabs (Discover, Saved, Quest Log). Discover is always the launch screen.
+
+**Storage:** local only, via `shared_preferences`.
+
+## Out of scope (MVP)
+
+- Accounts, sign-in and cloud sync.
+- Device location and city selection.
+- Photos, reviews and social features.
+- Streaks, badges, points and any gamification.
+- Booking and payments.
+- Dark mode and multi-language support.
+- Solo and friend-group modes.
+
+## Screen inventory
+
+| Screen | Purpose |
+|---|---|
+| Discover | Filters, Find, Surprise me, Continue Quest card |
+| Quest Reveal | Full quest card with Accept, Save, Skip |
+| Active Quest | Quest details, Open in Maps, Complete, Abandon |
+| Completion | Stamp animation, then back to Quest Log |
+| Saved | Bookmarked quests with Start and Remove |
+| Quest Log | Completed quests grouped by month |
+
+Sheets: Replace current quest?, Abandon this quest?
+
+## Edge cases
+
+- **No matches:** explain, and offer one-tap relaxed filters.
+- **Pool exhausted by skips:** explain, and offer to reset the session.
+- **Accept while a quest is active:** ask before replacing the current quest.
+- **Abandon:** confirm first. Abandoned quests are never written to the log.
+- **Maps unavailable:** fall back to the browser version of the search URL.
+- **Quest removed from a later dataset:** saved and logged quests keep their stored copy, so nothing breaks.
+
+## Success measures (initial, to refine)
+
+- Users reach an accepted quest within one minute of opening the app.
+- Users return to Discover within a week of their first completion.
+- Ratio of accepted to skipped quests, by mood and budget.
+
+## Open questions
+
+- Which mood tags make up the fixed vocabulary? (Proposed: six to eight.)
+- Are the success measures trackable without analytics in the MVP? If not, we measure them through manual testing with couples.
+- Should the Surprise me button ignore filters entirely, or keep them?
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-02 | Start with couples; solo and groups later | Clear, narrow first audience |
+| 2026-12-02 | Decision-first, not a directory | Reduces choice fatigue |
+| 2026-12-02 | Bundled JSON dataset, LLM-drafted and manually reviewed | No paid APIs or backend |
+| 2026-12-02 | No venue names in quests | Avoids stale or invented places |
+| 2026-12-02 | Explore quests use a Maps "near me" search | Avoids location permission and paid APIs |
+| 2026-12-02 | Local-only storage, no accounts | Keeps the MVP small |
+| 2026-12-02 | Quest Log records completions only | Honest record, no gamification yet |
+| 2026-12-02 | Manchester as the test market, not a limit | Local knowledge helps curation |
+| 2026-12-02 | Urban Adventure visual identity | Contemporary urban lifestyle brand (see DESIGN.md) |
+| 2026-12-02 | Riverpod, shared_preferences, feature-first folders | Testable structure, simple to learn |
+| 2026-12-02 | Build a visual prototype before core logic | Validate the interface early |
+
+## Backlog themes
+
+1. Foundation: theme, navigation, CI and preview workflow.
+2. Visual prototype with sample data (Discover and Quest Reveal).
+3. Dataset and filtering logic.
+4. Active quest and completion.
+5. Persistence, Saved and Quest Log.
+6. Maps integration.
+7. Full curated dataset.
+8. Polish and accessibility.
+
+Detailed issues are tracked on GitHub once approved.
