@@ -1,9 +1,11 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../discover/presentation/discover_screen.dart';
 import 'tab_placeholder.dart';
 
-/// Root shell with three tabs. Discover is the launch tab.
+/// Root shell with three tabs. Discover is the launch tab and is real;
+/// the other tabs are placeholders for now.
 ///
 /// [IndexedStack] keeps every tab mounted, so each tab keeps its state
 /// when the user switches away and back.
@@ -28,7 +30,10 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: [for (final tab in _tabs) TabPlaceholder(title: tab.label)],
+        children: [
+          const DiscoverScreen(),
+          for (final tab in _tabs.skip(1)) TabPlaceholder(title: tab.label),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

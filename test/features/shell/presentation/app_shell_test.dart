@@ -11,7 +11,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AppShell()));
 
     expect(selectedIndex(tester), 0);
-    expect(find.text('Discover placeholder'), findsOneWidget);
+    expect(find.text('Continue Quest'), findsOneWidget);
     expect(find.text('Saved placeholder'), findsNothing);
   });
 
@@ -25,7 +25,7 @@ void main() {
 
     expect(selectedIndex(tester), 1);
     expect(find.text('Saved placeholder'), findsOneWidget);
-    expect(find.text('Discover placeholder'), findsNothing);
+    expect(find.text('Continue Quest'), findsNothing);
 
     await tester.tap(find.text('Quest Log'));
     await tester.pumpAndSettle();
@@ -37,6 +37,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selectedIndex(tester), 0);
-    expect(find.text('Discover placeholder'), findsOneWidget);
+    expect(find.text('Continue Quest'), findsOneWidget);
   });
 }

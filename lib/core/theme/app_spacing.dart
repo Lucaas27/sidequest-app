@@ -11,4 +11,7 @@ abstract final class AppSpacing {
   static const double screenMargin = 20;
   static const double cardPaddingMin = 16;
   static const double cardPaddingMax = 20;
+
+  /// Outline width for pills and chips.
+  static const double outlineWidth = 1.5;
 }
