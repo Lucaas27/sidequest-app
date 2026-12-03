@@ -26,5 +26,5 @@ ios/build/
 .idea/
 .DS_Store
 
-# Local Claude Code configuration (permissions are machine-specific)
-.claude/
+# Machine-specific Claude Code settings (.claude/settings.json is tracked on purpose)
+.claude/settings.local.json

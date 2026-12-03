@@ -64,6 +64,7 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Run `dart format --set-exit-if-changed .`, `flutter analyze` and `flutter test` before reporting success.
 - Report failing output faithfully. Do not claim success without evidence.
 - Flutter builds and tests run in GitHub Actions on x64 runners. The VPS is aarch64 with no official Flutter SDK. Do not install unofficial Flutter SDKs or change VPS infrastructure.
+- To check CI, run `gh pr checks <n>` first. If it fails with "Resource not accessible by personal access token", the token lacks checks-read access. Do not treat that as missing CI. Verify instead with `gh run list --branch <branch>` and `gh run view <run-id> --json headSha,conclusion,jobs`, and confirm that `headSha` equals the latest commit (`git rev-parse HEAD`).
 - Web previews are built on demand (manual workflow trigger), not on every push, to conserve CI usage. They are served privately over Tailscale, never publicly.
 - Issues list their dependencies explicitly. Do not start an issue whose dependencies are open.
 
