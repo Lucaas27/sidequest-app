@@ -7,6 +7,8 @@ abstract final class AppTheme {
   static ThemeData light() {
     return ThemeData(
       useMaterial3: true,
+      // Fallback for any text slot not explicitly mapped in AppTypography.
+      fontFamily: 'Inter',
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
         primary: AppColors.cobalt,

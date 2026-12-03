@@ -104,7 +104,12 @@ void main() {
     // ignore: deprecated_member_use
     expect(theme.colorScheme.background, AppColors.offWhite);
     expect(theme.colorScheme.surface, AppColors.surface);
-    expect(theme.textTheme, AppTypography.textTheme);
+    // ThemeData merges the supplied text theme over Material defaults, so
+    // compare the mapped slots rather than object equality.
+    expect(theme.textTheme.displayLarge?.fontFamily, 'SpaceGrotesk');
+    expect(theme.textTheme.bodyLarge?.fontFamily, 'Inter');
+    // Unmapped slots fall back to Inter, never the platform default font.
+    expect(theme.textTheme.labelMedium?.fontFamily, 'Inter');
     expect(theme.useMaterial3, isTrue);
   });
 }
