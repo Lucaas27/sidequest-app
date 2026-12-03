@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "preview-start": {
+      "command": "scripts/preview/serve.sh"
+    },
+    "preview-stop": {
+      "command": "scripts/preview/stop.sh"
+    }
+  }
+}
