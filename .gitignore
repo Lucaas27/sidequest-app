@@ -25,3 +25,6 @@ ios/build/
 *.iml
 .idea/
 .DS_Store
+
+# Local Claude Code configuration (permissions are machine-specific)
+.claude/
