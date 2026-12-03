@@ -60,7 +60,7 @@ class PillChoice extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.x1),
                   ],
-                  Text(label, style: labelStyle),
+                  Flexible(child: Text(label, style: labelStyle)),
                 ],
               ),
             ),
