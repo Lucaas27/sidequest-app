@@ -1,0 +1,54 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'tab_placeholder.dart';
+
+/// Root shell with three tabs. Discover is the launch tab.
+///
+/// [IndexedStack] keeps every tab mounted, so each tab keeps its state
+/// when the user switches away and back.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  static const List<_ShellTab> _tabs = [
+    _ShellTab(label: 'Discover', icon: LucideIcons.compass),
+    _ShellTab(label: 'Saved', icon: LucideIcons.bookmark),
+    _ShellTab(label: 'Quest Log', icon: LucideIcons.scroll),
+  ];
+
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          for (final tab in _tabs) TabPlaceholder(title: tab.label),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: [
+          for (final tab in _tabs)
+            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShellTab {
+  const _ShellTab({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
