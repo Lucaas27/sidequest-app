@@ -42,78 +42,82 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
     final bodyStyle = textTheme.bodyLarge?.copyWith(color: AppColors.charcoal);
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.screenMargin),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Go off', style: headline),
-            // Offset second line for the asymmetric headline.
-            Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.x12),
-              child: Text('script.', style: headline),
-            ),
-            const SizedBox(height: AppSpacing.x8),
-            const _SectionLabel(text: 'Time'),
-            const SizedBox(height: AppSpacing.x2),
-            SegmentedSelector(
-              labels: _timeLabels,
-              selectedIndex: _timeIndex,
-              onSelected: _selectTime,
-            ),
-            const SizedBox(height: AppSpacing.x6),
-            const _SectionLabel(text: 'Budget'),
-            const SizedBox(height: AppSpacing.x2),
-            SegmentedSelector(
-              labels: _budgetLabels,
-              selectedIndex: _budgetIndex,
-              onSelected: _selectBudget,
-            ),
-            const SizedBox(height: AppSpacing.x6),
-            const _SectionLabel(text: 'Mood'),
-            const SizedBox(height: AppSpacing.x2),
-            Wrap(
-              spacing: AppSpacing.x2,
-              runSpacing: AppSpacing.x2,
-              children: [
-                for (final tag in MoodTag.values)
-                  PillChoice(
-                    label: _capitalise(tag.wireValue),
-                    selected: _moods.contains(tag),
-                    onTap: () => _toggleMood(tag),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.x8),
-            Wrap(
-              spacing: AppSpacing.x2,
-              runSpacing: AppSpacing.x2,
-              children: [
-                PillButton(label: 'Find a quest', onPressed: () {}),
-                PillButton(
-                  label: 'Surprise me',
-                  variant: PillButtonVariant.accent,
-                  onPressed: () {},
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.x8),
-            // Continue Quest placeholder. Sharp corners, tangerine block.
-            Container(
-              width: double.infinity,
-              color: AppColors.tangerine,
-              padding: const EdgeInsets.all(AppSpacing.cardPaddingMin),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    // Own Material ancestor: the pill controls use InkWell, which needs one.
+    return Material(
+      color: AppColors.surface,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.screenMargin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Go off', style: headline),
+              // Offset second line for the asymmetric headline.
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.x12),
+                child: Text('script.', style: headline),
+              ),
+              const SizedBox(height: AppSpacing.x8),
+              const _SectionLabel(text: 'Time'),
+              const SizedBox(height: AppSpacing.x2),
+              SegmentedSelector(
+                labels: _timeLabels,
+                selectedIndex: _timeIndex,
+                onSelected: _selectTime,
+              ),
+              const SizedBox(height: AppSpacing.x6),
+              const _SectionLabel(text: 'Budget'),
+              const SizedBox(height: AppSpacing.x2),
+              SegmentedSelector(
+                labels: _budgetLabels,
+                selectedIndex: _budgetIndex,
+                onSelected: _selectBudget,
+              ),
+              const SizedBox(height: AppSpacing.x6),
+              const _SectionLabel(text: 'Mood'),
+              const SizedBox(height: AppSpacing.x2),
+              Wrap(
+                spacing: AppSpacing.x2,
+                runSpacing: AppSpacing.x2,
                 children: [
-                  Text('Continue Quest', style: headingStyle),
-                  const SizedBox(height: AppSpacing.x2),
-                  Text('No active quest yet.', style: bodyStyle),
+                  for (final tag in MoodTag.values)
+                    PillChoice(
+                      label: _capitalise(tag.wireValue),
+                      selected: _moods.contains(tag),
+                      onTap: () => _toggleMood(tag),
+                    ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.x8),
+              Wrap(
+                spacing: AppSpacing.x2,
+                runSpacing: AppSpacing.x2,
+                children: [
+                  PillButton(label: 'Find a quest', onPressed: () {}),
+                  PillButton(
+                    label: 'Surprise me',
+                    variant: PillButtonVariant.accent,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.x8),
+              // Continue Quest placeholder. Sharp corners, tangerine block.
+              Container(
+                width: double.infinity,
+                color: AppColors.tangerine,
+                padding: const EdgeInsets.all(AppSpacing.cardPaddingMin),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Continue Quest', style: headingStyle),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text('No active quest yet.', style: bodyStyle),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
