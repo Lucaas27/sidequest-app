@@ -99,9 +99,7 @@ void main() {
     tester,
   ) async {
     _usePhoneSize(tester);
-    await tester.pumpWidget(
-      _app(quest: sampleRevealQuest(title: _longTitle)),
-    );
+    await tester.pumpWidget(_app(quest: sampleRevealQuest(title: _longTitle)));
     await tester.pumpAndSettle();
 
     expect(find.text(_longTitle), findsOneWidget);
