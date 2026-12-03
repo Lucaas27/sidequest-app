@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../quest_reveal/presentation/quest_reveal_route.dart';
+import '../../quests/data/sample_quests.dart';
 import '../../quests/domain/quest_attributes.dart';
 import 'discover_controls.dart';
 
@@ -31,6 +33,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     setState(() {
       if (!_moods.remove(tag)) _moods.add(tag);
     });
+  }
+
+  // Filtering and picking are out of scope (#12, #14): both buttons open
+  // the sample list at its first quest for now.
+  void _openQuestReveal(BuildContext context) {
+    Navigator.of(context).push(
+      questRevealRoute(
+        quests: sampleQuests(),
+        reduceMotion: MediaQuery.disableAnimationsOf(context),
+      ),
+    );
   }
 
   @override
@@ -93,11 +106,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 spacing: AppSpacing.x2,
                 runSpacing: AppSpacing.x2,
                 children: [
-                  PillButton(label: 'Find a quest', onPressed: () {}),
+                  PillButton(
+                    label: 'Find a quest',
+                    onPressed: () => _openQuestReveal(context),
+                  ),
                   PillButton(
                     label: 'Surprise me',
                     variant: PillButtonVariant.accent,
-                    onPressed: () {},
+                    onPressed: () => _openQuestReveal(context),
                   ),
                 ],
               ),
