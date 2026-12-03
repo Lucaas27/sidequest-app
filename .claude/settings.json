@@ -1,6 +1,7 @@
 {
   "permissions": {
     "allow": [
+      "Bash(cd *)",
       "Bash(git fetch origin*)",
       "Bash(git worktree add *)",
       "Bash(git add *)",
@@ -14,11 +15,29 @@
       "Bash(gh pr checks *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
-      "Bash(gh issue close *)"
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view)",
+      "Bash(gh issue list)",
+      "Bash(gh pr list)",
+      "Bash(gh pr view)"
     ],
     "deny": [
       "Bash(gh pr merge *)",
-      "Bash(gh repo delete *)"
+      "Bash(gh pr merge)",
+      "Bash(*pr merge*)",
+      "Bash(gh repo delete *)",
+      "Bash(*repo delete*)",
+      "Bash(*push* --force*)",
+      "Bash(*push* -f*)",
+      "Bash(*push* main)",
+      "Bash(*push* main *)",
+      "Bash(*push* main:*)",
+      "Bash(*push* *:main)",
+      "Bash(*push* *:main *)",
+      "Bash(*push* HEAD:*)",
+      "Bash(*push* --delete*)",
+      "Bash(*push* :*)"
     ]
   }
 }
