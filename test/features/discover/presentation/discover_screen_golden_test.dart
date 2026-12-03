@@ -27,19 +27,23 @@ Widget _app() {
 }
 
 void main() {
-  testWidgets('Discover matches the approved baseline', (tester) async {
-    await _loadAppFonts();
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'Discover matches the approved baseline',
+    (tester) async {
+      await _loadAppFonts();
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_app());
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
 
-    await expectLater(
-      find.byType(DiscoverScreen),
-      matchesGoldenFile('goldens/discover_screen.png'),
-    );
-  }, skip: !_runGoldens);
+      await expectLater(
+        find.byType(DiscoverScreen),
+        matchesGoldenFile('goldens/discover_screen.png'),
+      );
+    },
+    skip: !_runGoldens,
+  );
 }
