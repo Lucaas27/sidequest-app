@@ -11,11 +11,12 @@ enum QuestCategory {
   /// The value stored in the bundled dataset.
   final String wireValue;
 
-  static QuestCategory fromWireValue(String value) => QuestCategory.values
-      .firstWhere(
-        (category) => category.wireValue == value,
-        orElse: () => throw FormatException('Unknown quest category: $value'),
-      );
+  static QuestCategory fromWireValue(String value) {
+    for (final category in values) {
+      if (category.wireValue == value) return category;
+    }
+    throw FormatException('Unknown quest category: $value');
+  }
 }
 
 /// Cost tiers from PRODUCT.md.
@@ -29,10 +30,12 @@ enum CostTier {
   /// The value stored in the bundled dataset.
   final String wireValue;
 
-  static CostTier fromWireValue(String value) => CostTier.values.firstWhere(
-    (tier) => tier.wireValue == value,
-    orElse: () => throw FormatException('Unknown cost tier: $value'),
-  );
+  static CostTier fromWireValue(String value) {
+    for (final tier in values) {
+      if (tier.wireValue == value) return tier;
+    }
+    throw FormatException('Unknown cost tier: $value');
+  }
 }
 
 /// The fixed mood vocabulary from PRODUCT.md. No other tags are allowed.
@@ -50,10 +53,12 @@ enum MoodTag {
   /// The value stored in the bundled dataset.
   final String wireValue;
 
-  static MoodTag fromWireValue(String value) => MoodTag.values.firstWhere(
-    (tag) => tag.wireValue == value,
-    orElse: () => throw FormatException('Unknown mood tag: $value'),
-  );
+  static MoodTag fromWireValue(String value) {
+    for (final tag in values) {
+      if (tag.wireValue == value) return tag;
+    }
+    throw FormatException('Unknown mood tag: $value');
+  }
 }
 
 /// An inclusive duration range in minutes.
