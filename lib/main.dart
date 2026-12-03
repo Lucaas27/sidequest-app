@@ -10,11 +10,7 @@ class SidequestApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Sidequest',
-      home: Scaffold(
-        body: Center(
-          child: Text('Sidequest'),
-        ),
-      ),
+      home: Scaffold(body: Center(child: Text('Sidequest'))),
     );
   }
 }
