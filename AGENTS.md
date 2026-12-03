@@ -21,6 +21,7 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Riverpod for state and dependency injection. Override providers in tests.
 - Repositories sit behind interfaces. Implementations use `shared_preferences` (`SharedPreferencesAsync` where appropriate). Do not add other storage packages.
 - Avoid new packages unless the issue requires them. Say why in the PR.
+- **Material imports (decided, approved by the user):** import Material widgets, theme and colour APIs from `package:material_ui/material_ui.dart`. Never import `package:flutter/material.dart`: it is deprecated on the pinned Flutter 3.50.1 SDK and `flutter analyze` fails on it. `material_ui` is the official standalone Material package, following Flutter's Material and Cupertino decoupling. Cupertino widgets, if ever needed, come from `package:cupertino_ui`. Do not downgrade Flutter to avoid this without the user's approval.
 - Domain logic (filtering, selection, skip rules) is pure Dart with no Flutter imports.
 - Navigation: `NavigationBar` with `IndexedStack` for the three tabs. Push Quest Reveal and Active Quest on top.
 - Quest data: a bundled JSON asset, loaded once at startup and validated against the schema in `PRODUCT.md`.
