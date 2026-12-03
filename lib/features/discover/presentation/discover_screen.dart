@@ -23,9 +23,24 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   int _budgetIndex = 0;
   final Set<MoodTag> _moods = {};
 
+  void _selectTime(int index) => setState(() => _timeIndex = index);
+
+  void _selectBudget(int index) => setState(() => _budgetIndex = index);
+
+  void _toggleMood(MoodTag tag) {
+    setState(() {
+      if (!_moods.remove(tag)) _moods.add(tag);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final headline = textTheme.displayLarge?.copyWith(color: AppColors.cobalt);
+    final headingStyle = textTheme.headlineSmall?.copyWith(
+      color: AppColors.charcoal,
+    );
+    final bodyStyle = textTheme.bodyLarge?.copyWith(color: AppColors.charcoal);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -33,19 +48,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Go off',
-              style: textTheme.displayLarge?.copyWith(color: AppColors.cobalt),
-            ),
+            Text('Go off', style: headline),
             // Offset second line for the asymmetric headline.
             Padding(
               padding: const EdgeInsets.only(left: AppSpacing.x12),
-              child: Text(
-                'script.',
-                style: textTheme.displayLarge?.copyWith(
-                  color: AppColors.cobalt,
-                ),
-              ),
+              child: Text('script.', style: headline),
             ),
             const SizedBox(height: AppSpacing.x8),
             const _SectionLabel(text: 'Time'),
@@ -53,7 +60,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             SegmentedSelector(
               labels: _timeLabels,
               selectedIndex: _timeIndex,
-              onSelected: (index) => setState(() => _timeIndex = index),
+              onSelected: _selectTime,
             ),
             const SizedBox(height: AppSpacing.x6),
             const _SectionLabel(text: 'Budget'),
@@ -61,7 +68,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             SegmentedSelector(
               labels: _budgetLabels,
               selectedIndex: _budgetIndex,
-              onSelected: (index) => setState(() => _budgetIndex = index),
+              onSelected: _selectBudget,
             ),
             const SizedBox(height: AppSpacing.x6),
             const _SectionLabel(text: 'Mood'),
@@ -74,9 +81,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   PillChoice(
                     label: _capitalise(tag.wireValue),
                     selected: _moods.contains(tag),
-                    onTap: () => setState(() {
-                      if (!_moods.remove(tag)) _moods.add(tag);
-                    }),
+                    onTap: () => _toggleMood(tag),
                   ),
               ],
             ),
@@ -102,19 +107,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Continue Quest',
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: AppColors.charcoal,
-                    ),
-                  ),
+                  Text('Continue Quest', style: headingStyle),
                   const SizedBox(height: AppSpacing.x2),
-                  Text(
-                    'No active quest yet.',
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.charcoal,
-                    ),
-                  ),
+                  Text('No active quest yet.', style: bodyStyle),
                 ],
               ),
             ),
@@ -136,11 +131,10 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.labelLarge?.copyWith(color: AppColors.charcoal),
+      style: textTheme.labelLarge?.copyWith(color: AppColors.charcoal),
     );
   }
 }

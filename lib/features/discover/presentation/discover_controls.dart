@@ -22,9 +22,8 @@ class PillChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = selected ? AppColors.surface : AppColors.charcoal;
-    final textStyle = Theme.of(
-      context,
-    ).textTheme.labelLarge?.copyWith(color: foreground);
+    final textTheme = Theme.of(context).textTheme;
+    final labelStyle = textTheme.labelLarge?.copyWith(color: foreground);
 
     return Semantics(
       button: true,
@@ -61,7 +60,7 @@ class PillChoice extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.x1),
                   ],
-                  Text(label, style: textStyle),
+                  Text(label, style: labelStyle),
                 ],
               ),
             ),
@@ -95,6 +94,10 @@ class PillButton extends StatelessWidget {
       PillButtonVariant.accent => (AppColors.tangerine, AppColors.charcoal),
       PillButtonVariant.quiet => (AppColors.transparent, AppColors.charcoal),
     };
+    final isQuiet = variant == PillButtonVariant.quiet;
+    final borderColor = isQuiet ? AppColors.charcoal : fill;
+    final textTheme = Theme.of(context).textTheme;
+    final labelStyle = textTheme.labelLarge?.copyWith(color: foreground);
 
     return Semantics(
       button: true,
@@ -110,9 +113,7 @@ class PillButton extends StatelessWidget {
               color: fill,
               borderRadius: BorderRadius.circular(AppRadii.pill),
               border: Border.all(
-                color: variant == PillButtonVariant.quiet
-                    ? AppColors.charcoal
-                    : fill,
+                color: borderColor,
                 width: AppSpacing.outlineWidth,
               ),
             ),
@@ -121,12 +122,7 @@ class PillButton extends StatelessWidget {
                 horizontal: AppSpacing.x6,
                 vertical: AppSpacing.x3,
               ),
-              child: Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: foreground),
-              ),
+              child: Text(label, style: labelStyle),
             ),
           ),
         ),
