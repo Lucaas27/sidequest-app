@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
+import 'features/shell/presentation/app_shell.dart';
 
 void main() => runApp(const SidequestApp());
 
@@ -13,7 +14,7 @@ class SidequestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Sidequest',
       theme: AppTheme.light(),
-      home: Scaffold(body: Center(child: Text('Sidequest'))),
+      home: const AppShell(),
     );
   }
 }
