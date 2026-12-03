@@ -36,6 +36,7 @@ Sidequest turns free time into small, memorable adventures. Instead of a directo
 
 - Bundled JSON dataset, drafted once by an LLM and manually reviewed.
 - Fields: `id`, `title`, `description`, `category`, `durationMinutes` (range), `costTier` (free / low / medium), `moodTags` (fixed vocabulary), `bonusChallenge` (optional), `mapsQuery` (Explore only).
+- Mood vocabulary (fixed, seven tags): `chilled`, `playful`, `adventurous`, `romantic`, `curious`, `creative`, `energetic`. Any other tag is invalid.
 - Quests describe a behaviour or a type of place. They never name a specific venue.
 
 **Features**
@@ -93,7 +94,6 @@ Sheets: Replace current quest?, Abandon this quest?
 
 ## Open questions
 
-- Which mood tags make up the fixed vocabulary? (Proposed: six to eight.)
 - Are the success measures trackable without analytics in the MVP? If not, we measure them through manual testing with couples.
 - Is the Surprise me behaviour above right, or should it ignore time and budget too? (Current definition is in Features; change it only through a decision.)
 
@@ -116,6 +116,10 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-02 | Persistence tested with real-storage integration tests (option A) | Catches real platform behaviour that mocks hide |
 | 2026-12-02 | Flutter builds and tests run in GitHub Actions (x64); no unofficial Flutter SDK on the ARM64 VPS | Official toolchain only; VPS infrastructure unchanged |
 | 2026-12-02 | Web previews built on demand and served privately over Tailscale | Conserves CI usage; keeps previews private |
+| 2026-12-03 | Mood vocabulary: chilled, playful, adventurous, romantic, curious, creative, energetic | Fixed set for validation and filtering; resolves the open question |
+| 2026-12-03 | Icons: Lucide outline set | Consistent outline style without Material defaults. Package recommended: `lucide_icons_flutter` 4.0.5 (MIT wrapper, Lucide ISC artwork); pending approval before implementation |
+| 2026-12-03 | Preview is temporary and started or stopped on request from Paseo, bound only to the VPS Tailscale address, with no persistent service | Keeps the VPS unchanged; you don't need to SSH in |
+| 2026-12-03 | Issue #4 is labelled device-check (iPhone verification over Tailscale) | Preview must be checked on a real device |
 | 2026-12-02 | Golden tests compare against approved baselines only | Visual changes need explicit review |
 | 2026-12-02 | Surprise me uses time and budget filters, ignores mood, avoids repeats | Predictable, testable behaviour |
 | 2026-12-02 | Maps and native persistence need real-device verification | Emulators and mocks don't cover these |

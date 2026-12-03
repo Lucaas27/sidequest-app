@@ -86,7 +86,8 @@ No shadows. Separation comes from colour blocks and the ticket divider.
 
 - One consistent outline set, stroke width 1.5 to 2, sharp joins.
 - Charcoal by default, cobalt when active.
-- Do not use Material's default icon set without customisation.
+- Do not use Material's default icon set.
+- Use the Lucide outline icon set (decided 2026-12-03). The Flutter package is pending approval; see the decision log in PRODUCT.md.
 
 ## Motion
 
