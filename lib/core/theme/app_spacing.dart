@@ -14,4 +14,9 @@ abstract final class AppSpacing {
 
   /// Outline width for pills and chips.
   static const double outlineWidth = 1.5;
+
+  /// Ticket divider geometry: notch radius, dash length and dash gap.
+  static const double ticketNotchRadius = 10;
+  static const double ticketDash = 6;
+  static const double ticketGap = 4;
 }
