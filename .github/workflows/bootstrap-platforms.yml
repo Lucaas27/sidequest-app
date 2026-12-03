@@ -25,6 +25,7 @@ jobs:
           cache: true
       - run: flutter create --project-name sidequest --org com.lucaas --platforms=android,ios,web .
       - run: flutter pub get
+      - run: dart format .
       - uses: actions/upload-artifact@v4
         with:
           name: platform-scaffold
@@ -38,3 +39,4 @@ jobs:
             .gitignore
             .metadata
             analysis_options.yaml
+            lib
