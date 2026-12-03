@@ -63,9 +63,7 @@ void main() {
 
   testWidgets('reduced motion makes skip instant', (tester) async {
     _usePhoneSize(tester);
-    await tester.pumpWidget(
-      _app(quests: [first, second], reduceMotion: true),
-    );
+    await tester.pumpWidget(_app(quests: [first, second], reduceMotion: true));
 
     final switcher = tester.widget<AnimatedSwitcher>(
       find.byType(AnimatedSwitcher),

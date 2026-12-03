@@ -19,10 +19,7 @@ PageRouteBuilder<void> questRevealRoute({
       return QuestRevealFlow(quests: quests);
     },
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: AppMotion.curve,
-      );
+      final curved = CurvedAnimation(parent: animation, curve: AppMotion.curve);
       return FadeTransition(
         opacity: curved,
         child: SlideTransition(
