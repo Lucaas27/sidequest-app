@@ -28,9 +28,7 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: [
-          for (final tab in _tabs) TabPlaceholder(title: tab.label),
-        ],
+        children: [for (final tab in _tabs) TabPlaceholder(title: tab.label)],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
