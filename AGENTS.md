@@ -12,7 +12,11 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 
 - Do not implement features, create issues or create branches until the user explicitly approves.
 - Discussing an idea is not approval to build it.
-- Merges, deployments and external publishing need explicit approval.
+- Agents never merge. The user merges each pull request on GitHub, after required CI checks pass. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge.
+- Autonomous merging is disabled until branch protection or a ruleset on `main` enforces a required CI check. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review).
+- Close an issue only after its pull request is verified merged (`gh pr view <n> --json state,mergedAt` shows `MERGED`). Never close an issue for an open or unmerged PR.
+- Approval ends when its repository, issue scope, mode or expiry no longer matches. A pause or revoke instruction from the user overrides any approval immediately.
+- Deployments and external publishing need explicit approval.
 - Never grant or assume sudo. Never store or print credentials.
 
 ## Architecture
@@ -65,6 +69,7 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 
 ## Git
 
-- Work on feature branches. Keep commit messages short and in the imperative mood.
+- Work on feature branches named `feature/issue-<number>-<slug>`, each in its own Git worktree. Keep commit messages short and in the imperative mood.
+- Never push to `main` directly, never force push, and never delete a remote branch.
 - Commit author is the user only. Do not add `Co-Authored-By` lines.
 - Do not rewrite published history without asking.
