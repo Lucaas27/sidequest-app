@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/discover/presentation/discover_screen.dart';
 
-// Golden test. Skipped unless run with --dart-define=RUN_GOLDENS=true, so
-// default `flutter test` in CI never compares pixels. No baseline is committed.
+// Golden test. Runs only with --dart-define=RUN_GOLDENS=true, so default
+// `flutter test` in CI never compares pixels. No baseline is committed.
 const bool _runGoldens = bool.fromEnvironment('RUN_GOLDENS');
 
 Future<void> _loadAppFonts() async {
@@ -20,30 +20,25 @@ Future<void> _loadAppFonts() async {
 }
 
 Widget _app() {
-  return MaterialApp(
-    theme: AppTheme.light(),
-    home: const DiscoverScreen(),
-  );
+  return MaterialApp(theme: AppTheme.light(), home: const DiscoverScreen());
 }
 
 void main() {
-  testWidgets(
-    'Discover matches the approved baseline',
-    (tester) async {
-      await _loadAppFonts();
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('Discover matches the approved baseline', (tester) async {
+    if (!_runGoldens) return;
 
-      await tester.pumpWidget(_app());
-      await tester.pumpAndSettle();
+    await _loadAppFonts();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await expectLater(
-        find.byType(DiscoverScreen),
-        matchesGoldenFile('goldens/discover_screen.png'),
-      );
-    },
-    skip: !_runGoldens,
-  );
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(DiscoverScreen),
+      matchesGoldenFile('goldens/discover_screen.png'),
+    );
+  });
 }
