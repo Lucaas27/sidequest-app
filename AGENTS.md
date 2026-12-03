@@ -65,7 +65,8 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Report failing output faithfully. Do not claim success without evidence.
 - Flutter builds and tests run in GitHub Actions on x64 runners. The VPS is aarch64 with no official Flutter SDK. Do not install unofficial Flutter SDKs or change VPS infrastructure.
 - To check CI, run `gh pr checks <n>` first. If it fails with "Resource not accessible by personal access token", the token lacks checks-read access. Do not treat that as missing CI. Verify instead with `gh run list --branch <branch>` and `gh run view <run-id> --json headSha,conclusion,jobs`, and confirm that `headSha` equals the latest commit (`git rev-parse HEAD`).
-- Web previews are built on demand (manual workflow trigger), not on every push, to conserve CI usage. They are served privately over Tailscale, never publicly.
+- Web previews are built on demand (manual workflow trigger), not on every push, to conserve CI usage.
+- A preview is temporary. It is started and stopped on request from Paseo (a configured workspace script), serves only from the VPS Tailscale address, and leaves no persistent service. Never bind a preview to a public interface.
 - Issues list their dependencies explicitly. Do not start an issue whose dependencies are open.
 
 ## Git
