@@ -5,7 +5,9 @@ name: Bootstrap platform folders
 # generated folders are committed.
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [feature/issue-1-scaffold-ci]
+    paths: ['.github/workflows/bootstrap-platforms.yml']
 
 permissions:
   contents: read
