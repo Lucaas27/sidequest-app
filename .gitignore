@@ -25,3 +25,6 @@ ios/build/
 *.iml
 .idea/
 .DS_Store
+
+# Machine-specific Claude Code settings (.claude/settings.json is tracked on purpose)
+.claude/settings.local.json
