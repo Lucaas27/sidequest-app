@@ -22,7 +22,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design direction: new look and feel, principles, action hierarchy | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) | Proposed |
 | Per-screen specifications (six screens) | [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md) | Mixed, labelled per item |
 | Design decisions and rationale | [`docs/DECISIONS.md`](DECISIONS.md) | Mixed, labelled per item |
-| Mockups and visual references | [`docs/design/`](design/README.md) | Placeholder (none yet) |
+| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual approval. None yet |
 | Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved |
 
 Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.

@@ -17,6 +17,15 @@ This document describes how Sidequest should look and behave visually. Exact tok
 | Current colour, type, spacing and motif tokens | Existing implementation (see `DESIGN.md`) |
 | Lucide outline icon set | Approved (decision log, 2026-12-03); package approval pending in `PRODUCT.md` |
 
+## Prototypes and production rules
+
+This section is the single source for how proposed designs relate to the app. Other documents point here.
+
+- **Prototypes may be created before visual approval.** Proposed concepts and isolated design prototypes live under `docs/design/` (or `design/`). They are separate from the Flutter app and are not imported by it. Their purpose is to give the user something concrete to review.
+- **Prototypes may challenge existing constraints.** The Designer may challenge the current visual rules inside prototypes, including imagery, colours, typography, shapes, gradients and shadows.
+- **Production rules stay in force.** The rules in `DESIGN.md` and the design rules in `AGENTS.md` apply to the Flutter app until the user explicitly approves a replacement direction.
+- **No production implementation without approval.** A proposed design is not built into the Flutter app until the user approves it. Approval is logged in `DECISIONS.md`, and `DESIGN.md` and `AGENTS.md` are updated in the same pull request as the implementation.
+
 ## Direction
 
 **Proposed.** Sidequest should feel like a premium, editorial lifestyle product: bold, warm and playful for adults. Its personality should come from confident type, intentional colour and strong visual moments, not from clutter or decoration.
@@ -64,13 +73,13 @@ This document describes how Sidequest should look and behave visually. Exact tok
 - Consistent spacing and components.
 - Accessible contrast and touch targets (see `DESIGN.md` for the minimum sizes that apply now).
 - Meaningful visual content: imagery and graphic compositions should say something about the quest.
-- Mobile first. Light theme only in the MVP.
+- Mobile first. Production rules for the MVP, including light theme only, are in `AGENTS.md`.
 
 ## Things to avoid
 
-**Proposed:** gradients, shadows, emojis in the UI, default Material styling, generic stock imagery, and any feature that adds complexity without helping the user decide.
+**Proposed:** generic stock imagery, and any feature that adds complexity without helping the user decide.
 
-Note: `AGENTS.md` and `DESIGN.md` currently forbid gradients and shadows. Those rules stay in force until the user approves a change.
+Gradients, shadows, emojis and default Material styling are production rules in `AGENTS.md`. They apply to the Flutter app. Prototypes may explore them (see [Prototypes and production rules](#prototypes-and-production-rules)).
 
 ## Open questions for the user
 

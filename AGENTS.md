@@ -42,15 +42,19 @@ Guidance for AI agents and contributors working on Sidequest. Before changing an
 - Maps and native persistence behaviour must be verified on a real device before their issues close.
 - Do not add a dependency without stating why in the pull request.
 
-## Design rules
+## Design rules (production Flutter app)
+
+These rules apply to the Flutter app. Proposed prototypes under `docs/design/` are not bound by them, and may challenge them (see "Prototypes and production rules" in `docs/DESIGN_DIRECTION.md`). The rules stay in force until the user explicitly approves a replacement.
 
 - Follow `DESIGN.md` exactly. Use Space Grotesk for headlines and Inter for body and UI text.
 - Use only the tokens in `DESIGN.md`. Do not introduce new colours.
 - Tangerine is never text on off-white. Never place white text on tangerine.
 - No gradients, no shadows, no emojis in the UI, no default Material styling.
+- No imagery in the MVP.
 - Sharp corners for cards and editorial blocks; rounded controls.
 - Maximum one sticker and one arrow per screen.
 - Light theme only in the MVP.
+- Proposed designs are not implemented in the app without the user's approval. Approval updates `DESIGN.md` and this section in the same pull request.
 
 ## Documentation rules
 
