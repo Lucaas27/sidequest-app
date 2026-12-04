@@ -6,7 +6,7 @@ class FeedCategory {
   const FeedCategory(this.label, this.icon, this.matches);
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final bool Function(String category) matches;
 }
 
@@ -44,9 +44,11 @@ bool _isCozyNight(String category) =>
 
 /// Category pills on the Map Explorer. There is no Cozy night category in the
 /// data, so it matches Music or Food and drink.
+/// Icons follow the Stitch map_explorer pills: none on All spots, kayak for
+/// Outdoors and album for Cozy night. Explore's chips are unchanged.
 const List<FeedCategory> mapCategories = [
-  allSpots,
+  FeedCategory('All spots', null, _isAll),
   creative,
-  outdoors,
-  FeedCategory('Cozy night', LucideIcons.moon, _isCozyNight),
+  FeedCategory('Outdoors', LucideIcons.kayak, _isOutdoors),
+  FeedCategory('Cozy night', LucideIcons.album, _isCozyNight),
 ];

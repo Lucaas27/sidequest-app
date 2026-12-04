@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
@@ -84,13 +85,21 @@ void main() {
     await pumpMap(tester);
 
     expect(find.byType(MapPricePin), findsNWidgets(4));
-    for (final label in ['All spots', 'Creative', 'Outdoors', 'Cozy night']) {
-      final pill = find.byKey(Key('map-category-$label'));
+    final icons = {
+      'All spots': null,
+      'Creative': LucideIcons.palette,
+      'Outdoors': LucideIcons.kayak,
+      'Cozy night': LucideIcons.album,
+    };
+    for (final entry in icons.entries) {
+      final pill = find.byKey(Key('map-category-${entry.key}'));
       expect(pill, findsOneWidget);
-      expect(
-        find.descendant(of: pill, matching: find.byType(Icon)),
-        findsOneWidget,
-      );
+      final icon = find.descendant(of: pill, matching: find.byType(Icon));
+      if (entry.value == null) {
+        expect(icon, findsNothing);
+      } else {
+        expect(tester.widget<Icon>(icon).icon, entry.value);
+      }
     }
     expect(find.text('\$42'), findsOneWidget);
     expect(
