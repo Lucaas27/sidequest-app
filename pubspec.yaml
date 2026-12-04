@@ -18,6 +18,8 @@ dependencies:
   url_launcher: ^6.3.0
   # Stores the Profile preferences on the device (approved 2026-12-04, issue #65).
   shared_preferences: ^2.5.6
+  # Google map for Map Explorer when a key is configured (approved 2026-12-04, issue #66).
+  google_maps_flutter: ^2.20.1
 
 dev_dependencies:
   flutter_test:
