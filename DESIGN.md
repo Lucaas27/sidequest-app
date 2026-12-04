@@ -75,7 +75,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 ## Components (from the Stitch screens)
 
 - **Search bar:** full pill, leading search icon, trailing filter icon button. Text: "San Francisco · Under $50 · Any mood" (location, budget, mood summary).
-- **Category chips:** full pill, icon plus label. "All spots" is selected (dark brown fill).
+- **Category chips:** full pill, icon plus label. "All spots" is selected (dark brown fill). The feed offers four: All spots, Creative, Outdoors, Food and drink. "Creative" is not a data category: it matches activities in the Craft and Music categories.
 - **Filter summary chips:** teal `secondary-container` fill, e.g. "Within 2 mi", "Under $45".
 - **Quiz prompt card:** tonal card with a short prompt and a red "Take quiz" pill button.
 - **Activity card:** 20 px radius, image on top with a category tag (pill, top-left) and a favourite button (white circle, top-right); below: title (title-lg), meta line (distance, neighbourhood, group size), price (`$42 / person`) and a status line (spots left, time, open until).

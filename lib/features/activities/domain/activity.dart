@@ -17,6 +17,7 @@ class Activity {
     required this.duration,
     required this.groupSize,
     required this.priceDollars,
+    required this.rating,
     required this.statusLine,
     required this.imageAsset,
     required this.hostName,
@@ -32,6 +33,7 @@ class Activity {
   final Duration duration;
   final int groupSize;
   final double priceDollars;
+  final double rating;
   final String statusLine;
 
   /// Asset path under `assets/images/`.

@@ -10,6 +10,7 @@ Future<void> pumpShell(WidgetTester tester, {double width = 390}) async {
   await tester.pumpWidget(
     MaterialApp(theme: AppTheme.light(), home: const AppShell()),
   );
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -43,7 +44,8 @@ void main() {
     expect(texts, labels);
     expect(labelColor(tester, 'Explore'), primary);
     expect(labelColor(tester, 'Saved'), isNot(primary));
-    expect(find.text('Explore placeholder'), findsOneWidget);
+    expect(find.text('Explore placeholder'), findsNothing);
+    expect(find.text('All spots'), findsOneWidget);
   });
 
   testWidgets('tapping each tab selects it and shows its placeholder', (
@@ -52,7 +54,7 @@ void main() {
     await pumpShell(tester);
     final primary = AppTheme.light().colorScheme.primary;
 
-    for (final label in labels) {
+    for (final label in labels.skip(1)) {
       await tester.tap(
         find.descendant(
           of: find.byType(InkResponse),
@@ -63,7 +65,7 @@ void main() {
 
       expect(labelColor(tester, label), primary);
       expect(find.text('$label placeholder'), findsOneWidget);
-      for (final other in labels.where((l) => l != label)) {
+      for (final other in labels.skip(1).where((l) => l != label)) {
         expect(labelColor(tester, other), isNot(primary));
         expect(find.text('$other placeholder'), findsNothing);
       }
