@@ -702,7 +702,7 @@ def cmd_queue():
 
 def delete_merged_branch(job):
     """Delete the job's remote branch after its PR merged. An adopted PR's branch
-    is kept: AGENTS.md allows deleting only the factory's own branches."""
+    is kept: CLAUDE.md (Branch deletion) allows deleting only the factory's own branches."""
     if job.get("adopted"):
         return
     # GitHub may already have deleted the branch on merge.

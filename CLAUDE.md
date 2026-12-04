@@ -1,14 +1,15 @@
 # CLAUDE.md
 
 Guidance for Claude Code and the software factory working in this repository.
-This file is the authoritative project instruction set. `AGENTS.md` is deleted
-in the working tree; its committed version still holds older rules that this
-file supersedes (listed under "Superseded rules" below).
+This file is the authoritative project instruction set. `AGENTS.md` was removed
+from `main` on 2026-12-04 (commit `32beb88`). This file is now the only tracked
+source for factory execution and the delegation. The older rules it supersedes
+are listed under "Superseded rules" below.
 
 ## Authority for factory execution
 
 The tracked instructions are the authority for factory execution: this file, and
-the committed `AGENTS.md` where this file doesn't speak. Legacy Paseo and ChatGPT
+the other tracked project docs it names. Legacy Paseo and ChatGPT
 delegation (`docs/COORDINATION.md` and the host's `~/.agents` protocol) governs
 only that channel. It doesn't govern factory jobs, and nothing in this setup
 changes Paseo or VPS configuration.
@@ -23,8 +24,9 @@ The factory asks the user only for:
 
 - **Reserved decisions:** golden baseline regeneration, production licensing
   choices (imagery, fonts), and new dependencies.
-- **Genuine device checks** that browser testing cannot show. These are recorded
-  as UNVERIFIED and escalate.
+- **Native-device checks** for a specific behaviour that the local tools cannot
+  establish. The request names the behaviour and the missing evidence. See
+  "Verification rules" below.
 - **Genuine blockers:** a required check it can't fix, a merge conflict it can't
   resolve, or a missing tool. It reports the blocker and stops that job.
 
@@ -73,11 +75,26 @@ Verified on 2026-12-04 with port 5199: the server answered after about 6 seconds
 and agent-browser saved a screenshot of the Discover screen. Ports come from the
 factory (base 5100, step 10).
 
-**What browser testing cannot show.** iPhone-specific behaviour: safe areas,
-real touch targets, scroll feel and device rendering. A review that depends on
-these is recorded as UNVERIFIED in the review or decision file. It is never
-marked as verified, and it is never waived silently. Such checks escalate for a
-person (see the approver's rules).
+**Mobile viewports (2026-12-04).** The UI and UX reviewers test at representative
+iPhone viewport sizes (375, 390 and 430 CSS px) with agent-browser. They inspect
+screenshots, exercise every interaction, and check safe-area handling in the
+code (`env(safe-area-inset-*)`). That is the acceptance evidence for visual and
+interaction work. Actual iPhone Safari rendering, touch feel and device fonts are
+not shown by these tools. A review that makes a claim about them must say it is
+unverified and name the evidence needed.
+
+## Verification rules (2026-12-04)
+
+- Before escalating a verification task, check whether the current local tools
+  can perform it. Historical VPS limitations are not current blockers.
+- UI and UX reviewers own browser-based visual and interaction verification.
+  Require a human or a physical device only for a specific behaviour the
+  available tools cannot establish. Name the behaviour and the missing evidence
+  precisely.
+- Acceptance changes are recorded on the issue and in this file. Obsolete gates
+  are removed from the active rules, not left in parallel.
+- The mandatory personal iPhone review for prototypes came from the VPS workflow.
+  It is superseded for this repository (see "Superseded rules").
 
 ## Software factory
 
@@ -92,6 +109,13 @@ Each job works in its own git worktree, a full checkout of the repo at
 read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
 The Dart analyzer already ignores them (checked 2026-12-04).
 
+### Branch deletion
+
+The factory never deletes a remote branch except its own `factory/<job-id>` branch,
+and only after that job's PR merges or is rejected. It never deletes an adopted
+PR's branch. This restates the 2026-12-04 exception that was in the removed
+`AGENTS.md`.
+
 ### Queue rules (enforced in `factory/bin/job`)
 
 - **Excluded:** `excluded_issues` in `factory/config.json`. Issue #48, the
@@ -100,7 +124,8 @@ The Dart analyzer already ignores them (checked 2026-12-04).
   allowed the factory to resolve #9 (see "Delegation"). The mechanism stays for
   future holds. A resume message never releases a hold.
 - **Manual gates:** issues labeled `device-check` or `golden` are never started
-  by the factory. A person runs those gates.
+  by the factory. A person runs those gates. `device-check` is for native-device
+  work only (see "Verification rules").
 - **Dependencies:** a line `Depends on: #N` in the issue body. The issue waits
   until each named issue is closed.
 - **Existing PRs:** an issue whose open PR already closes it is blocked as a new
@@ -131,8 +156,9 @@ Recorded from the user's direct instructions on 2026-12-04.
 - The factory may release #11 when its dependencies are satisfied. Both are
   listed under "Held" above as released.
 - **Still reserved to the user:** golden baseline regeneration, production
-  licensing choices (imagery, fonts), new dependencies, and genuine device checks
-  (see "Visual preview and visual review").
+  licensing choices (imagery, fonts), new dependencies, and native-device checks
+  for a specific behaviour the local tools cannot establish (see "Verification
+  rules").
 - Manual gates (`device-check`, `golden`) need a person.
 
 Also reserved to the user, as before: changes to these instructions and to the
@@ -140,8 +166,8 @@ delegation itself. A GitHub comment never creates or changes a delegation.
 
 ## Superseded rules
 
-The committed `AGENTS.md` (and the tracked docs that repeat it) still say the
-following. This file supersedes them:
+The removed `AGENTS.md` (and the tracked docs that repeat it) said the following.
+This file supersedes them:
 
 - "Do not implement features... until the user explicitly approves" and "Proposed
   designs are not implemented in the app without the user's approval": the
@@ -153,10 +179,13 @@ following. This file supersedes them:
   designs it. The user chose this during install.
 - "Commit author is the user only. Do not add Co-Authored-By lines": still in
   force for commits in this repository.
+- Mandatory personal iPhone review of prototypes, carried over from the VPS
+  workflow: replaced on 2026-12-04 by browser verification from the UI and UX
+  reviewers (see "Verification rules").
 
 The tracked docs that repeated these rules were updated on 2026-12-04, in the same
-PR: `AGENTS.md`, `docs/COORDINATION.md`, `docs/DECISIONS.md`, `docs/README.md` and
-`PRODUCT.md`. Each superseded rule there is struck through or marked "Superseded"
+PR: `docs/COORDINATION.md`, `docs/DECISIONS.md`, `docs/README.md` and `PRODUCT.md`
+(and `AGENTS.md`, now removed). Each superseded rule there is struck through or marked "Superseded"
 with its replacement beside it. If the two ever disagree again, this file wins
 for the factory and the delegation.
 
@@ -175,5 +204,6 @@ for the factory and the delegation.
 - Agent checklists have a "This project" section in intake, reviewer-security,
   reviewer-ui, reviewer-ux and approver.
 - The factory tests run from `factory/checks.sh`.
-- Adoption of PR #43 for issue #41 is planned for after this installation merges.
-  Not done yet. The iPhone-specific check for #41 must be recorded as UNVERIFIED.
+- PR #43 for issue #41 was adopted as job 001 on 2026-12-04. Its personal iPhone
+  check was replaced by local browser verification (see "Verification rules").
+  Actual iPhone Safari behaviour is recorded as unverified.

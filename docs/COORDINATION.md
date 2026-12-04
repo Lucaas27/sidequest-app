@@ -1,8 +1,8 @@
 # Coordination with ChatGPT (Sidequest)
 
-**Scope (2026-12-04):** this file governs only the Paseo and ChatGPT channel. Software factory execution is governed by the tracked instructions, `CLAUDE.md` and `AGENTS.md`. Nothing in this file changes factory jobs, and the factory does not read this file as authority.
+**Scope (2026-12-04):** this file governs only the Paseo and ChatGPT channel. Software factory execution is governed by the tracked instructions in `CLAUDE.md`. Nothing in this file changes factory jobs, and the factory does not read this file as authority.
 
-**Status: Approved by the user on 2026-12-04 for activation.** Takes effect only when the global protocol (`~/.agents/coordination.md`) is installed and verified and the local delegation record exists on the host. Until then, the Product Manager fails closed: it does not act on ChatGPT coordination, and the rules in `AGENTS.md` are the only rules in force.
+**Status: Approved by the user on 2026-12-04 for activation.** Takes effect only when the global protocol (`~/.agents/coordination.md`) is installed and verified and the local delegation record exists on the host. Until then, the Product Manager fails closed: it does not act on ChatGPT coordination, and the tracked instructions in `CLAUDE.md` and `DESIGN.md` are the rules in force.
 
 ## Delegation summary (non-authoritative mirror)
 
@@ -74,9 +74,9 @@ Paseo agents never merge. A PR is merged by the user, or by ChatGPT under a vali
 
 A merge never bypasses a failing check or a manual gate (`device-check`, `golden`). The software factory's approver is not a Paseo agent. It merges the PRs it approves, under `CLAUDE.md` (user decision, 2026-12-04).
 
-## AGENTS.md changes applied on activation
+## AGENTS.md changes applied on activation (historical)
 
-These changes are applied in `AGENTS.md` by the activation PR. The wording below matches `AGENTS.md`.
+These changes were applied in `AGENTS.md` by the activation PR, which was removed from `main` on 2026-12-04. The wording below is kept as history.
 
 - Approval rules, first bullet: "Do not implement features, create issues or create branches until the user explicitly approves, or until ChatGPT authorises it under a recorded delegation covering this repository and scope."
 - Approval rules, merge bullet: "Paseo agents never merge. The user, or ChatGPT under a recorded delegation and the conditions in `docs/COORDINATION.md`, merges after required CI passes. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review)."
