@@ -102,6 +102,19 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
     );
   }
 
+  /// Skip records no answer for the current step, then moves on.
+  void _skip() {
+    switch (_step) {
+      case 0:
+        _moods.clear();
+      case 1:
+        _budget = null;
+      default:
+        _distance = null;
+    }
+    _next();
+  }
+
   void _next() {
     if (_step < _stepCount - 1) {
       setState(() => _step++);
@@ -230,7 +243,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
             child: ExcludeSemantics(
               child: InkWell(
                 key: const Key('quiz-skip'),
-                onTap: _next,
+                onTap: _skip,
                 borderRadius: BorderRadius.circular(AppRadii.full),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
