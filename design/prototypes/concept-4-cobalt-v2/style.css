@@ -11,6 +11,7 @@ body[data-variant=b] {
 [data-mark=door] .door-mark { display: block; }
 
 #app { padding-top: env(safe-area-inset-top); }
+.prototype-tools + #app { padding-top: 0; }
 h1:focus:not(:focus-visible) { outline: none; }
 .launch {
   position: relative; isolation: isolate; overflow: hidden;
