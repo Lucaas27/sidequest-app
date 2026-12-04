@@ -82,3 +82,30 @@ Until every photo row is *Cleared* or replaced, the shipped app must not use any
 2. Decide the trademark position for the name and the marks, with a search if needed.
 3. Read the Unsplash guidelines and the Google Fonts licence page, neither of which has been read.
 4. Check the source links and authors on the Unsplash site before any clearance.
+
+## Update 2026-12-04: Stitch design and replacement photos
+
+- **Fonts (cleared, SIL OFL 1.1):** `DMSans[opsz,wght].ttf`, `HankenGrotesk[wght].ttf`, `DMMono-Regular.ttf`, `DMMono-Medium.ttf`, with licence texts `OFL-DMSans.txt`, `OFL-HankenGrotesk.txt`, `OFL-DMMono.txt` in `assets/fonts/`. Inter and Space Grotesk stay for now.
+- **Logo:** `design/brand/sidequest-loop.svg` is repository-authored. Trademark clearance is open.
+- **Stitch screen images:** hosted on Google's image CDN, no licence on record. Not used in the app.
+- **Host avatars:** initials only, no portraits.
+
+## Unsplash replacement photos (accepted 2026-12-04)
+
+Downloaded through the Unsplash API with the user's access key (the key is kept outside the repo). Each download used the API's download trigger. Each photo was checked by eye for recognisable people, legible trademarks and artworks before it was accepted. Licence: Unsplash License (no attribution required; credits kept here as a courtesy).
+
+| File in `assets/images/` | Unsplash id | Photographer | Use | Check result |
+|---|---|---|---|---|
+| `pottery-wheel.jpg` | `_g41T51ECR4` | Tuan Nguyen | Activity cards and detail hero for the pottery activity | Hands only, no face, no legible marks. Accepted. |
+| `listening-bar.jpg` | `UaSpWm8pTOc` | Dorien Monnens | Listening bar activity | No people. Background lettering is blurred and not legible. The turntable is an unbranded product in frame. Accepted. |
+| `pour-over.jpg` | `a0v-gPTSopg` | Marie G. | Coffee and pastry activity | No people, no legible marks. Accepted. |
+| `lake-mountains.jpg` | `tYFGrdP1jrc` | Katelyn G | Kayak and waterside activity (the Stitch kayak card) | No people. The right edge held a kayak hull with small lettering, so the file is cropped to 900 px wide, which removes it. Accepted as a waterside scene; it does not show a kayak. |
+
+Rejected:
+- `PuvcYLKXLQg` (kayak racks): legible brand names on the kayaks (PERFECT, HALAO, BORNEO). Excluded by Terms §5.
+- `dvuHNTJxIsg` (espresso): a red label on the machine is partly legible. Not used.
+
+Still open:
+- No kayak photo without people or brands has been found.
+- The Stitch photos on Google's CDN stay excluded (above).
+- The Loop mark and the name "Sidequest" still need trademark clearance.
