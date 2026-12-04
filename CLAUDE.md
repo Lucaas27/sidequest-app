@@ -207,3 +207,21 @@ for the factory and the delegation.
 - PR #43 for issue #41 was adopted as job 001 on 2026-12-04. Its personal iPhone
   check was replaced by local browser verification (see "Verification rules").
   Actual iPhone Safari behaviour is recorded as unverified.
+
+## Codex Factory adapter
+
+Codex may run the same pipeline with `$factory-codex run <issue>` using
+`.agents/skills/factory-codex/SKILL.md`. `$factory-codex status` is read-only.
+It reuses the project's queue, gates, role bodies, adoption protections and
+merge authorization. Codex subagents inherit their parent model; the Claude
+model strings in routing are not Codex model assignments. Claude transcript
+cost estimates exclude Codex usage.
+
+Use only one orchestrator per job/worktree. A handoff requires explicitly
+stopping the previous orchestrator and its workers; saved job timestamps do
+not establish process liveness. Keep the user's queue pauses and visual-feedback
+gates across providers. Do not use a provider switch to bypass them.
+
+The adapter does not change Claude's runtime or install its Stop hook in Codex.
+Codex's parent runs the shared gate explicitly after each builder round.
+No existing jobs are migrated merely by installing the adapter.
