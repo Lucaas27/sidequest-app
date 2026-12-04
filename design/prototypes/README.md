@@ -1,0 +1,15 @@
+# Sidequest prototypes
+
+**Proposed.** Open [the comparison page](index.html) from a browser or at the root of the private Tailscale preview when the Product Manager starts it. The top controls switch the concept and show the same sample quest across all six screens. Tap **Open full screen** to try the selected concept on its own.
+
+- [Editorial lifestyle](concept-1-editorial/index.html) opens like a small lifestyle magazine. Filters unfold below the main action.
+- [Urban adventure](concept-2-urban/index.html) uses route graphics and mission tickets. Filters stay on the page.
+- [Modern discovery](concept-3-discovery/index.html) uses a scene as the invitation and opens filters in a bottom sheet.
+
+Try setting a time, budget and mood, then tap **Find a quest**. **Surprise me** uses time and budget. Save and skip a quest, then open Saved to check the bookmark. Accept a quest to see its active state. Save, active and completion state are kept in memory until reload and are independent for each concept.
+
+The prototypes run from static files with relative paths and use the same nine local quests. See the [design notes and asset inventory](../../docs/design/EXPLORATION.md).
+
+## iPhone review
+
+**Proposed.** Open the comparison at 375, 390 and 430 CSS px widths where devices are available. Check that the switcher sits below the notch, the frame scrolls to the last action, and the Discover and Reveal titles stay readable. Open each concept full screen, test all three filter controls and try Save, Skip and Accept. In Modern, open and dismiss the filter sheet and check that it scrolls independently. Rotate once to verify the landscape insets.
