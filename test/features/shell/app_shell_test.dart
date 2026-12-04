@@ -64,7 +64,7 @@ void main() {
       await tester.pump();
 
       expect(labelColor(tester, label), primary);
-      final isPlaceholder = label != 'Saved';
+      final isPlaceholder = label == 'Mood Quiz';
       expect(
         find.text('$label placeholder'),
         isPlaceholder ? findsOneWidget : findsNothing,

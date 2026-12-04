@@ -18,5 +18,6 @@ Add new entries at the top. Once a proposal is approved, change its status and a
 | 2026-12-04 | Proposed | Quest Reveal gets a strong visual treatment (photo, illustration or graphic composition) with category-specific treatments rather than per-quest art. | Makes the signature moment memorable without hand-made art for each quest. Requires a decision on imagery (see `DESIGN_DIRECTION.md`). Imagery licensing stays with the user (top row). |
 | 2026-12-04 | Proposed | Saved, Active Quest, Quest Completion and Quest Log describe long-term visual direction only. | Keeps future intent visible without expanding MVP scope. |
 | 2026-12-03 | Approved | Icons: Lucide outline set. | Consistent outline style without Material defaults. Package approval is still pending (see `PRODUCT.md`). |
+| 2026-12-04 | Approved | `shared_preferences` (via `SharedPreferencesAsync`) stores the Profile preferences, approved on #65. Nothing else is persisted yet. | Keeps the Location services and Weekend event alerts toggles across restarts, with no backend or accounts. |
 
 Approved product vision decisions (2026-12-04) are recorded in the `PRODUCT.md` decision log, with the full text in `PRODUCT_VISION.md`. They are not repeated here.
