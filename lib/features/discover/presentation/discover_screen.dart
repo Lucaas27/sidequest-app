@@ -79,11 +79,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Go off', style: headline),
-                    // Offset second line for the asymmetric headline.
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.x12),
-                      child: Text('script.', style: headline),
-                    ),
+                    Text('script.', style: headline),
                     const SizedBox(height: AppSpacing.x6),
                     const _SectionLabel(text: 'Time', color: AppColors.paper),
                     const SizedBox(height: AppSpacing.x2),
