@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` and `DESIGN.md` before changing anything user-facing.
+Guidance for AI agents and contributors working on Sidequest. Before changing anything user-facing, read the reading list for your role in the "Documentation rules" section below. The documentation index is `docs/README.md`.
 
 ## Project
 
@@ -51,6 +51,19 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Sharp corners for cards and editorial blocks; rounded controls.
 - Maximum one sticker and one arrow per screen.
 - Light theme only in the MVP.
+
+## Documentation rules
+
+- **Mandatory reading at the start of every session.** Establish context from the repository, not from earlier chat history.
+  - Product agents: `PRODUCT.md`, `docs/PRODUCT_VISION.md`.
+  - Designers: `docs/PRODUCT_VISION.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md`, `DESIGN.md`.
+  - Developers, before any UI work: `DESIGN.md` and `docs/SCREEN_SPECIFICATIONS.md` for the screen touched.
+  - Reviewers: check UI changes against the approved direction in `docs/DESIGN_DIRECTION.md` and the screen specs.
+- **Status labels.** Every design item is **Approved**, **Proposed** or **Existing implementation** (see `docs/README.md`). Do not write a Proposed item as a requirement.
+- **No silent deviation.** Do not deviate from an approved decision without the user's approval. Raise the conflict in the issue or PR.
+- **Approved design changes update the docs.** Update the relevant document (`PRODUCT.md`, `DESIGN.md`, `docs/`) and log the decision in `PRODUCT.md` (product) or `docs/DECISIONS.md` (design) in the same PR.
+- **One source of truth per topic.** Use the index in `docs/README.md`. Do not duplicate content across documents.
+- **Visual evidence.** UI pull requests include mobile screenshots or other visual verification where possible.
 
 ## Content rules
 

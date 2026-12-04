@@ -2,6 +2,8 @@
 
 > Go off script.
 
+Status: **Existing implementation**. This is the historical baseline and is under reconsideration. It stays in force until the user approves a change. The proposed new direction is in `docs/DESIGN_DIRECTION.md` (Proposed). Documentation index: `docs/README.md`.
+
 Contemporary urban lifestyle branding. Bold, editorial, asymmetric, a little playful. Light theme first.
 
 ## Principles

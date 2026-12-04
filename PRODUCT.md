@@ -2,6 +2,8 @@
 
 > Go off script.
 
+Documentation index: `docs/README.md`. Vision and long-term direction are in `docs/PRODUCT_VISION.md` (Proposed). This file stays the source of truth for MVP scope, edge cases and the product decision log.
+
 ## Purpose
 
 Sidequest turns free time into small, memorable adventures. Instead of a directory of places, it decides for you: set your time, budget and mood, and it reveals one quest to accept, skip or save.
