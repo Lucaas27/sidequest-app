@@ -31,6 +31,14 @@ Typography, marks and art direction change while content, controls and layout st
 
 **Proposed production approach.** Build a local library by activity family first, such as food, making, walking, sport and culture. Tag by mood, indoor/outdoor setting and crop safe region. Grade for warm highlights and natural skin tones, carry a focal position per image, and use a restrained edge shade where needed. Pick a small set of photos per family and reuse across quests only where the activity still reads correctly. Use a layered illustration as the fallback for families with limited photo coverage. These prototypes use three photos in A and B, and illustration for the other six quests and for all of C. Flutter layout effort stays close to Concept 4. Photography increases the effort to curate, crop and clear rights. Illustration increases the effort to set and maintain a visual standard.
 
+## Review round 3
+
+**B · Cobalt & orange is the preferred visual foundation, not approved production design.** Tangerine came second. Oxblood felt too traditional and serious. B v2 keeps the Concept 4 flow and changes the brand treatment. Cobalt fills the invitation, orange carries the main Discover action, and warm paper gives the rest of the screen room. Soft mood tiles, borderless photo cards and quiet metadata give each component a distinct role.
+
+The [Loop](../../design/prototypes/concept-4-cobalt-v2/assets/loop.svg) suggests a route that doubles back. The [Side Door](../../design/prototypes/concept-4-cobalt-v2/assets/side-door.svg) uses overlapping shapes to suggest a way in. Try both with the slanted Space Grotesk wordmark via the dark prototype toolbar. Loop is the proposed default.
+
+**Photo direction.** All nine quests have a local photo used across Discover, Reveal and supporting screens where the quest appears. One contrast grade and a cobalt edge shade tie the set together. Each image has a focal position to protect the activity in narrow cards and wide crops. For production, tag by activity family (walks, food, making, music, movement and culture), mood and setting. Reuse a photo only when it depicts the relevant activity, or use a text-led card until suitable imagery is cleared. Keep source, author, licence, crop and releases with each asset. The dance photo is stylised and the tasting photo shows a full table. For production, look for candid dancing in everyday clothes and two small plates being assembled at home.
+
 ## Editorial lifestyle
 
 - **Moodboard and inspiration** — A weekend culture supplement, warm paper, painted travel covers and the rhythm of a print feature. The serif headline and invitation do the work before any setup.
@@ -75,8 +83,19 @@ The lead visual area in each design could later carry a contextual recommendatio
 - **Refinement fonts.** Manrope by the Manrope Project Authors, Space Grotesk by the Space Grotesk Project Authors and Instrument Serif by the Instrument Serif Project Authors. Each is locally bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl) under SIL OFL 1.1, with its licence in the asset folder.
 - **Original refinement assets.** The Sidequest wordmark treatments, Detour and Open Door symbols, mood icons, and scene layers are repository-authored. They have no third-party asset licence or attribution requirement. Clear the chosen mark for production trademark use.
 - **Refinement photos.** All are locally stored JPEGs under the [Unsplash License](https://unsplash.com/license). `bakery.jpg` is by [hello aesthe](https://unsplash.com/photos/a-croissant-and-coffee-with-a-city-view-gVD_rHpXEdE), `blue-hour.jpg` by [MAK](https://unsplash.com/photos/two-people-walk-on-a-city-street-at-dusk-pTzwnVM6Id8), and `zine.jpg` by [Darien Attridge](https://unsplash.com/photos/person-working-on-a-craft-project-with-paper-and-tools-fPRQPKPZmlE).
+- **Cobalt v2 photos.** All nine 960 px JPEGs are stored under `concept-4-cobalt-v2/assets/` and use the [Unsplash License](https://unsplash.com/license). The names below link to their source pages.
+  - `blue-hour.jpg` — [MAK](https://unsplash.com/photos/two-people-walk-on-a-city-street-at-dusk-pTzwnVM6Id8)
+  - `listening-bar.jpg` — [Alice Kotlyarenko](https://unsplash.com/photos/a-turntable-sitting-on-top-of-a-table-next-to-a-lamp-nOyJzEmlRz4)
+  - `bakery.jpg` — [hello aesthe](https://unsplash.com/photos/a-croissant-and-coffee-with-a-city-view-gVD_rHpXEdE)
+  - `zine.jpg` — [Darien Attridge](https://unsplash.com/photos/person-working-on-a-craft-project-with-paper-and-tools-fPRQPKPZmlE)
+  - `shelves.jpg` — [Uran Wang](https://unsplash.com/photos/person-browsing-books-on-a-shelf-rOuaYXkvM6E)
+  - `dance.jpg` — [Carrie Borden](https://unsplash.com/photos/a-person-dancing-in-a-room-CXGw8qj3alU)
+  - `climb.jpg` — [Beta Boulders](https://unsplash.com/photos/young-woman-bouldering-on-an-indoor-climbing-wall-7luvAhiLVLc)
+  - `tasting.jpg` — [Zac Cain](https://unsplash.com/photos/a-table-is-set-with-candles-plates-and-food-X-LuIwDPeIo)
+  - `gallery.jpg` — [Sou Jest](https://unsplash.com/photos/person-viewing-gallery-artwork-vSmLpJij-AM/)
+- **Cobalt v2 marks.** Loop and Side Door are original repository-authored SVGs with no third-party asset licence. Clear the chosen mark for production. Cobalt v2 reuses the local OFL Manrope and Space Grotesk fonts.
 - **Production photo clearance.** Keep a rights record for each file and check recognisable people, property, artworks and marks before shipping. Use commissioned or cleared replacements where releases are uncertain. Crop the dusk image to the walkers for the prototype, and favour a regional, sign-free scene for production.
 
 ## Recommendation
 
-**Review A · Tangerine first.** It keeps Concept 4’s app structure and gives the experience a warmer editorial identity, with photos that make the activities tangible. Consider B if the existing cobalt identity should carry forward, or C if Sidequest wants an ownable illustration style and can support its art production. Judge the three on the same Discover and Reveal screens before choosing.
+**Review B v2 with Loop first.** Compare it with the original B on the same Discover and Reveal screens. Focus on whether orange carries the invitation and whether the photo set feels consistent. Try Side Door in the same header before choosing a mark.

@@ -26,6 +26,7 @@ Deferred infrastructure improvement: browser-based visual testing, not part of S
 | [Contemporary Adventure v1](../../design/prototypes/concept-4-contemporary/index.html) | Interactive Discover and Quest Reveal with extension previews | **Proposed** |
 | [Contemporary Adventure visual refinement](../../design/prototypes/concept-4-refined/index.html) | Three art directions with the same interaction model | **Proposed** |
 | [Detour mark](../../design/prototypes/concept-4-refined/assets/detour.svg) and [Open Door mark](../../design/prototypes/concept-4-refined/assets/door.svg) | Brand symbols | **Proposed** |
+| [Cobalt & orange v2](../../design/prototypes/concept-4-cobalt-v2/index.html) | Focused refinement of B with two brand marks | **Proposed** |
 | [Prototype guide](../../design/prototypes/README.md) | Opening and testing | **Proposed** |
 | [Screenshot checklist](../../design/prototypes/screenshots/README.md) | iPhone visual review | **Proposed** |
 | [Exploration notes](EXPLORATION.md) | Design rationale, assets and recommendation | **Proposed** |

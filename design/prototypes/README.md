@@ -25,3 +25,9 @@ For Contemporary Adventure, test from Safari and from **Add to Home Screen**. Ch
 On iPhone, check the top toolbar and tab bar around the notch and home indicator, the bottom sheet drag and Cancel, photo crops in the two cards, legibility of the metadata, and the bottom actions while the mission scrolls. Check that changing art direction preserves the displayed quest and that Saved still shows the bookmarked quest.
 
 See the [Chromium captures and viewport checks](screenshots/README.md) for round 2.
+
+## Cobalt & orange v2
+
+**Proposed.** Choose **B · Cobalt & orange v2** in the comparison or [open it full screen](concept-4-cobalt-v2/index.html). Switch **Loop** and **Side Door** in the dark brand toolbar. **Active demo** still shows Continue Quest.
+
+In the private iPhone preview, compare the hero and both marks with the earlier B. Check the photo crops on the two featured cards and several reveals, especially climbing and dance. Check the mood labels and filter sheet, then scroll the mission and confirm Accept, bookmark and Show me another stay above the home indicator. No round-three screens were rendered during development.
