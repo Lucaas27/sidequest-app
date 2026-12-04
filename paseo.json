@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "preview-start": {
+      "command": "scripts/preview/serve.sh"
+    },
+    "preview-stop": {
+      "command": "scripts/preview/stop.sh"
+    }
+  },
+  "metadataGeneration": {
+    "branchName": {
+      "instructions": "Prefix branches with feat/ or fix/ etc "
+    },
+    "commitMessage": {
+      "instructions": "Use conventional commits"
+    }
+  }
+}
