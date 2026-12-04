@@ -16,6 +16,7 @@ flutter pub get
 dart format --set-exit-if-changed .
 flutter analyze
 flutter test
-# Factory runtime policy and PR adoption (factory/bin/job). Uses the verified
-# Python 3.13: the system python3 on this Mac is 3.9.
-/opt/homebrew/bin/python3.13 factory/tests/test_job.py
+# Factory runtime policy and PR adoption (factory/bin/job). Prefers Python 3.13
+# (verified here; the system python3 on this Mac is 3.9). CI sets up 3.13 as python3.
+PYTHON="${FACTORY_PYTHON:-$(command -v python3.13 || command -v python3)}"
+"$PYTHON" factory/tests/test_job.py

@@ -1,5 +1,7 @@
 # Coordination with ChatGPT (Sidequest)
 
+**Scope (2026-12-04):** this file governs only the Paseo and ChatGPT channel. Software factory execution is governed by the tracked instructions, `CLAUDE.md` and `AGENTS.md`. Nothing in this file changes factory jobs, and the factory does not read this file as authority.
+
 **Status: Approved by the user on 2026-12-04 for activation.** Takes effect only when the global protocol (`~/.agents/coordination.md`) is installed and verified and the local delegation record exists on the host. Until then, the Product Manager fails closed: it does not act on ChatGPT coordination, and the rules in `AGENTS.md` are the only rules in force.
 
 ## Delegation summary (non-authoritative mirror)

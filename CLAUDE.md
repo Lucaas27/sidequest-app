@@ -5,6 +5,32 @@ This file is the authoritative project instruction set. `AGENTS.md` is deleted
 in the working tree; its committed version still holds older rules that this
 file supersedes (listed under "Superseded rules" below).
 
+## Authority for factory execution
+
+The tracked instructions are the authority for factory execution: this file, and
+the committed `AGENTS.md` where this file doesn't speak. Legacy Paseo and ChatGPT
+delegation (`docs/COORDINATION.md` and the host's `~/.agents` protocol) governs
+only that channel. It doesn't govern factory jobs, and nothing in this setup
+changes Paseo or VPS configuration.
+
+## Persisted authorization (2026-12-04)
+
+Labeling an issue `factory` is the user's authorization for the factory to
+implement it, review it, push its job branch, and merge its PR once the required
+checks pass on the exact head commit and the factory gates pass.
+
+The factory asks the user only for:
+
+- **Reserved decisions:** golden baseline regeneration, production licensing
+  choices (imagery, fonts), and new dependencies.
+- **Genuine device checks** that browser testing cannot show. These are recorded
+  as UNVERIFIED and escalate.
+- **Genuine blockers:** a required check it can't fix, a merge conflict it can't
+  resolve, or a missing tool. It reports the blocker and stops that job.
+
+It doesn't request routine merge approval. Holds and manual gates still apply:
+`device-check` and `golden` labels, and the holds in "Queue rules".
+
 ## Project
 
 Sidequest is a Flutter app: a decision-first quest app for younger adult
@@ -22,6 +48,8 @@ couples. It has no backend and no network calls yet.
 `bash factory/checks.sh` runs CI's steps (`flutter pub get`,
 `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`), then
 the factory policy tests (`factory/tests/test_job.py`). It makes no file rewrites.
+CI (`.github/workflows/ci.yml`) runs the same Flutter steps and the factory tests
+on Python 3.13.
 
 ## Visual preview and visual review
 

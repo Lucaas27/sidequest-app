@@ -26,3 +26,8 @@ jobs:
       - run: dart format --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Factory policy tests
+        run: python3 factory/tests/test_job.py
