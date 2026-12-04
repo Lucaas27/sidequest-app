@@ -22,6 +22,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design direction, per-screen specs, earlier decisions | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md), [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md), [`docs/DECISIONS.md`](DECISIONS.md) | Superseded by the Stitch design (2026-12-04). Kept as history |
 | Prototypes and mockups | none | Removed 2026-12-04. Stitch is the design tool |
 | Stitch design workflow (new UI, redesigns, design approval) | [`CLAUDE.md`](../CLAUDE.md) "Design capability (Stitch)" and the personal `stitch-design` skill | Approved (2026-12-04). Stitch projects and approved screens are recorded in `design/stitch.json` |
+| Map key: getting, restricting and supplying the Google Maps key locally | [`docs/MAP_KEY.md`](MAP_KEY.md) | Approved (2026-12-04) |
 | Agent rules, architecture, coding and Git rules | [`CLAUDE.md`](../CLAUDE.md) | Approved. `AGENTS.md` was removed from `main` on 2026-12-04; `CLAUDE.md` now holds these rules |
 | Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
 | Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists. Holds on #9 and #11 are superseded for the factory on 2026-12-04 |

@@ -12,7 +12,7 @@
     { "title": "Discovery Feed (Dark)", "stitchScreen": "node_9367086122853163387", "inBuild": false, "note": "Dark theme is an open decision" },
     { "title": "Filters", "stitchScreen": "node_1410007753492000293", "inBuild": true },
     { "title": "Activity Detail", "stitchScreen": "node_11846493465124411127", "inBuild": true },
-    { "title": "Map Explorer", "stitchScreen": "node_2936254840796083267", "inBuild": false, "note": "Needs a map provider decision" },
+    { "title": "Map Explorer", "stitchScreen": "node_2936254840796083267", "inBuild": true, "note": "Google Maps when a key is set, fallback map otherwise" },
     { "title": "Mood & Vibe Quiz", "stitchScreen": "node_3869909537407105891", "inBuild": true },
     { "title": "Saved Spots", "stitchScreen": "node_11951612318123146874", "inBuild": true },
     { "title": "Profile", "stitchScreen": "node_12961679675227248869", "inBuild": true }

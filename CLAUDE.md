@@ -60,6 +60,14 @@ the factory policy tests (`factory/tests/test_job.py`). It makes no file rewrite
 CI (`.github/workflows/ci.yml`) runs the same Flutter steps and the factory tests
 on Python 3.13.
 
+## Map key
+
+Map Explorer uses `google_maps_flutter` only when a key is supplied:
+`flutter run --dart-define=MAPS_API_KEY=<your-key>`, plus the local untracked
+platform config in `docs/MAP_KEY.md`. No key is ever committed or logged. Tests,
+CI and the web preview have no key, so they use the fallback map and make no
+network request.
+
 ## Visual preview and visual review
 
 Factory reviewers do the visual review with the browser tools. From the job
