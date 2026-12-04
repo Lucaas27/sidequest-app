@@ -22,12 +22,10 @@ jobs:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
-      - run: flutter pub get
-      - run: dart format --set-exit-if-changed .
-      - run: flutter analyze
-      - run: flutter test
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Factory policy tests
-        run: python3 factory/tests/test_job.py
+      # Runs the same checks as factory/checks.sh, including the factory policy
+      # tests and the check that the checks leave the worktree clean.
+      - name: Checks (Flutter, factory policy, non-mutating)
+        run: bash factory/checks.sh

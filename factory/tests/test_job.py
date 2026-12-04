@@ -9,6 +9,10 @@ import importlib.util
 import io
 import contextlib
 import json
+import sys
+
+# Checks must not write files into the worktree (see factory/checks.sh).
+sys.dont_write_bytecode = True
 import subprocess
 import tempfile
 import unittest
