@@ -5,6 +5,7 @@ import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
+import 'activity_format.dart';
 
 /// Activity card from the Discovery Feed: image, category tag, favourite
 /// button, then title, rating, meta line, price and status.
@@ -26,9 +27,7 @@ class ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final price = activity.priceDollars.toStringAsFixed(
-      activity.priceDollars % 1 == 0 ? 0 : 2,
-    );
+    final price = formatPrice(activity);
     return Material(
       color: scheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(AppRadii.lg),

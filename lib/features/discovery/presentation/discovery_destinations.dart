@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
+import 'activity_detail_screen.dart';
 
 // Each destination is pushed from one function, so a later issue can swap
 // the placeholder screen for the real one in a single place.
@@ -10,7 +11,7 @@ import '../../activities/domain/activity.dart';
 void openActivityDetail(BuildContext context, Activity activity) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => DestinationPlaceholder(title: activity.title),
+      builder: (_) => ActivityDetailScreen(activity: activity),
     ),
   );
 }
