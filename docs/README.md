@@ -1,0 +1,41 @@
+# Sidequest documentation index
+
+Start here. Each topic has one source of truth. If two documents seem to disagree, the source of truth below wins, and the other document should be corrected.
+
+## Status labels
+
+Every design item in these documents carries one of these labels:
+
+- **Approved**: the user has decided it. It is a requirement.
+- **Proposed**: a direction or idea waiting for the user's decision. Do not build it as a requirement.
+- **Existing implementation**: what the app or `DESIGN.md` currently does. It is a historical baseline, and it may be changed once a direction is approved.
+
+Nothing marked Proposed may be written into code, tests or screens as a requirement.
+
+## Topics and sources of truth
+
+| Topic | Source of truth | Status |
+|---|---|---|
+| Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
+| Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved for items 1 to 5 (2026-12-04). The location-aware ambition is approved as an ambition only. Visual expression is Proposed. |
+| Design system: tokens, type, spacing, components (current look) | [`DESIGN.md`](../DESIGN.md) | Existing implementation (under reconsideration) |
+| Design direction: new look and feel, principles, action hierarchy | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) | Proposed |
+| Per-screen specifications (six screens) | [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md) | Mixed, labelled per item |
+| Design decisions and rationale | [`docs/DECISIONS.md`](DECISIONS.md) | Mixed, labelled per item |
+| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual approval. None yet |
+| Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved |
+
+Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.
+
+An approved product item never approves the visual direction built on it. For example, "experience first" is approved, but the Discover layout that expresses it is Proposed until the user approves it.
+
+## Reading order by role
+
+Read the documents for your role at the start of every session. Establish context from the repository, not from earlier chat history.
+
+- **Product agents:** `PRODUCT.md`, `docs/PRODUCT_VISION.md`.
+- **Designers:** `docs/PRODUCT_VISION.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md`, `DESIGN.md`.
+- **Developers (before UI work):** `DESIGN.md`, `docs/SCREEN_SPECIFICATIONS.md` for the screen you touch, and `AGENTS.md`.
+- **Reviewers:** `AGENTS.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md` when the change touches UI.
+
+The full rules are in [`AGENTS.md`](../AGENTS.md#documentation-rules).

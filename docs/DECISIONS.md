@@ -1,0 +1,21 @@
+# Design decisions
+
+This log records design decisions and their rationale. It holds design decisions only.
+
+- Product decisions (identity, audience, long-term ambition, scope, data, architecture, storage, testing, mood vocabulary) are in the decision log in `PRODUCT.md`. The product vision text is in `PRODUCT_VISION.md`.
+- Design decisions go here, labelled **Approved**, **Proposed** or **Existing implementation**.
+
+Add new entries at the top. Once a proposal is approved, change its status and add the date of approval.
+
+| Date | Status | Decision | Rationale |
+|---|---|---|---|
+| 2026-12-04 | Approved | Product and design docs live in the repo: `PRODUCT.md` and `DESIGN.md` keep their roles, and `docs/` holds the missing topics, indexed by `docs/README.md`. | One source of truth per topic, so agents and humans read the same facts. |
+| 2026-12-04 | Approved | Isolated prototypes under `docs/design/` may be created before visual approval and may challenge existing visual constraints. Production rules in `DESIGN.md` and `AGENTS.md` stay in force for the Flutter app until the user approves a replacement. Proposed designs are not implemented in the app without approval. | Lets the user review concrete options (issue #41) without changing the shipped look. See `DESIGN_DIRECTION.md`. |
+| 2026-12-04 | Approved | Agents read the relevant docs at the start of every session and must not deviate silently from approved decisions. Approved design changes update the docs. UI pull requests include mobile screenshots or visual verification where possible. | Keeps the approved direction visible in review and stops drift. |
+| 2026-12-04 | Proposed | The new visual direction (premium, playful for adults, editorial, discovery-first, signature Quest Reveal) replaces the Urban Adventure look. | The current look is under reconsideration. Not approved; see `DESIGN_DIRECTION.md`. |
+| 2026-12-04 | Existing implementation | The Urban Adventure look (colours, type, sharp and soft shapes, flat, no imagery) is the historical baseline in `DESIGN.md`. | Recorded as the current state while the direction is reviewed. |
+| 2026-12-04 | Proposed | Quest Reveal gets a strong visual treatment (photo, illustration or graphic composition) with category-specific treatments rather than per-quest art. | Makes the signature moment memorable without hand-made art for each quest. Requires a decision on imagery (see `DESIGN_DIRECTION.md`). |
+| 2026-12-04 | Proposed | Saved, Active Quest, Quest Completion and Quest Log describe long-term visual direction only. | Keeps future intent visible without expanding MVP scope. |
+| 2026-12-03 | Approved | Icons: Lucide outline set. | Consistent outline style without Material defaults. Package approval is still pending (see `PRODUCT.md`). |
+
+Approved product vision decisions (2026-12-04) are recorded in the `PRODUCT.md` decision log, with the full text in `PRODUCT_VISION.md`. They are not repeated here.

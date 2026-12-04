@@ -2,6 +2,8 @@
 
 > Go off script.
 
+Documentation index: `docs/README.md`. Product vision is in `docs/PRODUCT_VISION.md`: approved items 1 to 5 (2026-12-04); visual direction Proposed. This file stays the source of truth for MVP scope, edge cases and the product decision log.
+
 ## Purpose
 
 Sidequest turns free time into small, memorable adventures. Instead of a directory of places, it decides for you: set your time, budget and mood, and it reveals one quest to accept, skip or save.
@@ -124,6 +126,8 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-02 | Surprise me uses time and budget filters, ignores mood, avoids repeats | Predictable, testable behaviour |
 | 2026-12-02 | Maps and native persistence need real-device verification | Emulators and mocks don't cover these |
 | 2026-12-02 | Avoid unnecessary packages and architecture | Keeps the MVP small and learnable |
+| 2026-12-04 | Approved: Sidequest is a premium, playful lifestyle and experience discovery app for adults, encouraging curiosity, spontaneity and adventure; experience first, configuration second | Approved by the user. Visual expression is Proposed in `docs/DESIGN_DIRECTION.md` |
+| 2026-12-04 | Approved as an ambition only: contextual, location-aware quest recommendations. Not approval to implement or to commit to any backend architecture; each feature needs its own approved issue | Long-term direction set by the user. Current scope unchanged |
 
 ## Backlog
 

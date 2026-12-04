@@ -2,6 +2,8 @@
 
 > Go off script.
 
+Status: **Existing implementation**. This is the historical baseline and is under reconsideration. It stays in force for the Flutter app until the user approves a replacement. The proposed new direction is in `docs/DESIGN_DIRECTION.md` (Proposed). Prototypes may challenge these rules, as set out in that document's "Prototypes and production rules" section. Documentation index: `docs/README.md`.
+
 Contemporary urban lifestyle branding. Bold, editorial, asymmetric, a little playful. Light theme first.
 
 ## Principles

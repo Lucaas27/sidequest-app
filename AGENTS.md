@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` and `DESIGN.md` before changing anything user-facing.
+Guidance for AI agents and contributors working on Sidequest. Before changing anything user-facing, read the reading list for your role in the "Documentation rules" section below. The documentation index is `docs/README.md`.
 
 ## Project
 
@@ -42,15 +42,33 @@ Guidance for AI agents and contributors working on Sidequest. Read `PRODUCT.md` 
 - Maps and native persistence behaviour must be verified on a real device before their issues close.
 - Do not add a dependency without stating why in the pull request.
 
-## Design rules
+## Design rules (production Flutter app)
+
+These rules apply to the Flutter app. Proposed prototypes under `docs/design/` are not bound by them, and may challenge them (see "Prototypes and production rules" in `docs/DESIGN_DIRECTION.md`). The rules stay in force until the user explicitly approves a replacement.
 
 - Follow `DESIGN.md` exactly. Use Space Grotesk for headlines and Inter for body and UI text.
 - Use only the tokens in `DESIGN.md`. Do not introduce new colours.
 - Tangerine is never text on off-white. Never place white text on tangerine.
 - No gradients, no shadows, no emojis in the UI, no default Material styling.
+- No imagery in the MVP.
 - Sharp corners for cards and editorial blocks; rounded controls.
 - Maximum one sticker and one arrow per screen.
 - Light theme only in the MVP.
+- Proposed designs are not implemented in the app without the user's approval. Approval updates `DESIGN.md` and this section in the same pull request.
+
+## Documentation rules
+
+- **Mandatory reading at the start of every session.** Establish context from the repository, not from earlier chat history.
+  - Product agents: `PRODUCT.md`, `docs/PRODUCT_VISION.md`.
+  - Designers: `docs/PRODUCT_VISION.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md`, `DESIGN.md`.
+  - Developers, before any UI work: `DESIGN.md` and `docs/SCREEN_SPECIFICATIONS.md` for the screen touched.
+  - Reviewers: check UI changes against the approved direction in `docs/DESIGN_DIRECTION.md` and the screen specs.
+- **Status labels.** Every design item is **Approved**, **Proposed** or **Existing implementation** (see `docs/README.md`). Do not write a Proposed item as a requirement.
+- **Approved product vision (2026-12-04):** a premium, playful discovery app for adults; experience first, configuration second; location-aware quest recommendations as a long-term ambition. The ambition is not approval to implement it or to commit to any backend architecture. Each such feature needs its own approved issue. Visual direction stays Proposed until approved.
+- **No silent deviation.** Do not deviate from an approved decision without the user's approval. Raise the conflict in the issue or PR.
+- **Approved design changes update the docs.** Update the relevant document (`PRODUCT.md`, `DESIGN.md`, `docs/`) and log the decision in `PRODUCT.md` (product) or `docs/DECISIONS.md` (design) in the same PR.
+- **One source of truth per topic.** Use the index in `docs/README.md`. Do not duplicate content across documents.
+- **Visual evidence.** UI pull requests include mobile screenshots or other visual verification where possible.
 
 ## Content rules
 
