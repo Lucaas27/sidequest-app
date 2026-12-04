@@ -1,8 +1,14 @@
 # Notice: software factory tooling
 
-The files under `factory/` (scripts, tests, `config.json`, `checks.sh`, the
-dashboard) and `.claude/agents/` and `.claude/skills/factory/` are adapted from
-ZazenCodes Software Factory v2.
+These files are adapted from ZazenCodes Software Factory v2:
+
+- `factory/bin/` (`job`, `gate`, `route`), `factory/config.json`,
+  `factory/dashboard.html`
+- `factory/checks.sh`, adapted locally (the guard and the test calls)
+- `.claude/agents/*.md` and `.claude/skills/factory/SKILL.md`
+
+These are local to this repository and are not in upstream: `factory/tests/`
+and the CI wiring in `.github/workflows/ci.yml`.
 
 - Upstream: https://github.com/zazencodes/zazencodes-season-3
 - Commit: `f5907928e6421be6957d6b82676102f0756d3ce2`

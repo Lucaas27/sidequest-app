@@ -19,6 +19,17 @@ Reviewed 2026-12-04 from the files on PR #43 (`feature/issue-41-design-explorati
 | SIL Open Font License 1.1 (`openfontlicense.org`) | Official text in full; FAQ read to about 40,000 of 71,000 characters | Fonts may be bundled and redistributed with commercial apps. The copyright notice and licence text must accompany the font. An About or licence screen counts for apps. Reserved Font Name applies only where a name is declared. Trademarks are not granted. |
 | Google Fonts glossary | **Not read.** Only the page title came back. | The OFL is taken from the copyright lines and licence files in the font folders, not from Google Fonts. |
 
+## Required notices
+
+| Asset type | Notice required for a distributed app | Notes |
+|---|---|---|
+| Unsplash photos | None required by the Unsplash License. | Attribution is optional and appreciated, for example "Photo by [photographer] on Unsplash". Clearance for people, property, artworks and marks is separate (see rules). |
+| OFL fonts (Inter, Space Grotesk; Manrope and Instrument Serif if adopted) | The copyright line and the OFL licence text must accompany the font. An About or licence screen in the app satisfies this. | No Reserved Font Name declared, so no name restriction applies. |
+| Repository-authored marks and art | None from third parties. | Trademark clearance is separate and not on record. |
+| Georgia | Not bundled. | Platform licence question, not an app notice. |
+
+This table records what each licence asks for. It is not legal clearance.
+
 ## Fonts
 
 | Font | File | Used by | Copyright line (from file) | Licence file | Reserved Font Name | Status |
