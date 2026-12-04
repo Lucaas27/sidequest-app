@@ -5,7 +5,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../../discovery/application/filter_controller.dart';
+import '../../discovery/application/saved_controller.dart';
 import '../../discovery/presentation/discovery_feed.dart';
+import '../../discovery/presentation/saved_spots_screen.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
 
@@ -34,11 +36,13 @@ class _AppShellState extends State<AppShell> {
   ];
 
   final FilterController _filters = FilterController();
+  final SavedController _saved = SavedController();
   int _selectedIndex = 0;
 
   @override
   void dispose() {
     _filters.dispose();
+    _saved.dispose();
     super.dispose();
   }
 
@@ -65,9 +69,11 @@ class _AppShellState extends State<AppShell> {
                       DiscoveryFeed(
                         repository: widget.repository,
                         filters: _filters,
+                        saved: _saved,
                       ),
-                      for (final tab in _tabs.skip(1))
-                        TabPlaceholder(title: tab.label),
+                      TabPlaceholder(title: _tabs[1].label),
+                      SavedSpotsScreen(saved: _saved),
+                      TabPlaceholder(title: _tabs[3].label),
                     ],
                   ),
                 ),

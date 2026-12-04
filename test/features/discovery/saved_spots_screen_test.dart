@@ -1,0 +1,121 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sidequest/core/theme/app_theme.dart';
+import 'package:sidequest/features/shell/presentation/app_shell.dart';
+
+const pottery = 'Wheel-throwing pottery class';
+const potteryId = 'pottery-wheel';
+const bar = 'Vinyl listening bar night';
+
+Future<void> pumpShell(WidgetTester tester, {double width = 390}) async {
+  tester.view.physicalSize = Size(width, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(theme: AppTheme.light(), home: const AppShell()),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(InkResponse), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapLabel(WidgetTester tester, String label) async {
+  await tester.tap(find.bySemanticsLabel(label));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late SemanticsHandle semantics;
+  setUp(
+    () => semantics = TestWidgetsFlutterBinding.ensureInitialized()
+        .ensureSemantics(),
+  );
+  tearDown(() => semantics.dispose());
+
+  testWidgets('empty state shows with nothing saved', (tester) async {
+    await pumpShell(tester);
+    await openTab(tester, 'Saved');
+
+    expect(find.text('No saved spots yet'), findsOneWidget);
+    expect(find.text('0 saved'), findsOneWidget);
+    expect(find.text('Saved placeholder'), findsNothing);
+    expect(find.byKey(const Key('saved-card-$potteryId')), findsNothing);
+  });
+
+  testWidgets('saving from Discovery lists it on Saved', (tester) async {
+    await pumpShell(tester);
+    await tapLabel(tester, 'Save $pottery');
+    await openTab(tester, 'Saved');
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('saved-card-$potteryId')),
+        matching: find.text(pottery),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('1 saved'), findsOneWidget);
+    expect(find.text('No saved spots yet'), findsNothing);
+  });
+
+  testWidgets('saving from Detail lists it on Saved', (tester) async {
+    await pumpShell(tester);
+    await tester.tap(find.byKey(const Key('card-$potteryId')));
+    await tester.pumpAndSettle();
+    await tapLabel(tester, 'Save activity');
+    expect(find.bySemanticsLabel('Remove from saved'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Saved');
+
+    expect(find.byKey(const Key('saved-card-$potteryId')), findsOneWidget);
+    expect(find.text('1 saved'), findsOneWidget);
+  });
+
+  testWidgets('removing on Saved un-hearts Explore and shows empty state', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    await tapLabel(tester, 'Save $pottery');
+    await tapLabel(tester, 'Save $bar');
+    await openTab(tester, 'Saved');
+    expect(find.text('2 saved'), findsOneWidget);
+
+    await tapLabel(tester, 'Remove $pottery from saved');
+    expect(find.byKey(const Key('saved-card-$potteryId')), findsNothing);
+    expect(find.text('1 saved'), findsOneWidget);
+
+    await tapLabel(tester, 'Remove $bar from saved');
+    expect(find.text('No saved spots yet'), findsOneWidget);
+    expect(find.text('0 saved'), findsOneWidget);
+
+    await openTab(tester, 'Explore');
+    expect(find.bySemanticsLabel('Save $pottery'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save $bar'), findsOneWidget);
+  });
+
+  testWidgets('Detail opened from Saved removes the spot', (tester) async {
+    await pumpShell(tester);
+    await tapLabel(tester, 'Save $pottery');
+    await openTab(tester, 'Saved');
+
+    await tester.tap(find.byKey(const Key('saved-card-$potteryId')));
+    await tester.pumpAndSettle();
+    expect(find.text(pottery), findsWidgets);
+    expect(find.bySemanticsLabel('Remove from saved'), findsOneWidget);
+
+    await tapLabel(tester, 'Remove from saved');
+    expect(find.bySemanticsLabel('Save activity'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('saved-card-$potteryId')), findsNothing);
+    expect(find.text('No saved spots yet'), findsOneWidget);
+  });
+}

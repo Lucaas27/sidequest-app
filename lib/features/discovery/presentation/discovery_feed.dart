@@ -7,6 +7,7 @@ import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
+import '../application/saved_controller.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
 import 'feed_chip.dart';
@@ -41,6 +42,7 @@ class DiscoveryFeed extends StatefulWidget {
   const DiscoveryFeed({
     this.repository = const SampleActivityRepository(),
     this.filters,
+    this.saved,
     super.key,
   });
 
@@ -48,6 +50,9 @@ class DiscoveryFeed extends StatefulWidget {
 
   /// Shared applied filters. The feed owns its own when none is given.
   final FilterController? filters;
+
+  /// Shared saved activities. The feed owns its own when none is given.
+  final SavedController? saved;
 
   @override
   State<DiscoveryFeed> createState() => _DiscoveryFeedState();
@@ -57,15 +62,19 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   late final Future<List<Activity>> _activities = widget.repository
       .getActivities();
   int _category = 0;
-  final Set<String> _favourites = {};
   FilterController? _ownFilters;
+  SavedController? _ownSaved;
 
   FilterController get _filters =>
       widget.filters ?? (_ownFilters ??= FilterController());
 
+  SavedController get _saved =>
+      widget.saved ?? (_ownSaved ??= SavedController());
+
   @override
   void dispose() {
     _ownFilters?.dispose();
+    _ownSaved?.dispose();
     super.dispose();
   }
 
@@ -119,10 +128,6 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
         '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
   }
 
-  void _toggleFavourite(String id) => setState(() {
-    if (!_favourites.remove(id)) _favourites.add(id);
-  });
-
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -136,7 +141,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
               );
             }
             return ListenableBuilder(
-              listenable: _filters,
+              listenable: Listenable.merge([_filters, _saved]),
               builder: (context, _) =>
                   _buildFeed(context, snapshot.data ?? const []),
             );
@@ -254,9 +259,9 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                 child: ActivityCard(
                   key: Key('card-${a.id}'),
                   activity: a,
-                  favourite: _favourites.contains(a.id),
-                  onTap: () => openActivityDetail(context, a),
-                  onToggleFavourite: () => _toggleFavourite(a.id),
+                  favourite: _saved.isSaved(a.id),
+                  onTap: () => openActivityDetail(context, a, _saved),
+                  onToggleFavourite: () => _saved.toggle(a),
                 ),
               ),
         ],

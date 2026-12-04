@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
+import 'package:sidequest/features/discovery/application/saved_controller.dart';
 import 'package:sidequest/features/discovery/presentation/activity_detail_screen.dart';
 import 'package:sidequest/features/discovery/presentation/discovery_destinations.dart';
 import 'package:sidequest/features/discovery/presentation/host_site_launcher.dart';
@@ -87,7 +88,8 @@ void main() {
         theme: AppTheme.light(),
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () => openActivityDetail(context, activity),
+            onPressed: () =>
+                openActivityDetail(context, activity, SavedController()),
             child: const Text('open'),
           ),
         ),
