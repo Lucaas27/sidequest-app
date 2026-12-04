@@ -6,9 +6,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
+import '../application/filter_controller.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
 import 'feed_chip.dart';
+import 'filters_sheet.dart';
 
 class _Category {
   const _Category(this.label, this.icon, this.matches);
@@ -38,10 +40,14 @@ final List<_Category> _categories = [
 class DiscoveryFeed extends StatefulWidget {
   const DiscoveryFeed({
     this.repository = const SampleActivityRepository(),
+    this.filters,
     super.key,
   });
 
   final ActivityRepository repository;
+
+  /// Shared applied filters. The feed owns its own when none is given.
+  final FilterController? filters;
 
   @override
   State<DiscoveryFeed> createState() => _DiscoveryFeedState();
@@ -51,23 +57,67 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   late final Future<List<Activity>> _activities = widget.repository
       .getActivities();
   int _category = 0;
-  bool _within2Mi = false;
-  bool _under45 = false;
   final Set<String> _favourites = {};
+  FilterController? _ownFilters;
 
-  List<Activity> _visible(List<Activity> all) => [
+  FilterController get _filters =>
+      widget.filters ?? (_ownFilters ??= FilterController());
+
+  @override
+  void dispose() {
+    _ownFilters?.dispose();
+    super.dispose();
+  }
+
+  List<Activity> _visible(List<Activity> all, FilterState filters) => [
     for (final a in all)
-      if (_categories[_category].matches(a.category) &&
-          (!_within2Mi || a.distanceMiles <= 2) &&
-          (!_under45 || a.priceDollars < 45))
-        a,
+      if (_categories[_category].matches(a.category) && filters.matches(a)) a,
   ];
 
-  void _clearFilters() => setState(() {
-    _category = 0;
-    _within2Mi = false;
-    _under45 = false;
-  });
+  void _clearFilters() {
+    setState(() => _category = 0);
+    _filters.reset();
+  }
+
+  void _openFilters(List<Activity> all) => showFiltersSheet(
+    context,
+    controller: _filters,
+    countFor: (draft) => _visible(all, draft).length,
+  );
+
+  /// One summary chip per active dimension: label and the state without it.
+  List<(String, FilterState)> _summary(FilterState f) => [
+    if (f.maxDistanceMiles < FilterOptions.defaultDistance)
+      (
+        'Within ${f.maxDistanceMiles.round()} mi',
+        f.copyWith(maxDistanceMiles: FilterOptions.defaultDistance),
+      ),
+    if (f.maxPriceDollars < FilterOptions.defaultPrice)
+      (_budget(f), f.copyWith(maxPriceDollars: FilterOptions.defaultPrice)),
+    for (final m in FilterOptions.moods)
+      if (f.moods.contains(m)) (m, f.copyWith(moods: {...f.moods}..remove(m))),
+    for (final n in FilterOptions.neighbourhoods)
+      if (f.neighbourhoods.contains(n))
+        (n, f.copyWith(neighbourhoods: {...f.neighbourhoods}..remove(n))),
+    if (f.when != null) (f.when!, f.copyWith(when: () => null)),
+  ];
+
+  String _budget(FilterState f) => f.maxPriceDollars == 0
+      ? 'Free only'
+      : 'Under \$${f.maxPriceDollars.round()}';
+
+  String _searchText(FilterState f) {
+    // Unfiltered text keeps "Under $50" although the price limit is open.
+    final budget = f.maxPriceDollars < FilterOptions.defaultPrice
+        ? _budget(f)
+        : 'Under \$50';
+    final moods = [
+      for (final m in FilterOptions.moods)
+        if (f.moods.contains(m)) m,
+    ];
+    return 'San Francisco · $budget · '
+        '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
+  }
 
   void _toggleFavourite(String id) => setState(() {
     if (!_favourites.remove(id)) _favourites.add(id);
@@ -85,7 +135,11 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                 child: CircularProgressIndicator(key: Key('feedLoading')),
               );
             }
-            return _buildFeed(context, snapshot.data ?? const []);
+            return ListenableBuilder(
+              listenable: _filters,
+              builder: (context, _) =>
+                  _buildFeed(context, snapshot.data ?? const []),
+            );
           },
         ),
         Positioned(
@@ -101,7 +155,8 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   Widget _buildFeed(BuildContext context, List<Activity> all) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final visible = _visible(all);
+    final filters = _filters.state;
+    final visible = _visible(all, filters);
     final count = visible.length;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(
@@ -112,9 +167,14 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
-            child: _SearchBar(),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageMargin,
+            ),
+            child: _SearchBar(
+              text: _searchText(filters),
+              onFilters: () => _openFilters(all),
+            ),
           ),
           const SizedBox(height: AppSpacing.x4),
           SingleChildScrollView(
@@ -151,20 +211,11 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
             ),
             child: Row(
               children: [
-                _toggleChip(
-                  context,
-                  'Within 2 mi',
-                  _within2Mi,
-                  () => setState(() => _within2Mi = !_within2Mi),
-                ),
+                for (final (label, without) in _summary(filters)) ...[
+                  _summaryChip(context, label, () => _filters.apply(without)),
+                  const SizedBox(width: AppSpacing.x2),
+                ],
                 const SizedBox(width: AppSpacing.x2),
-                _toggleChip(
-                  context,
-                  'Under \$45',
-                  _under45,
-                  () => setState(() => _under45 = !_under45),
-                ),
-                const SizedBox(width: AppSpacing.x4),
                 Text(
                   count == 1 ? '1 spot' : '$count spots',
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -211,28 +262,26 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     );
   }
 
-  Widget _toggleChip(
-    BuildContext context,
-    String label,
-    bool on,
-    VoidCallback onTap,
-  ) {
+  Widget _summaryChip(BuildContext context, String label, VoidCallback onTap) {
     final scheme = Theme.of(context).colorScheme;
     return FeedChip(
-      key: Key('toggle-$label'),
+      key: Key('summary-$label'),
       label: label,
-      icon: on ? LucideIcons.check : null,
-      selected: on,
-      fill: on ? scheme.secondaryContainer : scheme.surfaceContainerLowest,
+      icon: LucideIcons.check,
+      selected: true,
+      fill: scheme.secondaryContainer,
       foreground: scheme.onSurface,
-      borderColor: on ? scheme.secondary : scheme.outlineVariant,
+      borderColor: scheme.secondary,
       onTap: onTap,
     );
   }
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+  const _SearchBar({required this.text, required this.onFilters});
+
+  final String text;
+  final VoidCallback onFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +306,7 @@ class _SearchBar extends StatelessWidget {
             const SizedBox(width: AppSpacing.x2),
             Expanded(
               child: Text(
-                'San Francisco · Under \$50 · Any mood',
+                text,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -268,18 +317,23 @@ class _SearchBar extends StatelessWidget {
               button: true,
               label: 'Filters',
               child: ExcludeSemantics(
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      LucideIcons.slidersHorizontal,
-                      size: 20,
-                      color: scheme.onSurface,
+                child: InkResponse(
+                  key: const Key('filtersButton'),
+                  onTap: onFilters,
+                  radius: 22,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        LucideIcons.slidersHorizontal,
+                        size: 20,
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ),
                 ),

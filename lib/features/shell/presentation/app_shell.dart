@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
+import '../../discovery/application/filter_controller.dart';
 import '../../discovery/presentation/discovery_feed.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
@@ -32,7 +33,14 @@ class _AppShellState extends State<AppShell> {
     _ShellTab(label: 'Profile', icon: LucideIcons.user),
   ];
 
+  final FilterController _filters = FilterController();
   int _selectedIndex = 0;
+
+  @override
+  void dispose() {
+    _filters.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +62,10 @@ class _AppShellState extends State<AppShell> {
                   child: IndexedStack(
                     index: _selectedIndex,
                     children: [
-                      DiscoveryFeed(repository: widget.repository),
+                      DiscoveryFeed(
+                        repository: widget.repository,
+                        filters: _filters,
+                      ),
                       for (final tab in _tabs.skip(1))
                         TabPlaceholder(title: tab.label),
                     ],
