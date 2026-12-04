@@ -36,6 +36,15 @@ A job has at most `max_rounds` build rounds (`config.json`); a round is one
 build → gate → review pass. `factory/bin/job advance` sends the job to
 `needs-human` instead of another round when the last one fails.
 
+### Design gate (Stitch)
+
+Before the builder starts a job that changes the UI, the job's issue must point to
+the approved Stitch screen (`design/stitch.json`). If the issue asks for a new
+screen with no approved design, intake sends the job to `needs-info` and asks for
+one. Stitch generation is not run inside a job; the user runs it with the
+`stitch-design` skill. The reviewers check the build against `DESIGN.md` and the
+approved screen.
+
 ## Files
 
 `<repo>` is the main checkout (`git rev-parse --show-toplevel` from your

@@ -1,134 +1,124 @@
-# Sidequest — Design System: Urban Adventure
+# Sidequest — Design System
 
-> Go off script.
+> Go Off Script.
 
-Status: **Existing implementation**. This is the historical baseline and is under reconsideration. It stays in force for the Flutter app until a replacement is selected: by the user, or by the software factory under the 2026-12-04 delegation (`CLAUDE.md`). The proposed new direction is in `docs/DESIGN_DIRECTION.md` (Proposed). Prototypes may challenge these rules, as set out in that document's "Prototypes and production rules" section. Documentation index: `docs/README.md`.
+Logo: the **Loop** mark (`design/brand/sidequest-loop.svg`) is a cobalt tile with a winding route and an orange sun. It sits beside the "Sidequest" wordmark in the header. The mark's trademark clearance is still open (see Open decisions).
 
-Contemporary urban lifestyle branding. Bold, editorial, asymmetric, a little playful. Light theme first.
+Status: **Approved (2026-12-04, by the user).** The visual source of truth is the Stitch project `14598455322806612663` ("Activity Finder Mobile App", design system "VibeSpot"). The app must match these screens exactly. The Stitch tokens and rules are kept as `design/stitch/vibespot_design_system.md`. The project record is `design/stitch.json`. Prototype HTML was removed on 2026-12-04: Stitch is the only design tool. Stitch HTML is a reference, not production code.
+
+Owner: the user. Changes go through Stitch first, then this file. Documentation index: `docs/README.md`.
+
+Warm, editorial, photography-led cards with tactile pill filters. Light theme first; a dark variant exists in Stitch (see Screens).
 
 ## Principles
 
-1. **Bold type leads.** Headlines carry the personality. Imagery is secondary.
-2. **Asymmetry over symmetry.** Offset headlines, staggered cards, off-grid stickers.
-3. **Sharp and soft together.** Sharp corners for cards and editorial blocks; rounded corners for controls.
-4. **Playful, not cute.** Stickers, stamps, arrows and ticket edges add energy. Use one or two per screen.
-5. **Flat.** No shadows and no gradients.
+1. **Photography-led cards.** Activity cards lead with an image, then a short factual line.
+2. **Pills for filters, rounded cards for content.** Filters, chips and CTAs are full pills; cards use 20 px radii.
+3. **Tonal layering, not shadows.** Surfaces separate with tone and 1 px hairlines, never heavy shadows.
+4. **Factual and warm.** Show price, distance, time and spots left plainly.
+5. **One primary action per screen.** Terracotta is reserved for the main action and active selections.
 
-## Colour
+## Colour (light)
 
 | Token | Hex | Use |
 |---|---|---|
-| `cobalt` | `#3548EB` | Primary: headlines, primary buttons, active states, links |
-| `tangerine` | `#FF7846` | Accent: stickers, stamps, highlights, Continue Quest card |
-| `charcoal` | `#222222` | Body text, icons, dividers |
-| `offWhite` | `#F4F1E9` | Page background |
-| `surface` | `#FFFFFF` | Cards and sheets sitting on off-white (sparingly) |
+| `primary` | `#B6201B` | Primary CTAs, active mood/filter selections, key highlights |
+| `primary-container` | `#D93B30` | Pressed states and the primary gradient end (solid in app) |
+| `secondary` | `#006A63` | Distance and location tags, verified host badges, "Free / under $20" |
+| `secondary-container` | `#99EFE5` | Filter chips that are on (e.g. "Within 2 mi") |
+| `tertiary` | `#006583` | Informational accents |
+| `background` / `surface` | `#FFF8F7` | Page background |
+| `surface-container-lowest` | `#FFFFFF` | Elevated cards |
+| `surface-container-low` | `#FFF0EE` | Filter sheets, quiet panels |
+| `surface-container` | `#FFE9E6` | Chips and tiles on tonal surfaces |
+| `on-surface` | `#271816` | Body and headline text |
+| `on-surface-variant` | `#5B403D` | Secondary text |
+| `outline` | `#8F706B` | Icons and secondary borders |
+| `outline-variant` | `#E3BEB9` | 1 px hairlines |
+| `error` | `#BA1A1A` | Errors |
 
-**Pairings (WCAG)**
-
-| Foreground on background | Contrast | Use |
-|---|---|---|
-| Charcoal on off-white | ~14:1 | Body text (AAA) |
-| Cobalt on off-white | ~5.7:1 | Headlines and links (AA) |
-| White on cobalt | ~6.4:1 | Primary button text (AA) |
-| Charcoal on tangerine | ~6.1:1 | Accent text and stickers (AA) |
-| White on tangerine | ~2.6:1 | **Do not use** |
+Dark variant (from the Stitch "Discovery Feed (Dark)" screen): background `#1E100E`, surface `#2B1C1A`, primary `#FFB4AA`, secondary `#80D5CB`, text `#F9DCD8`. Not in the first build.
 
 Rules:
-
-- Tangerine is never a text colour on off-white.
-- Never place white text on tangerine.
-- Use cobalt and tangerine together sparingly. A screen should lead with one of them.
+- Primary text on white and on `#FFF8F7` is AA. Do not put white text on `secondary-container` or on pale tints.
+- Terracotta is not used for body text.
 
 ## Typography
 
-- **Headlines:** Space Grotesk, Bold (700). Tight leading.
-- **Body and UI:** Inter, Regular (400), Medium (500), SemiBold (600).
-- Bundle both fonts as assets. Do not fetch at runtime.
+Three families, as in Stitch:
 
-| Style | Font | Size / line height | Weight |
-|---|---|---|---|
-| Display | Space Grotesk | 44 / 44 | 700 |
-| Title | Space Grotesk | 30 / 34 | 700 |
-| Headline | Space Grotesk | 22 / 26 | 700 |
-| Body | Inter | 16 / 24 | 400 |
-| Body strong | Inter | 16 / 24 | 600 |
-| Label | Inter | 14 / 20 | 500 |
-| Caption | Inter | 12 / 16 | 500 |
+| Role | Family | Sizes (px / line height / weight) |
+|---|---|---|
+| Display and section headings | DM Sans | 36/42/700 (display-lg), 28/34/700 (mobile), 24/30/700, 20/26/700, 18/24/600, 16/22/600 |
+| Body, metadata, filter labels | Hanken Grotesk | 16/24/400, 14/20/400, 12/16/400; labels 14/20/600, 12/16/600, 11/14/600 |
+| Times, prices, counts | DM Mono | 13/18/500 |
 
-Asymmetric type: allow headlines to break the left margin or run across two lines with different sizes, for example a large word followed by a smaller one. Keep the line length short.
+Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family names `DMSans`, `HankenGrotesk`, `DMMono`). Licence: SIL OFL 1.1, texts in `assets/fonts/OFL-*.txt`. Approved by the user on 2026-12-04.
 
-## Spacing
+## Layout and spacing
 
-4pt base scale: 4, 8, 12, 16, 24, 32, 48, 64.
+- Target viewport: 390 px. Page margins 20 px. Vertical gaps between cards 20 px.
+- Spacing scale: 4, 8, 16, 20, 24, 32 px.
+- On wide windows, the app stays in a centred phone column (430 px max) on a neutral surface.
 
-- Screen margin: 20.
-- Card padding: 16 to 20.
-- Vertical rhythm between sections: 32 to 48.
+## Shapes
 
-## Shape and elevation
-
-| Element | Corner radius |
+| Token | Radius |
 |---|---|
-| Quest cards, editorial blocks, sheets (top only) | 0 (sharp) |
-| Buttons, chips, segmented controls, inputs | 999 (pill) or 14 |
-| Stickers and stamps | Custom shapes, not radius-based |
+| sm | 8 px |
+| default | 12 px |
+| md | 16 px |
+| lg | 20 px (activity cards) |
+| xl | 24 px |
+| full | 9999 px (search bar, filter chips, primary CTAs) |
 
-No shadows. Separation comes from colour blocks and the ticket divider.
+## Components (from the Stitch screens)
 
-## Motifs
+- **Search bar:** full pill, leading search icon, trailing filter icon button. Text: "San Francisco · Under $50 · Any mood" (location, budget, mood summary).
+- **Category chips:** full pill, icon plus label. "All spots" is selected (dark brown fill).
+- **Filter summary chips:** teal `secondary-container` fill, e.g. "Within 2 mi", "Under $45".
+- **Quiz prompt card:** tonal card with a short prompt and a red "Take quiz" pill button.
+- **Activity card:** 20 px radius, image on top with a category tag (pill, top-left) and a favourite button (white circle, top-right); below: title (title-lg), meta line (distance, neighbourhood, group size), price (`$42 / person`) and a status line (spots left, time, open until).
+- **Map pill:** floating dark pill "Map" above the bottom bar.
+- **Bottom navigation:** four items with icon and label: Explore, Mood Quiz, Saved, Profile. The active item uses the primary colour.
+- **Detail header:** back, share and favourite circle buttons over the hero image; image counter pill "1 / 5".
+- **Detail facts:** three columns of Duration, Group size, Skill level in a tonal card.
+- **Host row:** avatar (initials, not a photo), "Hosted by …", a verified badge.
+- **Booking bar:** price, host domain, and the primary CTA "Visit host site" with an external-link icon. It opens the host's own page (see PRODUCT.md "Redirect").
+- **Time slots:** selectable tiles with time and spots left; the selected tile has a primary border.
+- **Header lockup:** Loop mark, "Sidequest" wordmark and the motto "Go Off Script." (the Stitch screens do not show it; the app adds it).
 
-- **Ticket edge:** a perforated divider (dashed line with notches at the edges) across the bottom of quest cards. Use it to separate the quest from its bonus challenge.
-- **Sticker:** a rotated, tangerine or cobalt label with a short word such as "New" or "Bonus". Maximum one per card.
-- **Stamp:** a rotated outlined badge with the quest title or date. Used in the Quest Log on completion. Cobalt outline, sharp corners.
-- **Arrow:** a simple, thick, hand-drawn-feel arrow pointing to the primary action. Maximum one per screen.
-- **Imagery:** none in the MVP. Use type and colour blocks instead.
+## Screens (Stitch project `14598455322806612663`)
 
-## Iconography
+| Screen | Stitch title | Notes |
+|---|---|---|
+| Discovery feed | Discovery Feed | Search, category chips, filter chips, quiz prompt, activity list |
+| Dark discovery feed | Discovery Feed (Dark) | Dark variant, deferred (issue #67) |
+| Filters | Filters | Sheet to refine time, budget, mood, distance |
+| Activity detail | Activity Detail | Hero, facts, host, what you'll do, time slots, "Visit host site" |
+| Map explorer | Map Explorer | Map with activity pins; Google Maps (issue #66) |
+| Mood and vibe quiz | Mood & Vibe Quiz | Short questionnaire that feeds the feed |
+| Saved spots | Saved Spots | Saved activities |
+| Profile | Profile | Account and preferences |
 
-- One consistent outline set, stroke width 1.5 to 2, sharp joins.
-- Charcoal by default, cobalt when active.
-- Do not use Material's default icon set.
-- Use the Lucide outline icon set (decided 2026-12-03). The Flutter package is pending approval; see the decision log in PRODUCT.md.
+## Imagery and assets
 
-## Motion
+- Stitch screens use photos hosted on Google's image CDN with no licence on record. They are **not used** in the app.
+- Replacement photos from Unsplash are bundled in `assets/images/`: pottery wheel, listening bar, pour-over, and a lake scene for the kayak card. Credits and checks are in `docs/design/ASSET_RIGHTS.md`. Until more are checked, activity cards use these four and placeholder blocks.
+- Host avatars are initials, not portraits.
+- Icons: one outline set, chosen in the foundation issue (#59) and recorded here.
 
-- Card reveal: a short slide and fade (200 to 300 ms, ease-out).
-- Skip: the current card slides off to one side. The next card enters from the other side.
-- Completion stamp: scales in and settles with a slight rotation (300 ms).
-- No bouncy or looping animations.
+## Decisions (2026-12-04, by the user)
 
-## Components
+1. **Fonts:** bundled (above).
+2. **Imagery:** Unsplash replacements. Four are accepted (above). No kayak photo without people or brands has been found yet.
+3. **Redirect:** approved. "Visit host site" opens the host URL externally, which needs a URL-launch dependency.
+4. **Map:** approved as Google Maps (`google_maps_flutter`) for Map Explorer. The Maps API key stays outside the repo.
+5. **Dark theme:** deferred to a later issue (#67).
+6. **Brand:** the app is "Sidequest", with the Loop mark, the wordmark and the motto "Go Off Script."; VibeSpot text in the Stitch screens is not used.
 
-| Component | Notes |
-|---|---|
-| `QuestCard` | Reveal size. Sharp corners, ticket divider, title in Display, duration and cost pills |
-| `QuestListTile` | Saved and Quest Log. Compact, title in Headline |
-| `ContinueQuestCard` | Tangerine block with charcoal text and an arrow to the active quest |
-| `MoodChip` | Pill. Selected: cobalt fill with white text. Unselected: charcoal outline |
-| `DurationPill` / `CostIndicator` | Small pill or tag, Label style |
-| `BonusChallengeBlock` | Sits below the ticket divider. Caption label "Bonus", body text |
-| `PrimaryButton` | Cobalt fill, white text, pill |
-| `AccentButton` | Tangerine fill, charcoal text, pill |
-| `QuietButton` | Charcoal outline, charcoal text, pill |
-| `SegmentedSelector` | Time and budget. Pill track, cobalt fill on selected segment |
-| `Sticker` | Rotated label, tangerine or cobalt |
-| `StampMark` | Rotated outlined badge for the Quest Log |
-| `TicketDivider` | Perforated line with notches |
-| `EmptyState` | Headline, one line of body, one action. Often includes a sticker |
-| `ConfirmSheet` | Sharp top corners, headline, two actions |
+## Open decisions
 
-## Accessibility
-
-- Minimum text size 14 for interface text, 12 for captions only.
-- Tap targets at least 48 × 48.
-- Respect the system text scale up to 200 percent without clipping. Asymmetric layouts must reflow, not overlap.
-- Do not convey state by colour alone. Pair selection with a fill or an icon.
-- Support screen reader labels for stickers and stamps (they are decorative unless they carry information).
-
-## Flutter implementation
-
-- Define an explicit `ColorScheme` using the tokens above. Do not use `ColorScheme.fromSeed`.
-- Define text styles in a `TextTheme` using Space Grotesk and Inter.
-- Use a `ThemeExtension` for `TicketStyle` and `StickerStyle` tokens.
-- Keep every colour, size and spacing value in `lib/core/theme/` so no widget hardcodes them.
+- Trademark clearance for the name "Sidequest" and the Loop mark.
+- A kayak photo without people or brands, or a decision to keep the lake scene.
+- Backend and API choice (later phase, issue #68).

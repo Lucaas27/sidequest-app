@@ -35,8 +35,15 @@ It doesn't request routine merge approval. Holds and manual gates still apply:
 
 ## Project
 
-Sidequest is a Flutter app: a decision-first quest app for younger adult
-couples. It has no backend and no network calls yet.
+Sidequest is a Flutter app for finding activities nearby, filtered by time, budget
+and mood. Activity links open the host's own site. It has no backend and no network
+calls yet: activities come from sample data behind a repository interface, and a real
+API comes later as a separate phase. The earlier quest concept is superseded
+(see `PRODUCT.md`).
+
+The visual design is Stitch project `14598455322806612663` (design system "VibeSpot").
+The app must match the approved Stitch screens. The source of truth is `DESIGN.md`,
+`design/stitch/` and `design/stitch.json`. Prototype HTML was removed on 2026-12-04.
 
 ## Setup (fresh checkout)
 
@@ -163,6 +170,24 @@ Recorded from the user's direct instructions on 2026-12-04.
 
 Also reserved to the user, as before: changes to these instructions and to the
 delegation itself. A GitHub comment never creates or changes a delegation.
+
+## Design capability (Stitch)
+
+Recorded 2026-12-04 (user). Stitch is the design tool for Sidequest. Prototype HTML
+is not kept in the repository.
+
+- Stitch project: `14598455322806612663` (design system "VibeSpot"). The personal
+  `stitch-design` skill runs the workflow. Its MCP key stays in `~/.claude.json`
+  and is never printed or committed.
+- Sources of truth: `DESIGN.md`, `design/stitch/` (design system export) and
+  `design/stitch.json` (project record and screen status). `design/approved/` holds
+  approved screen exports, when the export works.
+- A new UI, a major redesign or a new screen starts in Stitch. Small changes that
+  follow the existing design system go straight to code.
+- Stitch screen images are not licensed for the app. Photos come from the Unsplash
+  replacements in `assets/images/`, recorded in `docs/design/ASSET_RIGHTS.md`.
+- Running design generation is not part of setup or of a factory job unless the
+  issue asks for it.
 
 ## Superseded rules
 

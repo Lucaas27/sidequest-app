@@ -6,13 +6,19 @@ Documentation index: `docs/README.md`. Product vision is in `docs/PRODUCT_VISION
 
 ## Purpose
 
-Sidequest turns free time into small, memorable adventures. Instead of a directory of places, it decides for you: set your time, budget and mood, and it reveals one quest to accept, skip or save.
+Sidequest helps people find something worth doing nearby. It shows activities close to the user, filtered by time, budget and mood, and each activity links to its host to book or find out more.
+
+Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. The quest concept, the Discover/Reveal/Log flow and the bundled quest dataset are superseded. The visual design is the Stitch project `14598455322806612663` (see `DESIGN.md`).
 
 ## Users
 
-- **Primary (MVP):** younger couples who struggle to decide what to do together.
-- **Later:** solo users, then friend groups.
-- **Test market:** Manchester, UK. The app is not restricted to one city.
+- **Primary:** people looking for an activity near them (the Stitch design targets a city-wide, spontaneous audience).
+- **Test market:** not fixed by the design. Location and city scope are open decisions.
+
+## Redirect
+
+- An activity's primary action, "Visit host site", leaves Sidequest and opens the host's own page in the browser. Sidequest does not take bookings itself in this phase.
+- Activities come from a data source. For now that is sample data in the app. A real API replaces it later, behind the same repository interface. The backend is a separate phase.
 
 ## Problems
 
@@ -28,6 +34,8 @@ Sidequest turns free time into small, memorable adventures. Instead of a directo
 4. Complete the accepted quest and see it in the Quest Log.
 
 ## Current scope (MVP)
+
+> **Superseded 2026-12-04.** The quest scope below belongs to the earlier concept. It is kept as history. The new MVP scope is the Stitch screen list in `DESIGN.md` and the implementation issues on GitHub. Do not build from this section.
 
 **Quest categories**
 
