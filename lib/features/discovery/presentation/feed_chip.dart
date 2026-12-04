@@ -13,6 +13,7 @@ class FeedChip extends StatelessWidget {
     this.icon,
     this.borderColor,
     this.selected,
+    this.horizontalPadding = AppSpacing.x4,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class FeedChip extends StatelessWidget {
   final Color foreground;
   final Color? borderColor;
   final bool? selected;
+  final double horizontalPadding;
   final VoidCallback onTap;
 
   @override
@@ -49,9 +51,7 @@ class FeedChip extends StatelessWidget {
                       : Border.all(color: borderColor!),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.x4,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,

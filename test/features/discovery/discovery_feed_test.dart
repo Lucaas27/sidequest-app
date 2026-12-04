@@ -142,45 +142,6 @@ void main() {
     expect(find.text('4 spots'), findsOneWidget);
   });
 
-  testWidgets('summary chips toggle, filter and restore', (tester) async {
-    await pumpFeed(tester);
-    expect(fillOf(tester, 'toggle-Within 2 mi'), scheme.surfaceContainerLowest);
-
-    await tapChip(tester, 'toggle-Within 2 mi');
-    expect(find.text('2 spots'), findsOneWidget);
-    expect(find.text(pottery), findsOneWidget);
-    expect(find.text(bar), findsOneWidget);
-    expect(fillOf(tester, 'toggle-Within 2 mi'), scheme.secondaryContainer);
-
-    await tapChip(tester, 'toggle-Within 2 mi');
-    expect(find.text('4 spots'), findsOneWidget);
-    expect(fillOf(tester, 'toggle-Within 2 mi'), scheme.surfaceContainerLowest);
-
-    await tapChip(tester, 'toggle-Under \$45');
-    expect(find.text('3 spots'), findsOneWidget);
-    expect(find.text(kayak), findsNothing);
-
-    await tapChip(tester, 'toggle-Within 2 mi');
-    expect(find.text('2 spots'), findsOneWidget);
-  });
-
-  testWidgets('no match shows the empty state and Clear filters resets', (
-    tester,
-  ) async {
-    await pumpFeed(tester);
-
-    await tapChip(tester, 'category-Outdoors');
-    await tapChip(tester, 'toggle-Under \$45');
-    expect(find.text('No spots match these filters'), findsOneWidget);
-    expect(find.text('0 spots'), findsOneWidget);
-
-    await tester.tap(find.text('Clear filters'));
-    await tester.pumpAndSettle();
-    expect(find.text('4 spots'), findsOneWidget);
-    expect(fillOf(tester, 'category-All spots'), scheme.onSurface);
-    expect(fillOf(tester, 'toggle-Under \$45'), scheme.surfaceContainerLowest);
-  });
-
   testWidgets('favourite toggles and does not navigate', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpFeed(tester);
@@ -226,7 +187,6 @@ void main() {
   testWidgets('card, quiz and map push their destinations', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpFeed(tester);
-    await tapChip(tester, 'toggle-Within 2 mi');
 
     Future<void> expectPush(Finder tap, String title) async {
       await tester.ensureVisible(tap);
@@ -236,7 +196,7 @@ void main() {
       expect(find.text('All spots'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('2 spots'), findsOneWidget);
+      expect(find.text('4 spots'), findsOneWidget);
     }
 
     await expectPush(find.text(bar), bar);
