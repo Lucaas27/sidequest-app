@@ -8,6 +8,8 @@ import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
 import '../../discovery/presentation/discovery_feed.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
+import '../../profile/application/preferences_controller.dart';
+import '../../profile/presentation/profile_screen.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
 
@@ -18,10 +20,14 @@ import 'tab_placeholder.dart';
 class AppShell extends StatefulWidget {
   const AppShell({
     this.repository = const SampleActivityRepository(),
+    this.preferences,
     super.key,
   });
 
   final ActivityRepository repository;
+
+  /// Profile preferences. The shell creates and owns one when null.
+  final PreferencesController? preferences;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -37,10 +43,19 @@ class _AppShellState extends State<AppShell> {
 
   final FilterController _filters = FilterController();
   final SavedController _saved = SavedController();
+  late final PreferencesController _preferences =
+      widget.preferences ?? PreferencesController();
   int _selectedIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _preferences.load();
+  }
+
+  @override
   void dispose() {
+    _preferences.dispose();
     _filters.dispose();
     _saved.dispose();
     super.dispose();
@@ -73,7 +88,10 @@ class _AppShellState extends State<AppShell> {
                       ),
                       TabPlaceholder(title: _tabs[1].label),
                       SavedSpotsScreen(saved: _saved),
-                      TabPlaceholder(title: _tabs[3].label),
+                      ProfileScreen(
+                        preferences: _preferences,
+                        onEditQuiz: () => setState(() => _selectedIndex = 1),
+                      ),
                     ],
                   ),
                 ),
