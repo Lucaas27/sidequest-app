@@ -69,6 +69,17 @@ void main() {
     expect(_isSelected(tester, 'Romantic'), isFalse);
   });
 
+  testWidgets('Find a quest opens Quest Reveal', (tester) async {
+    _usePhoneSize(tester);
+    await tester.pumpWidget(_app());
+
+    await tester.tap(find.text('Find a quest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Film school night'), findsOneWidget);
+    expect(find.text('Accept'), findsOneWidget);
+  });
+
   testWidgets('no overflow at 100% text scale', (tester) async {
     _usePhoneSize(tester);
     await tester.pumpWidget(_app());
