@@ -16,6 +16,8 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   # Opens the host's site in the browser (approved 2026-12-04, issue #62).
   url_launcher: ^6.3.0
+  # Stores the Profile preferences on the device (approved 2026-12-04, issue #65).
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
