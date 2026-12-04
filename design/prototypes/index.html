@@ -11,7 +11,7 @@
     header { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); border-bottom: 1px solid #c9c4b9; }
     h1 { margin: 2px 0 6px; font-size: .84rem; }
     h1 span { margin-left: 5px; font-weight: 500; color: #5b554a; }
-    .switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
     button, select, a { min-height: 44px; min-width: 44px; font: inherit; }
     button, select { background: #fffdf7; color: #25231f; border: 1px solid #a49c8e; border-radius: 8px; }
     button { padding: 4px; cursor: pointer; font-size: .86rem; }
@@ -37,6 +37,7 @@
         <button type="button" data-concept="0" aria-pressed="true" aria-label="Editorial lifestyle">Editorial</button>
         <button type="button" data-concept="1" aria-pressed="false" aria-label="Urban adventure">Urban</button>
         <button type="button" data-concept="2" aria-pressed="false" aria-label="Modern discovery">Modern</button>
+        <button type="button" data-concept="3" aria-pressed="false" aria-label="Contemporary Adventure">Adventure</button>
       </div>
       <div class="screens">
         <select id="screen" aria-label="Compare screen">
@@ -54,6 +55,7 @@
       <iframe title="Editorial lifestyle prototype" src="concept-1-editorial/index.html"></iframe>
       <iframe title="Urban adventure prototype" src="concept-2-urban/index.html" hidden></iframe>
       <iframe title="Modern discovery prototype" src="concept-3-discovery/index.html" hidden></iframe>
+      <iframe title="Contemporary Adventure prototype" src="concept-4-contemporary/index.html" hidden></iframe>
     </div>
   </main>
   <script>

@@ -1,6 +1,15 @@
 # Sidequest visual exploration
 
-**Proposed.** [Compare the interactive prototypes](../../design/prototypes/index.html). All three use the same quests. The extension screens show how each system would carry into the rest of the experience.
+**Proposed.** [Compare the interactive prototypes](../../design/prototypes/index.html). All four use the same quests. The extension screens show how each system would carry into the rest of the experience.
+
+## Review round 1
+
+The iPhone review left all three directions Proposed.
+
+- **Editorial lifestyle** had tasteful colour and composition. It felt traditional and subdued, like a magazine or boutique hotel site.
+- **Urban adventure** had the strongest identity. “Go off script” and the confidence resonated. Neon, heavy borders, large uppercase type and graphics felt closer to streetwear or a festival.
+- **Modern discovery** had the strongest usability foundation. Rounded cards, optional filters and clear actions worked, while the muted identity could fit wellness or hiking.
+- **Across all three**, Discover felt like a landing page. Tight type, uneven empty space and abstract art pulled attention away from the quests. The next concept needs an anchored, clearly selected icon tab bar, a single place for Saved and more natural app interactions.
 
 ## Editorial lifestyle
 
@@ -28,13 +37,23 @@
 
 The lead visual area in each design could later carry a contextual recommendation. The prototypes use the bundled mock catalogue.
 
+## Contemporary Adventure
+
+- **Moodboard and system.** Illustrated field notes, warm cream `#FFF9EF`, ink `#2B2434`, vivid violet `#5831A5` and lavender `#EDE3FF`. System type uses sentence case, comfortable leading and a compact wordmark. An 18 px gutter, compact controls and rounded scene cards give the screens a steady rhythm.
+- **Discover and Reveal.** Surprise Me leads. Seven mood shortcuts set the mood directly, and a dismissible sheet handles time, budget and mood. Two illustrated quest examples make the range tangible. Continue Quest appears only in an active state. The scene-card section gives future contextual recommendations a natural place. Reveal temporarily replaces the tab bar with Accept, a bookmark and Show Me Another, so Back handles navigation and the lower controls stay focused on the quest.
+- **Native references.** Apple Clock keeps destinations stable with a symbol and label per tab. iOS sheets keep the parent screen in context and support a downward dismissal. Sidequest borrows these conventions for navigation and filters. [Apple tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) · [Apple sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+- **Discovery references.** Airbnb’s Rooms Filters use imagery to make choices open to interpretation more concrete. Spotify’s Your Library gives filters a compact entry point near the content. Sidequest uses concrete scene previews and one small filter entry beside the decision. [Airbnb Rooms media guide](https://news.airbnb.com/wp-content/uploads/sites/4/2023/05/Airbnb-Summer-Release-Media-Guide.pdf#page=8) · [Spotify Your Library](https://newsroom.spotify.com/2025-09-05/new-user-controls-personalize-listening/)
+- **Extensions.** Saved is a thumbnail collection, Active keeps the illustrated mission and an anchored completion action, Completion is a brief illustrated confirmation, and Log groups small illustrated memories by month.
+- **Strengths and trade-offs.** Stronger identity through violet and “Go off script,” with concrete art and reachable controls. Short screens scroll, especially after showing Continue Quest. Flutter effort is medium for a safe-area shell, scroll preservation, pushed routes and a draggable sheet. Art needs upfront direction and coverage. Catalogue growth can reuse indoor and Explore scenes by activity family, such as food, making and walking, then vary crop and props. If photography replaces the illustrations, source portrait-friendly CC0 scenes of hands and activities with clean room for cropping, and retain provenance and any required releases.
+
 ## Fonts and assets
 
 - **Georgia** uses the device-installed font, with generic serif fallback. Georgia is proprietary and no font files are distributed. Check embedding rights before bundling it for production, or choose an appropriately licensed alternative.
 - **System UI sans** and generic sans use the platform’s installed fonts, typically San Francisco on iPhone. OS font terms apply. Use platform rendering and check terms separately before redistributing any font files.
 - **Original prototype artwork** in `shared/art.js` and concept CSS includes the Editorial sun and hills and record, the Urban routes and stamp and geometric diagonals, and the Modern dusk landscape and indoor still life. These repository-authored compositions have no third-party asset licence or attribution requirement. Screenshots depict only prototype content. Quest copy is original mock text.
+- **Contemporary Adventure artwork** in `scenes.js` and `app.js` is original repository-authored SVG artwork: a dusk walk, turntable, pastry, zine, bookshop, dance, climbing wall, tasting plates, gallery, wordmark symbol and interface icons. No third-party asset licence or attribution is required. The concept uses the system font stack above.
 - **Production photography** needs separate rights clearance per image. The Modern scenes use local SVG and CSS placeholders during review.
 
 ## Recommendation
 
-Start with **Editorial lifestyle**. It gives the reveal a recognisable voice and preserves the one-tap invitation without taking on a photo library. Review the split cover and longer titles on the smallest iPhone. Urban is the strongest option if the priority is momentum and graphic energy. Modern is the strongest option if Sidequest can sustain a curated photography library.
+**Review Contemporary Adventure next.** It brings Urban’s confidence into the clearer navigation and optional setup that worked in Modern. The trade-off is more illustration work up front and an extra scroll on the smallest screen. On iPhone, check how quickly Surprise Me leads to a choice, whether each illustration reads at thumbnail size, and how the quest actions feel above the home indicator.

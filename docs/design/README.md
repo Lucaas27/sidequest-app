@@ -21,6 +21,7 @@ When files are added here:
 | [Editorial lifestyle](../../design/prototypes/concept-1-editorial/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
 | [Urban adventure](../../design/prototypes/concept-2-urban/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
 | [Modern discovery](../../design/prototypes/concept-3-discovery/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
+| [Contemporary Adventure](../../design/prototypes/concept-4-contemporary/index.html) | Interactive Discover and Quest Reveal with extension previews | **Proposed** |
 | [Prototype guide](../../design/prototypes/README.md) | Opening and testing | **Proposed** |
 | [Screenshot checklist](../../design/prototypes/screenshots/README.md) | iPhone visual review | **Proposed** |
 | [Exploration notes](EXPLORATION.md) | Design rationale, assets and recommendation | **Proposed** |
