@@ -23,8 +23,8 @@ This section is the single source for how proposed designs relate to the app. Ot
 
 - **Prototypes may be created before visual approval.** Proposed concepts and isolated design prototypes live under `docs/design/` (or `design/`). They are separate from the Flutter app and are not imported by it. Their purpose is to give the user something concrete to review.
 - **Prototypes may challenge existing constraints.** The Designer may challenge the current visual rules inside prototypes, including imagery, colours, typography, shapes, gradients and shadows.
-- **Production rules stay in force.** The rules in `DESIGN.md` and the design rules in `AGENTS.md` apply to the Flutter app until the user explicitly approves a replacement direction.
-- **No production implementation without approval.** A proposed design is not built into the Flutter app until the user approves it. Approval is logged in `DECISIONS.md`, and `DESIGN.md` and `AGENTS.md` are updated in the same pull request as the implementation.
+- **Production rules stay in force.** The rules in `DESIGN.md` and the design rules in `AGENTS.md` apply to the Flutter app until a replacement direction is selected: by the user, or by the software factory under the 2026-12-04 delegation in `CLAUDE.md`.
+- **Selection before implementation.** A proposed design is built into the Flutter app only once it is selected (by the user, or by the factory under the delegation). Selection is logged in `DECISIONS.md`, and `DESIGN.md` and `AGENTS.md` are updated in the same pull request as the implementation. Reserved to the user regardless: golden baseline regeneration, production licensing choices, new dependencies, and genuine device checks. _Supersedes the earlier rule "No production implementation without approval", 2026-12-04._
 
 ## Direction
 

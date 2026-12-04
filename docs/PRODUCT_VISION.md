@@ -23,7 +23,7 @@ Status: mixed. Each item is labelled.
 
 ## Feel expression
 
-**Proposed.** This is how the approved identity might look and sound. None of it is a requirement until the user approves a visual direction.
+**Proposed.** This is how the approved identity might look and sound. None of it is a requirement until a visual direction is selected: by the user, or by the software factory under the 2026-12-04 delegation (`CLAUDE.md`).
 
 - Premium, but approachable.
 - Playful, but for adults.
