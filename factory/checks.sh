@@ -33,6 +33,7 @@ PYTHON="${FACTORY_PYTHON:-$(command -v python3.13 || command -v python3)}"
 export PYTHONDONTWRITEBYTECODE=1
 "$PYTHON" factory/tests/test_job.py
 "$PYTHON" factory/tests/test_checks_guard.py
+"$PYTHON" factory/tests/test_codex_context.py
 
 after="$(snapshot)"
 if [ "$before" != "$after" ]; then
