@@ -31,3 +31,7 @@ ios/build/
 
 # On-demand web preview: local config and downloaded build (never commit)
 .preview/
+
+# Software factory runtime state and per-job worktrees (local to the machine running the factory)
+/factory/jobs/
+/.worktrees/
