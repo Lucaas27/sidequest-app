@@ -258,8 +258,6 @@ class _SearchBar extends StatelessWidget {
             Expanded(
               child: Text(
                 'San Francisco · Under \$50 · Any mood',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -334,6 +332,7 @@ class _QuizCard extends StatelessWidget {
             Semantics(
               container: true,
               button: true,
+              label: 'Take quiz',
               child: ExcludeSemantics(
                 child: Material(
                   color: scheme.primary,
@@ -379,7 +378,11 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x6),
+      padding: const EdgeInsets.only(
+        top: AppSpacing.x6,
+        // Keeps Clear filters clear of the floating Map pill.
+        bottom: 44 + 2 * AppSpacing.pageMargin + AppSpacing.x6,
+      ),
       child: Column(
         children: [
           Icon(LucideIcons.searchX, size: 40, color: scheme.onSurfaceVariant),

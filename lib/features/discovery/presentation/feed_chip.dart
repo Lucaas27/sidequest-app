@@ -30,6 +30,7 @@ class FeedChip extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
+      label: label,
       selected: selected,
       child: ExcludeSemantics(
         child: Material(
