@@ -11,6 +11,26 @@ The iPhone review left all three directions Proposed.
 - **Modern discovery** had the strongest usability foundation. Rounded cards, optional filters and clear actions worked, while the muted identity could fit wellness or hiking.
 - **Across all three**, Discover felt like a landing page. Tight type, uneven empty space and abstract art pulled attention away from the quests. The next concept needs an anchored, clearly selected icon tab bar, a single place for Saved and more natural app interactions.
 
+## Review round 2
+
+**Concept 4 is the preferred foundation for refinement, not approved.** The user found its look too close to wellness, habit tracking or children’s learning products. Keep its navigation, discovery and Reveal flow. This round explores a stronger wordmark, adult editorial art and a warmer, more deliberate use of colour.
+
+### Same layout, three visual treatments
+
+- **A · Tangerine.** Warm sand, burnt tangerine `#B84221`, Manrope display and the Detour mark. Warm-graded photos bring the featured moments into focus. This is the most balanced expression of the brand.
+- **B · Cobalt & orange.** The original cobalt `#3548EB`, tangerine `#FF7846` and off-white `#F4F1E9`, with Space Grotesk and the Detour mark. Cobalt leads on actions and orange sits on the edge of the invitation. Contrast in the photos is a little stronger.
+- **C · Oxblood.** Oxblood `#7E273A` and natural paper, with Instrument Serif headlines, the Open Door mark and layered illustrations. Fine grain, warm light and material details give the walk, bakery and zine scenes a print quality. The other six scenes use the same light and texture over their activity illustrations.
+
+Typography, marks and art direction change while content, controls and layout stay shared. The two original symbols are [Detour](../../design/prototypes/concept-4-refined/assets/detour.svg), a branching path, and [Open Door](../../design/prototypes/concept-4-refined/assets/door.svg), a threshold with an arrow.
+
+### References and asset strategy
+
+- **Airbnb Experiences, the app’s Experiences tab.** Use a concrete scene to make the activity imaginable before the supporting details. Sidequest applies that principle to two small invitations and one larger Reveal image. [Airbnb Experiences](https://news.airbnb.com/en-uk/2025-summer-release-now-you-can-airbnb-more-than-an-airbnb)
+- **Spotify, playlist cover art on mobile.** Give different moods an individual image while keeping the surrounding controls consistent. [Spotify cover art](https://newsroom.spotify.com/2024-10-22/create-cover-art-playlists-custom-beta/)
+- **Rapha, beginner ride photography.** Show the social moment and the people participating, with action and gesture in the frame. Use that approach for locally plausible, small-scale adventures. [Rapha ride photography](https://media.rapha.cc/image/upload/v1764774884/graphics/Rapha_Impact_Report_2025.pdf#page=21)
+
+**Proposed production approach.** Build a local library by activity family first, such as food, making, walking, sport and culture. Tag by mood, indoor/outdoor setting and crop safe region. Grade for warm highlights and natural skin tones, carry a focal position per image, and use a restrained edge shade where needed. Pick a small set of photos per family and reuse across quests only where the activity still reads correctly. Use a layered illustration as the fallback for families with limited photo coverage. These prototypes use three photos in A and B, and illustration for the other six quests and for all of C. Flutter layout effort stays close to Concept 4. Photography increases the effort to curate, crop and clear rights. Illustration increases the effort to set and maintain a visual standard.
+
 ## Editorial lifestyle
 
 - **Moodboard and inspiration** — A weekend culture supplement, warm paper, painted travel covers and the rhythm of a print feature. The serif headline and invitation do the work before any setup.
@@ -52,8 +72,11 @@ The lead visual area in each design could later carry a contextual recommendatio
 - **System UI sans** and generic sans use the platform’s installed fonts, typically San Francisco on iPhone. OS font terms apply. Use platform rendering and check terms separately before redistributing any font files.
 - **Original prototype artwork** in `shared/art.js` and concept CSS includes the Editorial sun and hills and record, the Urban routes and stamp and geometric diagonals, and the Modern dusk landscape and indoor still life. These repository-authored compositions have no third-party asset licence or attribution requirement. Screenshots depict only prototype content. Quest copy is original mock text.
 - **Contemporary Adventure artwork** in `scenes.js` and `app.js` is original repository-authored SVG artwork: a dusk walk, turntable, pastry, zine, bookshop, dance, climbing wall, tasting plates, gallery, wordmark symbol and interface icons. No third-party asset licence or attribution is required. The concept uses the system font stack above.
-- **Production photography** needs separate rights clearance per image. The Modern scenes use local SVG and CSS placeholders during review.
+- **Refinement fonts.** Manrope by the Manrope Project Authors, Space Grotesk by the Space Grotesk Project Authors and Instrument Serif by the Instrument Serif Project Authors. Each is locally bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl) under SIL OFL 1.1, with its licence in the asset folder.
+- **Original refinement assets.** The Sidequest wordmark treatments, Detour and Open Door symbols, mood icons, and scene layers are repository-authored. They have no third-party asset licence or attribution requirement. Clear the chosen mark for production trademark use.
+- **Refinement photos.** All are locally stored JPEGs under the [Unsplash License](https://unsplash.com/license). `bakery.jpg` is by [hello aesthe](https://unsplash.com/photos/a-croissant-and-coffee-with-a-city-view-gVD_rHpXEdE), `blue-hour.jpg` by [MAK](https://unsplash.com/photos/two-people-walk-on-a-city-street-at-dusk-pTzwnVM6Id8), and `zine.jpg` by [Darien Attridge](https://unsplash.com/photos/person-working-on-a-craft-project-with-paper-and-tools-fPRQPKPZmlE).
+- **Production photo clearance.** Keep a rights record for each file and check recognisable people, property, artworks and marks before shipping. Use commissioned or cleared replacements where releases are uncertain. Crop the dusk image to the walkers for the prototype, and favour a regional, sign-free scene for production.
 
 ## Recommendation
 
-**Review Contemporary Adventure next.** It brings Urban’s confidence into the clearer navigation and optional setup that worked in Modern. The trade-off is more illustration work up front and an extra scroll on the smallest screen. On iPhone, check how quickly Surprise Me leads to a choice, whether each illustration reads at thumbnail size, and how the quest actions feel above the home indicator.
+**Review A · Tangerine first.** It keeps Concept 4’s app structure and gives the experience a warmer editorial identity, with photos that make the activities tangible. Consider B if the existing cobalt identity should carry forward, or C if Sidequest wants an ownable illustration style and can support its art production. Judge the three on the same Discover and Reveal screens before choosing.

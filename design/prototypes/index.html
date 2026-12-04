@@ -11,11 +11,8 @@
     header { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); border-bottom: 1px solid #c9c4b9; }
     h1 { margin: 2px 0 6px; font-size: .84rem; }
     h1 span { margin-left: 5px; font-weight: 500; color: #5b554a; }
-    .switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-    button, select, a { min-height: 44px; min-width: 44px; font: inherit; }
-    button, select { background: #fffdf7; color: #25231f; border: 1px solid #a49c8e; border-radius: 8px; }
-    button { padding: 4px; cursor: pointer; font-size: .86rem; }
-    button[aria-pressed=true] { background: #25231f; border-color: #25231f; color: #fffdf7; font-weight: 700; }
+    select, a { min-width: 44px; min-height: 44px; font: inherit; }
+    select { color: #25231f; background: #fffdf7; border: 1px solid #a49c8e; border-radius: 8px; }
     :focus-visible { outline: 3px solid #16539f; outline-offset: 2px; }
     .screens { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 4px; }
     select { width: 100%; padding: 3px 8px; }
@@ -33,12 +30,17 @@
   <main>
     <header>
       <h1>Sidequest <span>Proposed concepts</span></h1>
-      <div class="switch" role="group" aria-label="Visual direction">
-        <button type="button" data-concept="0" aria-pressed="true" aria-label="Editorial lifestyle">Editorial</button>
-        <button type="button" data-concept="1" aria-pressed="false" aria-label="Urban adventure">Urban</button>
-        <button type="button" data-concept="2" aria-pressed="false" aria-label="Modern discovery">Modern</button>
-        <button type="button" data-concept="3" aria-pressed="false" aria-label="Contemporary Adventure">Adventure</button>
-      </div>
+      <select id="concept" aria-label="Visual direction">
+        <option value="0">Editorial lifestyle</option>
+        <option value="1">Urban adventure</option>
+        <option value="2">Modern discovery</option>
+        <option value="3">Contemporary Adventure · v1</option>
+        <optgroup label="Contemporary Adventure refinements">
+          <option value="a">A · Tangerine</option>
+          <option value="b">B · Cobalt &amp; orange</option>
+          <option value="c">C · Oxblood</option>
+        </optgroup>
+      </select>
       <div class="screens">
         <select id="screen" aria-label="Compare screen">
           <option value="discover">Discover</option>
@@ -56,47 +58,65 @@
       <iframe title="Urban adventure prototype" src="concept-2-urban/index.html" hidden></iframe>
       <iframe title="Modern discovery prototype" src="concept-3-discovery/index.html" hidden></iframe>
       <iframe title="Contemporary Adventure prototype" src="concept-4-contemporary/index.html" hidden></iframe>
+      <iframe title="Contemporary Adventure visual refinements" src="concept-4-refined/index.html" hidden></iframe>
     </div>
   </main>
   <script>
-    const buttons = [...document.querySelectorAll('[data-concept]')];
+    const conceptPicker = document.querySelector('#concept');
     const frames = [...document.querySelectorAll('iframe')];
     const screenPicker = document.querySelector('#screen');
     const standalone = document.querySelector('#standalone');
     let selected = 0;
     let preview = 'discover';
+    let variant = '';
     const ready = new Set();
 
+    function syncLink() {
+      const source = frames[selected].getAttribute('src');
+      standalone.href = variant ? source + '?variant=' + variant : source;
+    }
+
+    function send(message) {
+      if (ready.has(selected)) frames[selected].contentWindow.postMessage(message, '*');
+    }
+
     function showPreview() {
-      if (ready.has(selected)) {
-        frames[selected].contentWindow.postMessage({sidequestPreview: preview}, '*');
-      }
+      send({sidequestPreview: preview, sidequestVariant: variant});
     }
 
     for (const [index, frame] of frames.entries()) {
       frame.addEventListener('load', () => {
         ready.add(index);
-        if (index === selected && preview !== 'discover') showPreview();
+        if (index === selected && (preview !== 'discover' || variant)) showPreview();
       });
     }
-    for (const [index, button] of buttons.entries()) {
-      button.addEventListener('click', () => {
-        if (index === selected) return;
-        buttons[selected].setAttribute('aria-pressed', 'false');
+    conceptPicker.addEventListener('change', () => {
+      const value = conceptPicker.value;
+      variant = ['a', 'b', 'c'].includes(value) ? value : '';
+      const index = variant ? 4 : Number(value);
+      if (index === selected) {
+        send({sidequestVariant: variant});
+      } else {
         frames[selected].hidden = true;
         selected = index;
-        button.setAttribute('aria-pressed', 'true');
         frames[selected].hidden = false;
-        standalone.href = frames[selected].getAttribute('src');
         showPreview();
-      });
-    }
+      }
+      syncLink();
+    });
     screenPicker.addEventListener('change', () => {
       preview = screenPicker.value;
       showPreview();
     });
     window.addEventListener('message', event => {
       if (event.source !== frames[selected].contentWindow) return;
+      const changedVariant = event.data?.sidequestVariant;
+      if (selected === 4 && ['a', 'b', 'c'].includes(changedVariant)) {
+        variant = changedVariant;
+        conceptPicker.value = changedVariant;
+        syncLink();
+        return;
+      }
       const requested = event.data?.sidequestScreen;
       if (![...screenPicker.options].some(option => option.value === requested)) return;
       if (!ready.has(selected) && preview !== 'discover') return;
