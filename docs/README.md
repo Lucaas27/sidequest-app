@@ -17,7 +17,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Topic | Source of truth | Status |
 |---|---|---|
 | Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
-| Vision, feel, long-term direction | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Proposed |
+| Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved for items 1 to 5 (2026-12-04). The location-aware ambition is approved as an ambition only. Visual expression is Proposed. |
 | Design system: tokens, type, spacing, components (current look) | [`DESIGN.md`](../DESIGN.md) | Existing implementation (under reconsideration) |
 | Design direction: new look and feel, principles, action hierarchy | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) | Proposed |
 | Per-screen specifications (six screens) | [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md) | Mixed, labelled per item |
@@ -25,7 +25,9 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Mockups and visual references | [`docs/design/`](design/README.md) | Placeholder (none yet) |
 | Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved |
 
-Product decisions stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.
+Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.
+
+An approved product item never approves the visual direction built on it. For example, "experience first" is approved, but the Discover layout that expresses it is Proposed until the user approves it.
 
 ## Reading order by role
 

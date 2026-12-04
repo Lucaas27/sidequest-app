@@ -60,6 +60,7 @@ Guidance for AI agents and contributors working on Sidequest. Before changing an
   - Developers, before any UI work: `DESIGN.md` and `docs/SCREEN_SPECIFICATIONS.md` for the screen touched.
   - Reviewers: check UI changes against the approved direction in `docs/DESIGN_DIRECTION.md` and the screen specs.
 - **Status labels.** Every design item is **Approved**, **Proposed** or **Existing implementation** (see `docs/README.md`). Do not write a Proposed item as a requirement.
+- **Approved product vision (2026-12-04):** a premium, playful discovery app for adults; experience first, configuration second; location-aware quest recommendations as a long-term ambition. The ambition is not approval to implement it or to commit to any backend architecture. Each such feature needs its own approved issue. Visual direction stays Proposed until approved.
 - **No silent deviation.** Do not deviate from an approved decision without the user's approval. Raise the conflict in the issue or PR.
 - **Approved design changes update the docs.** Update the relevant document (`PRODUCT.md`, `DESIGN.md`, `docs/`) and log the decision in `PRODUCT.md` (product) or `docs/DECISIONS.md` (design) in the same PR.
 - **One source of truth per topic.** Use the index in `docs/README.md`. Do not duplicate content across documents.

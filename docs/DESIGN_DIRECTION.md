@@ -1,15 +1,16 @@
 # Sidequest: design direction
 
-Status: **Proposed** unless a line says otherwise. The current look is recorded in `DESIGN.md` as **Existing implementation**. It is the historical baseline and is under reconsideration. No part of the new direction below is a requirement until the user approves it.
+Status: **Proposed**. It is design expression only. The product items it builds on are **Approved** in `PRODUCT_VISION.md` (identity, adult curiosity and adventure, experience first, location-aware ambition as an ambition only). The current look is recorded in `DESIGN.md` as **Existing implementation**: the historical baseline, under reconsideration. No part of the new direction below is a requirement until the user approves it.
 
-This document describes how Sidequest should feel and how it should behave visually. Exact tokens (colours, sizes, spacing) stay in `DESIGN.md` until a new system is approved. Screen detail is in `SCREEN_SPECIFICATIONS.md`.
+This document describes how Sidequest should look and behave visually. Exact tokens (colours, sizes, spacing) stay in `DESIGN.md` until a new system is approved. Screen detail is in `SCREEN_SPECIFICATIONS.md`.
 
 ## Status of this document
 
 | Item | Status |
 |---|---|
-| Feel and personality (see `PRODUCT_VISION.md`) | Proposed |
-| Discovery-first layout principle | Proposed |
+| Product identity, adult curiosity and adventure, experience first (see `PRODUCT_VISION.md`) | Approved |
+| Visual expression of the feel (see `PRODUCT_VISION.md`) | Proposed |
+| Discovery-first layout (a design expression of the approved "experience first" priority) | Proposed |
 | Action hierarchy principle | Proposed |
 | Signature Quest Reveal treatment | Proposed |
 | Category visual treatments | Proposed |
