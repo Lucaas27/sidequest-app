@@ -85,7 +85,12 @@ void main() {
 
     expect(find.byType(MapPricePin), findsNWidgets(4));
     for (final label in ['All spots', 'Creative', 'Outdoors', 'Cozy night']) {
-      expect(find.byKey(Key('map-category-$label')), findsOneWidget);
+      final pill = find.byKey(Key('map-category-$label'));
+      expect(pill, findsOneWidget);
+      expect(
+        find.descendant(of: pill, matching: find.byType(Icon)),
+        findsOneWidget,
+      );
     }
     expect(find.text('\$42'), findsOneWidget);
     expect(

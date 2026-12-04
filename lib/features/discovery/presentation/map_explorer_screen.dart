@@ -125,6 +125,7 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                         FeedChip(
                           key: Key('map-category-${mapCategories[i].label}'),
                           label: mapCategories[i].label,
+                          icon: mapCategories[i].icon,
                           selected: i == _category,
                           fill: i == _category
                               ? scheme.onSurface
