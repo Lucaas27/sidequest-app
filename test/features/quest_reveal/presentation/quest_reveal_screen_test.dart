@@ -58,8 +58,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Accept'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
+    expect(find.byTooltip('Save'), findsOneWidget);
+    expect(find.text('Show me another'), findsOneWidget);
   });
 
   testWidgets('hides the bonus block when there is no bonus', (tester) async {
@@ -86,8 +86,8 @@ void main() {
     );
 
     await tester.tap(find.text('Accept'));
-    await tester.tap(find.text('Save'));
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.byTooltip('Save'));
+    await tester.tap(find.text('Show me another'));
     await tester.pump();
 
     expect(accepted, 1);

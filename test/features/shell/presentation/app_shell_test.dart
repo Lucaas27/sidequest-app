@@ -27,11 +27,11 @@ void main() {
     expect(find.text('Saved placeholder'), findsOneWidget);
     expect(find.text('Continue Quest'), findsNothing);
 
-    await tester.tap(find.text('Quest Log'));
+    await tester.tap(find.text('Log'));
     await tester.pumpAndSettle();
 
     expect(selectedIndex(tester), 2);
-    expect(find.text('Quest Log placeholder'), findsOneWidget);
+    expect(find.text('Log placeholder'), findsOneWidget);
 
     await tester.tap(find.text('Discover'));
     await tester.pumpAndSettle();

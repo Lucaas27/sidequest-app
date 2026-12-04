@@ -32,7 +32,7 @@ void main() {
     _usePhoneSize(tester);
     await tester.pumpWidget(_app(quests: [first, second]));
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Show me another'));
     await tester.pumpAndSettle();
 
     expect(find.text('Second quest'), findsOneWidget);
@@ -43,9 +43,9 @@ void main() {
     _usePhoneSize(tester);
     await tester.pumpWidget(_app(quests: [first, second]));
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Show me another'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Show me another'));
     await tester.pumpAndSettle();
 
     expect(find.text('First quest'), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
     );
     expect(switcher.duration, Duration.zero);
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Show me another'));
     await tester.pumpAndSettle();
 
     expect(find.text('Second quest'), findsOneWidget);

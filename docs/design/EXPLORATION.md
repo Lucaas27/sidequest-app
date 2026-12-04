@@ -106,3 +106,9 @@ The lead visual area in each design could later carry a contextual recommendatio
 ## Recommendation
 
 **Review B v2 with Loop first.** Compare it with the original B on the same Discover and Reveal screens. Focus on whether orange carries the invitation and whether the photo set feels consistent. Try Side Door in the same header before choosing a mark.
+
+## App implementation notes
+
+- The Flutter app's quest imagery is original illustration drawn in code (`QuestIllustration`, a `CustomPainter` per quest category). It is a repository-authored fallback: no photographs and no image assets.
+- Wide windows hold the app in one centred 430 px column on a neutral surface. Below 430 px the layout fills the width.
+- The third bottom-nav tab is labelled "Log".
