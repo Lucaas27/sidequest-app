@@ -19,6 +19,9 @@ void main() {
       expect(a.statusLine, isNotEmpty);
       expect(a.hostName, isNotEmpty);
       expect(a.timeSlots, isNotEmpty);
+      expect(a.description, isNotEmpty);
+      expect(a.skillLevel, isNotEmpty);
+      expect(a.inclusions, isNotEmpty);
       expect(Uri.parse(a.hostUrl).scheme, 'https');
       expect(a.imageAsset, startsWith('assets/images/'));
       expect(File(a.imageAsset).existsSync(), isTrue);

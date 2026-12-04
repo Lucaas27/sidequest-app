@@ -24,6 +24,14 @@ class SampleActivityRepository implements ActivityRepository {
         TimeSlot(timeLabel: '10:00 AM', spotsLeft: 3),
         TimeSlot(timeLabel: '2:00 PM', spotsLeft: 5),
       ],
+      description: 'Learn to centre clay and pull up a bowl on the wheel with a small group. An instructor guides you through each step, and you leave with two pieces to be glazed and fired.',
+      inclusions: [
+        'Clay and tools',
+        'Apron',
+        'Glazing and firing of two pieces',
+      ],
+      skillLevel: 'Beginner',
+      hostVerified: true,
     ),
     Activity(
       id: 'listening-bar',
@@ -43,6 +51,14 @@ class SampleActivityRepository implements ActivityRepository {
         TimeSlot(timeLabel: '7:00 PM', spotsLeft: 12),
         TimeSlot(timeLabel: '9:00 PM', spotsLeft: 6),
       ],
+      description: 'Settle in for a night of full albums played start to finish on a hi-fi system. Request a record, grab a drink and listen with other music lovers.',
+      inclusions: [
+        'Welcome drink',
+        'Seat in the listening room',
+        'Request a record',
+      ],
+      skillLevel: 'All levels',
+      hostVerified: true,
     ),
     Activity(
       id: 'pour-over',
@@ -62,6 +78,14 @@ class SampleActivityRepository implements ActivityRepository {
         TimeSlot(timeLabel: '9:30 AM', spotsLeft: 5),
         TimeSlot(timeLabel: '11:30 AM', spotsLeft: 2),
       ],
+      description: 'Taste three single-origin beans and learn how grind, water temperature and pouring change the cup. You will brew your own by the end.',
+      inclusions: [
+        'Coffee tasting flight',
+        'Brewing equipment',
+        'Bag of beans to take home',
+      ],
+      skillLevel: 'All levels',
+      hostVerified: false,
     ),
     Activity(
       id: 'lake-kayak',
@@ -78,6 +102,14 @@ class SampleActivityRepository implements ActivityRepository {
       hostName: 'Bay Paddle Co.',
       hostUrl: 'https://example.com/bay-paddle',
       timeSlots: [TimeSlot(timeLabel: '6:30 AM', spotsLeft: 4)],
+      description: 'Paddle out as the sun comes up with a small guided group. Expect calm water, birdlife and a short stop to take in the view.',
+      inclusions: [
+        'Kayak and paddle',
+        'Life jacket',
+        'Safety briefing and guide',
+      ],
+      skillLevel: 'Some experience',
+      hostVerified: true,
     ),
   ];
 

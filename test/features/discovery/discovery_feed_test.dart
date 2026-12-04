@@ -36,6 +36,10 @@ Activity _activity(String id, String title) => Activity(
   hostName: 'Host',
   hostUrl: 'https://example.com',
   timeSlots: const [],
+  description: 'A description.',
+  inclusions: const ['Equipment'],
+  skillLevel: 'All levels',
+  hostVerified: true,
 );
 
 Future<void> pumpFeed(

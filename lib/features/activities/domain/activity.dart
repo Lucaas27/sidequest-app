@@ -23,6 +23,10 @@ class Activity {
     required this.hostName,
     required this.hostUrl,
     required this.timeSlots,
+    required this.description,
+    required this.inclusions,
+    required this.skillLevel,
+    required this.hostVerified,
   });
 
   final String id;
@@ -41,4 +45,10 @@ class Activity {
   final String hostName;
   final String hostUrl;
   final List<TimeSlot> timeSlots;
+  final String description;
+  final List<String> inclusions;
+
+  /// For example "All levels".
+  final String skillLevel;
+  final bool hostVerified;
 }
