@@ -35,9 +35,16 @@ Typography, marks and art direction change while content, controls and layout st
 
 **B · Cobalt & orange is the preferred visual foundation, not approved production design.** Tangerine came second. Oxblood felt too traditional and serious. B v2 keeps the Concept 4 flow and changes the brand treatment. Cobalt fills the invitation, orange carries the main Discover action, and warm paper gives the rest of the screen room. Soft mood tiles, borderless photo cards and quiet metadata give each component a distinct role.
 
-The [Loop](../../design/prototypes/concept-4-cobalt-v2/assets/loop.svg) suggests a route that doubles back. The [Side Door](../../design/prototypes/concept-4-cobalt-v2/assets/side-door.svg) uses overlapping shapes to suggest a way in. Try both with the slanted Space Grotesk wordmark via the dark prototype toolbar. Loop is the proposed default.
+The [Loop](../../design/prototypes/concept-4-cobalt-v2/assets/loop.svg) is now a cobalt app tile holding a winding route and an orange sun, so it no longer reads as a road sign. The wordmark is a lighter slanted Space Grotesk with a cobalt initial and an orange full stop. The [Side Door](../../design/prototypes/concept-4-cobalt-v2/assets/side-door.svg) uses overlapping shapes to suggest a way in. Try both with the slanted Space Grotesk wordmark via the dark prototype toolbar. Loop is the proposed default.
 
 **Photo direction.** All nine quests have a local photo used across Discover, Reveal and supporting screens where the quest appears. One contrast grade and a cobalt edge shade tie the set together. Each image has a focal position to protect the activity in narrow cards and wide crops. For production, tag by activity family (walks, food, making, music, movement and culture), mood and setting. Reuse a photo only when it depicts the relevant activity, or use a text-led card until suitable imagery is cleared. Keep source, author, licence, crop and releases with each asset. The dance photo is stylised and the tasting photo shows a full table. For production, look for candid dancing in everyday clothes and two small plates being assembled at home.
+
+**Round 3 refinement (Proposed).** The Reveal is now an expressive cobalt panel with a full-bleed photo, an orange category chip, cream type and an orange Accept action. Discover keeps the cobalt hero with the orange Surprise action. The navigation bar and action area use a soft shadow instead of a border, and the active tab is a solid cobalt pill. Featured cards use peach and periwinkle surfaces, and mood tiles are soft coloured surfaces with one outline icon set and no emoji. Layout and flow are unchanged.
+
+- **Strengths.** Orange reads as a deliberate partner to cobalt. Controls, featured quests, primary actions and metadata sit on distinct surfaces. Photos lead.
+- **Weaknesses.** The cobalt panel is heavy for long descriptions. Photo quality and variety decide how well it holds up.
+- **Build effort.** Medium Flutter effort. Tokens for two colours plus tints, one icon family, one photo grade, and a reusable cobalt hero panel.
+- **Imagery and category strategy.** One photo per quest, a shared grade and cobalt edge shade, and a focal point per image. Photos are tagged by activity family and mood, so hundreds of quests can reuse a family image where it depicts the activity, with a text-led card as the fallback.
 
 ## Editorial lifestyle
 
@@ -93,7 +100,7 @@ The lead visual area in each design could later carry a contextual recommendatio
   - `climb.jpg` — [Beta Boulders](https://unsplash.com/photos/young-woman-bouldering-on-an-indoor-climbing-wall-7luvAhiLVLc)
   - `tasting.jpg` — [Zac Cain](https://unsplash.com/photos/a-table-is-set-with-candles-plates-and-food-X-LuIwDPeIo)
   - `gallery.jpg` — [Sou Jest](https://unsplash.com/photos/person-viewing-gallery-artwork-vSmLpJij-AM/)
-- **Cobalt v2 marks.** Loop and Side Door are original repository-authored SVGs with no third-party asset licence. Clear the chosen mark for production. Cobalt v2 reuses the local OFL Manrope and Space Grotesk fonts.
+- **Cobalt v2 marks.** Loop (redrawn this round) and Side Door are original repository-authored SVGs with no third-party asset licence. Clear the chosen mark for production. Cobalt v2 reuses the local OFL Manrope and Space Grotesk fonts.
 - **Production photo clearance.** Keep a rights record for each file and check recognisable people, property, artworks and marks before shipping. Use commissioned or cleared replacements where releases are uncertain. Crop the dusk image to the walkers for the prototype, and favour a regional, sign-free scene for production.
 
 ## Recommendation
