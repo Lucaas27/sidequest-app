@@ -1,0 +1,72 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_spacing.dart';
+import '../../activities/domain/activity.dart';
+
+// Each destination is pushed from one function, so a later issue can swap
+// the placeholder screen for the real one in a single place.
+
+void openActivityDetail(BuildContext context, Activity activity) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => DestinationPlaceholder(title: activity.title),
+    ),
+  );
+}
+
+void openMoodQuiz(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const DestinationPlaceholder(title: 'Mood Quiz'),
+    ),
+  );
+}
+
+void openMap(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const DestinationPlaceholder(title: 'Map'),
+    ),
+  );
+}
+
+/// Stand-in for a screen that a later issue builds.
+class DestinationPlaceholder extends StatelessWidget {
+  const DestinationPlaceholder({required this.title, super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.pageMargin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                container: true,
+                button: true,
+                label: 'Back',
+                child: InkResponse(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: ExcludeSemantics(
+                      child: Icon(LucideIcons.arrowLeft, size: 24),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
+              Text(title, style: Theme.of(context).textTheme.headlineMedium),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

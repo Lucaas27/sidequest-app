@@ -2,6 +2,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../activities/data/sample_activity_repository.dart';
+import '../../activities/domain/activity_repository.dart';
+import '../../discovery/presentation/discovery_feed.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
 
@@ -10,7 +13,12 @@ import 'tab_placeholder.dart';
 /// [IndexedStack] keeps every tab mounted, so each tab keeps its state
 /// when the user switches away and back.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({
+    this.repository = const SampleActivityRepository(),
+    super.key,
+  });
+
+  final ActivityRepository repository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -46,7 +54,9 @@ class _AppShellState extends State<AppShell> {
                   child: IndexedStack(
                     index: _selectedIndex,
                     children: [
-                      for (final tab in _tabs) TabPlaceholder(title: tab.label),
+                      DiscoveryFeed(repository: widget.repository),
+                      for (final tab in _tabs.skip(1))
+                        TabPlaceholder(title: tab.label),
                     ],
                   ),
                 ),
