@@ -95,6 +95,6 @@ These rules apply to the Flutter app. Proposed prototypes under `docs/design/` a
 ## Git
 
 - Work on feature branches named `feature/issue-<number>-<slug>`, each in its own Git worktree. Factory jobs use `factory/<job-id>` branches; an adopted PR keeps its existing branch. Keep commit messages short and in the imperative mood.
-- Never push to `main` directly, never force push, and never delete a remote branch.
+- Never push to `main` directly, never force push, and never delete a remote branch. Exception (2026-12-04): the software factory deletes its own `factory/<job-id>` branch after that job's PR merges or is rejected. It never deletes the branch of an adopted PR.
 - Commit author is the user only. Do not add `Co-Authored-By` lines.
 - Do not rewrite published history without asking.

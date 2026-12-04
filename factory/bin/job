@@ -700,6 +700,15 @@ def cmd_queue():
         print("\t".join(str(c) for c in row))
 
 
+def delete_merged_branch(job):
+    """Delete the job's remote branch after its PR merged. An adopted PR's branch
+    is kept: AGENTS.md allows deleting only the factory's own branches."""
+    if job.get("adopted"):
+        return
+    # GitHub may already have deleted the branch on merge.
+    run(["git", "push", "origin", "--delete", job["branch"]], check=False)
+
+
 def cmd_merge(job):
     sync(job)
     if job["stage"] == "approve":
@@ -732,8 +741,7 @@ def cmd_merge(job):
         gh("pr", "merge", str(job["pr"]), f"--{CONFIG['merge_method']}")
     except Refused as e:
         return fail(f"The merge failed:\n\n```\n{e}\n```")
-    # GitHub may already have deleted the branch on merge.
-    run(["git", "push", "origin", "--delete", job["branch"]], check=False)
+    delete_merged_branch(job)
     save(advance(sync(job), "merged"))
     print(f"{job['id']}: merged PR #{job['pr']}")
 

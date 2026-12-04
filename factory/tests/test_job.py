@@ -168,6 +168,18 @@ class CreateWorktreeTests(unittest.TestCase):
         self.assertEqual("origin/main", worktree_add[-1])
 
 
+class BranchDeletionTests(unittest.TestCase):
+    def test_adopted_branch_is_never_deleted_after_merge(self):
+        with mock.patch.object(job, "run") as run:
+            job.delete_merged_branch({"adopted": True, "branch": "feature/issue-41-design-exploration"})
+        run.assert_not_called()
+
+    def test_factory_branch_is_deleted_after_merge(self):
+        with mock.patch.object(job, "run") as run:
+            job.delete_merged_branch({"adopted": False, "branch": "factory/001-x"})
+        run.assert_called_once_with(["git", "push", "origin", "--delete", "factory/001-x"], check=False)
+
+
 class RejectAdoptedJobTests(unittest.TestCase):
     def test_rejecting_an_adopted_job_keeps_pr_and_branch(self):
         with tempfile.TemporaryDirectory() as tmp:
