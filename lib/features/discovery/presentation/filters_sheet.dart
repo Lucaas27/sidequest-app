@@ -193,7 +193,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       child: Text(
                         'Clear all',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.primary,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -340,6 +340,12 @@ class _FiltersSheetState extends State<FiltersSheet> {
     );
   }
 
+  String _priceLabel(double v) {
+    if (v == 0) return 'Free only';
+    if (v == FilterOptions.defaultPrice) return 'Any price';
+    return 'Up to \$${v.round()}';
+  }
+
   Widget _price(BuildContext context) {
     final price = _draft.maxPriceDollars;
     return Padding(
@@ -350,10 +356,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
           _sectionTitle(
             context,
             'Price range',
-            _value(
-              context,
-              price == 0 ? 'Free only' : 'Up to \$${price.round()}',
-            ),
+            _value(context, _priceLabel(price)),
           ),
           Semantics(
             container: true,
@@ -364,8 +367,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
               min: 0,
               max: 120,
               divisions: 24,
-              semanticFormatterCallback: (v) =>
-                  v == 0 ? 'Free only' : 'Up to \$${v.round()}',
+              semanticFormatterCallback: _priceLabel,
               onChanged: (v) => _edit(_draft.copyWith(maxPriceDollars: v)),
             ),
           ),
@@ -413,8 +415,9 @@ class _FiltersSheetState extends State<FiltersSheet> {
               FeedChip(
                 key: const Key('sheet-clear'),
                 label: 'Clear',
-                fill: scheme.secondaryContainer,
-                foreground: scheme.onSecondaryContainer,
+                fill: scheme.surfaceContainerLow,
+                foreground: scheme.onSurface,
+                borderColor: scheme.outlineVariant,
                 onTap: _clear,
               ),
               const SizedBox(width: AppSpacing.x2),

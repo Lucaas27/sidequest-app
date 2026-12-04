@@ -66,6 +66,16 @@ void main() {
     }
   });
 
+  testWidgets('price slider reads Any price at the maximum', (tester) async {
+    await pumpFeed(tester);
+    await openSheet(tester);
+    expect(find.text('Any price'), findsOneWidget);
+    expect(find.text('Up to \$120'), findsNothing);
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel(RegExp('Any price')), findsWidgets);
+    handle.dispose();
+  });
+
   testWidgets('dock count is live', (tester) async {
     await pumpFeed(tester);
     await openSheet(tester);
