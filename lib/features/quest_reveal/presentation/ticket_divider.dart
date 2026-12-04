@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 
 /// Perforated divider with notches at both ends. Notches use the page
-/// colour, so they read as cut-outs in the card.
+/// colour, so they read as cut-outs in the panel.
 class TicketDivider extends StatelessWidget {
   const TicketDivider({super.key});
 
@@ -27,7 +27,7 @@ class _TicketDividerPainter extends CustomPainter {
     final end = size.width - notch;
 
     final linePaint = Paint()
-      ..color = AppColors.charcoal
+      ..color = AppColors.paper
       ..strokeWidth = AppSpacing.outlineWidth
       ..style = PaintingStyle.stroke;
 
@@ -40,7 +40,7 @@ class _TicketDividerPainter extends CustomPainter {
       x = dashEnd + AppSpacing.ticketGap;
     }
 
-    final notchPaint = Paint()..color = AppColors.offWhite;
+    final notchPaint = Paint()..color = AppColors.paper;
     canvas.drawCircle(Offset(0, centreY), notch, notchPaint);
     canvas.drawCircle(Offset(size.width, centreY), notch, notchPaint);
   }
