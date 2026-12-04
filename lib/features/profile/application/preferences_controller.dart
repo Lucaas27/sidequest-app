@@ -35,14 +35,14 @@ class PreferencesController extends ChangeNotifier {
     if (value == _locationServices) return;
     _locationServices = value;
     notifyListeners();
-    await _storage.setBool(locationServicesKey, value);
+    await _write(() => _storage.setBool(locationServicesKey, value));
   }
 
   Future<void> setWeekendAlerts(bool value) async {
     if (value == _weekendAlerts) return;
     _weekendAlerts = value;
     notifyListeners();
-    await _storage.setBool(weekendAlertsKey, value);
+    await _write(() => _storage.setBool(weekendAlertsKey, value));
   }
 
   /// Clears the stored values and returns both to their defaults.
@@ -50,7 +50,18 @@ class PreferencesController extends ChangeNotifier {
     _locationServices = true;
     _weekendAlerts = true;
     notifyListeners();
-    await _storage.remove(locationServicesKey);
-    await _storage.remove(weekendAlertsKey);
+    await _write(() async {
+      await _storage.remove(locationServicesKey);
+      await _storage.remove(weekendAlertsKey);
+    });
+  }
+
+  /// A failed write keeps the value for this session only.
+  Future<void> _write(Future<void> Function() write) async {
+    try {
+      await write();
+    } catch (_) {
+      return;
+    }
   }
 }

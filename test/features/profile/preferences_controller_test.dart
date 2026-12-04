@@ -16,6 +16,18 @@ base class _FailingStorage extends InMemorySharedPreferencesAsync {
       throw StateError('storage unavailable');
 }
 
+/// Storage whose writes always fail.
+base class _ReadOnlyStorage extends InMemorySharedPreferencesAsync {
+  _ReadOnlyStorage() : super.empty();
+
+  @override
+  Future<bool> setBool(
+    String key,
+    bool value,
+    SharedPreferencesOptions options,
+  ) => throw StateError('storage unavailable');
+}
+
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
@@ -118,5 +130,18 @@ void main() {
 
     expect(prefs.locationServices, isTrue);
     expect(prefs.weekendAlerts, isTrue);
+  });
+
+  test('a failing write keeps the value and does not throw', () async {
+    SharedPreferencesAsyncPlatform.instance = _ReadOnlyStorage();
+    final prefs = PreferencesController(storage: SharedPreferencesAsync());
+
+    await prefs.setLocationServices(false);
+    await prefs.setWeekendAlerts(false);
+
+    expect(prefs.locationServices, isFalse);
+    expect(prefs.weekendAlerts, isFalse);
+    await prefs.reset();
+    expect(prefs.locationServices, isTrue);
   });
 }

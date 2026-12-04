@@ -74,11 +74,11 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.x8),
+        const SizedBox(height: AppSpacing.x6),
         Text('Recently viewed', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),
         const _RecentlyViewedCard(),
-        const SizedBox(height: AppSpacing.x8),
+        const SizedBox(height: AppSpacing.x6),
         Row(
           children: [
             Expanded(child: Text('Your vibe defaults', style: text.titleLarge)),
@@ -111,7 +111,7 @@ class ProfileScreen extends StatelessWidget {
             _Pill(label: 'Within 3 mi'),
           ],
         ),
-        const SizedBox(height: AppSpacing.x8),
+        const SizedBox(height: AppSpacing.x6),
         Text('Preferences', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),
         ListenableBuilder(
