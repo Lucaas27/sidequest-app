@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
+import '../../activities/domain/activity_repository.dart';
+import '../application/filter_controller.dart';
 import 'activity_detail_screen.dart';
+import 'mood_quiz_screen.dart';
 
 // Each destination is pushed from one function, so a later issue can swap
 // the placeholder screen for the real one in a single place.
@@ -16,10 +19,14 @@ void openActivityDetail(BuildContext context, Activity activity) {
   );
 }
 
-void openMoodQuiz(BuildContext context) {
+void openMoodQuiz(
+  BuildContext context,
+  FilterController filters,
+  ActivityRepository repository,
+) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => const DestinationPlaceholder(title: 'Mood Quiz'),
+      builder: (_) => MoodQuizScreen(filters: filters, repository: repository),
     ),
   );
 }

@@ -60,10 +60,12 @@ class FeedChip extends StatelessWidget {
                         Icon(icon, size: 18, color: foreground),
                         const SizedBox(width: AppSpacing.x2),
                       ],
-                      Text(
-                        label,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: foreground,
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: foreground,
+                          ),
                         ),
                       ),
                     ],

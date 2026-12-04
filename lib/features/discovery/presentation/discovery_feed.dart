@@ -230,7 +230,9 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.pageMargin,
             ),
-            child: _QuizCard(onTap: () => openMoodQuiz(context)),
+            child: _QuizCard(
+              onTap: () => openMoodQuiz(context, _filters, widget.repository),
+            ),
           ),
           const SizedBox(height: AppSpacing.cardGap),
           if (count == 0)

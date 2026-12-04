@@ -204,7 +204,7 @@ void main() {
     }
 
     await expectPush(find.text(bar), bar);
-    await expectPush(find.text('Take quiz'), 'Mood Quiz');
+    await expectPush(find.text('Take quiz'), 'Quick Match');
     await expectPush(find.byKey(const Key('mapPill')), 'Map');
     semantics.dispose();
   });
