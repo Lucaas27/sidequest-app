@@ -45,6 +45,10 @@ Screen names follow the inventory in `PRODUCT.md`. The Quest Completion screen i
 - **Proposed:** one primary action per screen is applied strictly. Secondary actions are visually quieter.
 - **Existing implementation:** components and tokens are in `DESIGN.md`.
 
+## Proposed visual prototypes
+
+[Compare the three concepts across all six screens](../design/prototypes/index.html).
+
 ## Changing a screen
 
 Any approved change to a screen updates this file and, where relevant, `PRODUCT.md`. Record the reason in `DECISIONS.md`.

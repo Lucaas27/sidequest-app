@@ -22,7 +22,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design direction: new look and feel, principles, action hierarchy | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) | Proposed |
 | Per-screen specifications (six screens) | [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md) | Mixed, labelled per item |
 | Design decisions and rationale | [`docs/DECISIONS.md`](DECISIONS.md) | Mixed, labelled per item |
-| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual selection. None yet |
+| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual selection. |
 | Agent rules, architecture, coding and Git rules | [`CLAUDE.md`](../CLAUDE.md) | Approved. `AGENTS.md` was removed from `main` on 2026-12-04; `CLAUDE.md` now holds these rules |
 | Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
 | Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists. Holds on #9 and #11 are superseded for the factory on 2026-12-04 |

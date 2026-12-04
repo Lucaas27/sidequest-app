@@ -1,0 +1,31 @@
+body { --paper: #f7f4e7; --ink: #151719; --rule: #303235; --gutter: 16px; background: var(--paper); }
+header { min-height: 52px; border-bottom: 2px solid var(--rule); }
+.brand { background: #151719; color: #e0fa61; padding: 2px 9px; font-weight: 950; font-style: italic; letter-spacing: -.07em; transform: skew(-6deg); }
+h1 { text-transform: uppercase; font-weight: 950; font-size: clamp(2.18rem, 11vw, 3.4rem); letter-spacing: -.075em; line-height: .9; }
+.cover { margin: 12px 0; display: grid; }
+.cover > * { grid-area: 1 / 1; }
+.cover .art { height: 214px; }
+.cover-text { position: relative; z-index: 1; align-self: end; justify-self: start; margin: 0 12px 12px; padding: 10px 12px; background: #e0fa61; transform: rotate(-2deg); }
+.cover-text small { margin-bottom: 5px; }
+.art { height: 145px; background: #3734a0; }
+.art.inside { background: #51547e; }
+.primary { background: #e0fa61; border: 2px solid #151719; box-shadow: 3px 3px #151719; text-transform: uppercase; letter-spacing: .05em; }
+.discover-actions { margin-block: 14px; }
+.filter-panel { border: 2px solid var(--rule); padding: 8px 10px; background: #fffdf4; }
+.filter-panel fieldset { margin: 6px 0; }
+.filter-panel label { margin: 4px 0; }
+.filter-panel select { border-radius: 0; }
+.urban-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.urban-filters fieldset { grid-column: 1 / -1; }
+.choices [aria-pressed=true] { background: #e0fa61; }
+.reveal { border: 2px solid var(--ink); }
+.reveal .art { border-top: 2px solid var(--ink); border-bottom: 2px dashed var(--ink); }
+.ticket-head, .ticket-body { padding: 12px; }
+.ticket-head h1 { margin-top: 6px; }
+.meta span { background: #fffdf4; border: 1px solid var(--rule); padding: 3px 6px; }
+.secondary button { text-transform: uppercase; border-bottom: 2px solid var(--ink); font-size: .8rem; font-weight: 800; }
+.extension h1 { margin: 12px 0; }
+.completion { background: #e0fa61; padding: 12px; border: 2px solid; }
+.discover-actions .secondary button { border: 0; }
+.extension .entry { border: 2px solid var(--rule); padding: 10px; margin: 8px 0; }
+.completion .art { border: 2px dashed var(--ink); }

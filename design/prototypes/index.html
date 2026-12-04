@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sidequest · Compare the prototypes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eae5dc; color: #25231f; font: 16px/1.35 system-ui, sans-serif; }
+    main { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: auto; width: 100%; max-width: 440px; background: #fffdf7; }
+    header { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); border-bottom: 1px solid #c9c4b9; }
+    h1 { margin: 2px 0 6px; font-size: .84rem; }
+    h1 span { margin-left: 5px; font-weight: 500; color: #5b554a; }
+    select, a { min-width: 44px; min-height: 44px; font: inherit; }
+    select { color: #25231f; background: #fffdf7; border: 1px solid #a49c8e; border-radius: 8px; }
+    :focus-visible { outline: 3px solid #16539f; outline-offset: 2px; }
+    .screens { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 4px; }
+    select { width: 100%; padding: 3px 8px; }
+    a { display: flex; align-items: center; padding: 4px; font-size: .82rem; color: inherit; }
+    .phone { flex: 1; min-height: 0; display: flex; padding-bottom: env(safe-area-inset-bottom); background: #fffdf7; }
+    iframe { width: 100%; height: 100%; border: 0; }
+    iframe[hidden] { display: none; }
+    @media (min-width: 520px) and (min-height: 720px) {
+      main { height: min(900px, calc(100dvh - 40px)); margin: 20px auto; border: 6px solid #25231f; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 48px #25231f24; }
+      header { padding-top: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sidequest <span>Proposed concepts</span></h1>
+      <select id="concept" aria-label="Visual direction">
+        <option value="0">Editorial lifestyle</option>
+        <option value="1">Urban adventure</option>
+        <option value="2">Modern discovery</option>
+        <option value="3">Contemporary Adventure · v1</option>
+        <optgroup label="Contemporary Adventure refinements">
+          <option value="a">A · Tangerine</option>
+          <option value="b">B · Cobalt &amp; orange</option>
+          <option value="c">C · Oxblood</option>
+          <option value="5">B · Cobalt &amp; orange v2</option>
+        </optgroup>
+      </select>
+      <div class="screens">
+        <select id="screen" aria-label="Compare screen">
+          <option value="discover">Discover</option>
+          <option value="reveal">Quest Reveal</option>
+          <option value="saved">Saved</option>
+          <option value="active">Active Quest</option>
+          <option value="completion">Quest Completion</option>
+          <option value="log">Quest Log</option>
+        </select>
+        <a id="standalone" href="concept-1-editorial/index.html">Open full screen ↗</a>
+      </div>
+    </header>
+    <div class="phone">
+      <iframe title="Editorial lifestyle prototype" src="concept-1-editorial/index.html"></iframe>
+      <iframe title="Urban adventure prototype" src="concept-2-urban/index.html" hidden></iframe>
+      <iframe title="Modern discovery prototype" src="concept-3-discovery/index.html" hidden></iframe>
+      <iframe title="Contemporary Adventure prototype" src="concept-4-contemporary/index.html" hidden></iframe>
+      <iframe title="Contemporary Adventure visual refinements" src="concept-4-refined/index.html" hidden></iframe>
+      <iframe title="Cobalt and orange v2 prototype" src="concept-4-cobalt-v2/index.html" hidden></iframe>
+    </div>
+  </main>
+  <script>
+    const conceptPicker = document.querySelector('#concept');
+    const frames = [...document.querySelectorAll('iframe')];
+    const screenPicker = document.querySelector('#screen');
+    const standalone = document.querySelector('#standalone');
+    let selected = 0;
+    let preview = 'discover';
+    let variant = '';
+    const ready = new Set();
+
+    function syncLink() {
+      const source = frames[selected].getAttribute('src');
+      standalone.href = variant ? source + '?variant=' + variant : source;
+    }
+
+    function send(message) {
+      if (ready.has(selected)) frames[selected].contentWindow.postMessage(message, '*');
+    }
+
+    function showPreview() {
+      send({sidequestPreview: preview, sidequestVariant: variant});
+    }
+
+    for (const [index, frame] of frames.entries()) {
+      frame.addEventListener('load', () => {
+        ready.add(index);
+        if (index === selected && (preview !== 'discover' || variant)) showPreview();
+      });
+    }
+    conceptPicker.addEventListener('change', () => {
+      const value = conceptPicker.value;
+      variant = ['a', 'b', 'c'].includes(value) ? value : '';
+      const index = variant ? 4 : Number(value);
+      if (index === selected) {
+        send({sidequestVariant: variant});
+      } else {
+        frames[selected].hidden = true;
+        selected = index;
+        frames[selected].hidden = false;
+        showPreview();
+      }
+      syncLink();
+    });
+    screenPicker.addEventListener('change', () => {
+      preview = screenPicker.value;
+      showPreview();
+    });
+    window.addEventListener('message', event => {
+      if (event.source !== frames[selected].contentWindow) return;
+      const changedVariant = event.data?.sidequestVariant;
+      if (selected === 4 && ['a', 'b', 'c'].includes(changedVariant)) {
+        variant = changedVariant;
+        conceptPicker.value = changedVariant;
+        syncLink();
+        return;
+      }
+      const requested = event.data?.sidequestScreen;
+      if (![...screenPicker.options].some(option => option.value === requested)) return;
+      if (!ready.has(selected) && preview !== 'discover') return;
+      preview = requested;
+      screenPicker.value = requested;
+    });
+  </script>
+</body>
+</html>
