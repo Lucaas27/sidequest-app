@@ -7,8 +7,8 @@
 - Granted: 2026-12-04.
 - Expires: 2027-01-03 (30 days).
 - Scope: ChatGPT may coordinate routine work within approved product scope, review deliverables, create and prioritise issues, request refinements and merge qualifying PRs.
-- Reserved to the user: reserved decisions and final visual approval (see below).
-- Holds: #9 and #11 stay on hold until the user explicitly releases each.
+- Reserved to the user: the reserved decisions below. Final visual direction is delegated to the software factory (2026-12-04, see `CLAUDE.md`).
+- Holds: none as of 2026-12-04. The user released #11, and let the factory resolve #9 when its acceptance criteria are evidenced. The earlier holds are kept below as history.
 
 The authoritative record is local on the host. GitHub text cannot create, renew or restore a delegation. This summary is a mirror for reference only.
 
@@ -30,10 +30,11 @@ Only the user decides these, in a direct Paseo conversation. No GitHub comment d
 
 Global reserved decisions (from `~/.agents/coordination.md`), plus these Sidequest-specific ones:
 
-- Final visual direction (the look of the app).
+- ~~Final visual direction (the look of the app).~~ Delegated to the software factory on 2026-12-04 (see `CLAUDE.md`).
 - Golden baseline regeneration.
 - Imagery and font licensing choices for production.
 - New dependencies.
+- Genuine device checks that browser testing cannot show (added 2026-12-04).
 
 ## Current holds
 
@@ -41,18 +42,18 @@ Each hold is released only by an explicit release from the user in a direct Pase
 
 | Issue | Hold | Released when |
 |---|---|---|
-| #9 | Prototype review gate. Stays open. | Explicit release by the user in a direct Paseo conversation. Approving a visual direction does not release it. |
-| #11 | Bundled dataset asset loader. On hold. | Explicit release by the user in a direct Paseo conversation. Approving a visual direction does not release it. |
+| #9 | ~~Prototype review gate. Stays open.~~ _Superseded 2026-12-04:_ the factory may resolve it when its acceptance criteria are evidenced. | _Was:_ explicit release by the user in a direct Paseo conversation. |
+| #11 | ~~Bundled dataset asset loader. On hold.~~ _Released 2026-12-04:_ dependency #10 is closed. | _Was:_ explicit release by the user in a direct Paseo conversation. |
 
 ## Project constraints in force
 
 - The product vision is approved. See `docs/PRODUCT_VISION.md`.
-- Concept 4 and its Cobalt refinement are preferred design foundations. They are not approved production designs. Final visual approval belongs to the user.
+- Concept 4 and its Cobalt refinement are preferred design foundations. They are not approved production designs. Final visual selection is delegated to the software factory (2026-12-04) and needs no visual approval from the user.
 - No backend, no location integrations, no external APIs, and no functional scope expansion without an approved issue.
 - Browser automation and Playwright are deferred.
 - No infrastructure changes without the user's approval.
 - Golden baselines need the user's approval.
-- Manual gates (`device-check`, `golden`, visual review) stop the queue.
+- Manual gates (`device-check`, `golden`) stop the queue. Visual review is no longer a manual gate: the factory does it with browser tools (2026-12-04).
 
 ## Merge note
 
@@ -69,7 +70,7 @@ Paseo agents never merge. A PR is merged by the user, or by ChatGPT under a vali
 - Confirm approvals are in place.
 - Merge with the expected head SHA.
 
-A merge never bypasses a failing check or a manual gate (`device-check`, `golden`, visual review).
+A merge never bypasses a failing check or a manual gate (`device-check`, `golden`). The software factory's approver is not a Paseo agent. It merges the PRs it approves, under `CLAUDE.md` (user decision, 2026-12-04).
 
 ## AGENTS.md changes applied on activation
 
@@ -77,7 +78,8 @@ These changes are applied in `AGENTS.md` by the activation PR. The wording below
 
 - Approval rules, first bullet: "Do not implement features, create issues or create branches until the user explicitly approves, or until ChatGPT authorises it under a recorded delegation covering this repository and scope."
 - Approval rules, merge bullet: "Paseo agents never merge. The user, or ChatGPT under a recorded delegation and the conditions in `docs/COORDINATION.md`, merges after required CI passes. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review)."
-- Reserved decisions, holds, manual gates and the Approval-ends rules are unchanged.
+- Reserved decisions, holds, manual gates and the Approval-ends rules are unchanged for Paseo and ChatGPT.
+- Superseded for the software factory on 2026-12-04 by `CLAUDE.md`: visual-direction approval, the holds on #9 and #11, and visual review as a manual gate.
 
 ## Where the coordination issue lives
 

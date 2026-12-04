@@ -126,10 +126,11 @@ following. This file supersedes them:
 - "Commit author is the user only. Do not add Co-Authored-By lines": still in
   force for commits in this repository.
 
-Tracked docs that repeat superseded rules and need an update in a follow-up:
-`docs/COORDINATION.md` (holds #9 and #11; visual direction as reserved),
-`docs/DECISIONS.md` (Proposed designs not implemented without approval),
-`docs/README.md` and `PRODUCT.md` where they state the same approvals.
+The tracked docs that repeated these rules were updated on 2026-12-04, in the same
+PR: `AGENTS.md`, `docs/COORDINATION.md`, `docs/DECISIONS.md`, `docs/README.md` and
+`PRODUCT.md`. Each superseded rule there is struck through or marked "Superseded"
+with its replacement beside it. If the two ever disagree again, this file wins
+for the factory and the delegation.
 
 ## Factory adaptations (local record)
 
@@ -137,7 +138,7 @@ Tracked docs that repeat superseded rules and need an update in a follow-up:
   path `src/software-factory-claude-code-v2/`. Licence: GPLv3 (`LICENSE` in the
   personal bundle, not copied here).
 - Concurrency 1.
-- Models: the builder is Haiku, as the user chose on 2026-12-04. Intake,
+- Models: the builder is Sonnet, as the user's selected profile sets. Intake,
   spec-writer, approver and the security reviewer are Sonnet. Code review routes
   by risk through `factory/config.json`: Haiku for low risk, Sonnet for medium and
   high. UX review is Sonnet, UI review is Haiku.

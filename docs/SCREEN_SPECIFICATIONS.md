@@ -5,7 +5,7 @@ Each screen has two parts:
 - **MVP behaviour:** what the app does now. Source: `PRODUCT.md`, **Approved**.
 - **Direction:** how the screen should feel and what it prioritises. Source: `DESIGN_DIRECTION.md`, **Proposed**.
 
-Do not build direction items as requirements until the user approves them. Record approval in `DECISIONS.md`.
+Do not build direction items as requirements until they are selected: by the user, or by the software factory under the 2026-12-04 delegation (`CLAUDE.md`). Record the selection in `DECISIONS.md`.
 
 Screen names follow the inventory in `PRODUCT.md`. The Quest Completion screen is called "Completion" there.
 

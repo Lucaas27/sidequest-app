@@ -240,6 +240,19 @@ class CreateAndAdoptTests(unittest.TestCase):
         self.assertEqual("intake", saved["stage"])
         self.assertEqual(41, saved["issue"])
 
+    def test_adopt_refuses_an_issue_behind_a_manual_gate(self):
+        routes = {("pr", "view"): PR43, ("pr", "list"): [PR43]}
+        issue = self._issue(41, labels=("factory", "device-check"))
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.object(job, "JOBS", Path(tmp) / "jobs"), \
+             mock.patch.object(job, "all_jobs", return_value=[]), \
+             mock.patch.object(job, "fetch_issue", return_value=issue), \
+             mock.patch.object(job, "gh_json", side_effect=fake_gh(routes)), \
+             contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit):
+                job.cmd_adopt("41", "43")
+        self.assertIn("manual gate device-check", err.getvalue())
+
     def test_adopt_refuses_a_pr_that_does_not_close_the_issue(self):
         routes = {("pr", "view"): dict(PR43, closingIssuesReferences=[]), ("pr", "list"): [PR43]}
         with tempfile.TemporaryDirectory() as tmp, \

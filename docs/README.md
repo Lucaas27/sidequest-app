@@ -8,7 +8,7 @@ Every design item in these documents carries one of these labels:
 
 - **Approved**: the user has decided it. It is a requirement.
 - **Proposed**: a direction or idea waiting for the user's decision. Do not build it as a requirement.
-- **Existing implementation**: what the app or `DESIGN.md` currently does. It is a historical baseline, and it may be changed once a direction is approved.
+- **Existing implementation**: what the app or `DESIGN.md` currently does. It is a historical baseline, and it may be changed once a direction is selected: by the user, or by the software factory under the 2026-12-04 delegation in `CLAUDE.md`.
 
 Nothing marked Proposed may be written into code, tests or screens as a requirement.
 
@@ -22,13 +22,14 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design direction: new look and feel, principles, action hierarchy | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) | Proposed |
 | Per-screen specifications (six screens) | [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md) | Mixed, labelled per item |
 | Design decisions and rationale | [`docs/DECISIONS.md`](DECISIONS.md) | Mixed, labelled per item |
-| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual approval. None yet |
-| Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved |
-| Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists |
+| Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual selection. None yet |
+| Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved. Where it differs from `CLAUDE.md` on the factory or the 2026-12-04 delegation, `CLAUDE.md` wins |
+| Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
+| Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists. Holds on #9 and #11 are superseded for the factory on 2026-12-04 |
 
 Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.
 
-An approved product item never approves the visual direction built on it. For example, "experience first" is approved, but the Discover layout that expresses it is Proposed until the user approves it.
+An approved product item never approves the visual direction built on it. For example, "experience first" is approved, but the Discover layout that expresses it is Proposed until it is selected: by the user, or by the software factory under the delegation in `CLAUDE.md`.
 
 ## Reading order by role
 
