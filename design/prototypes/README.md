@@ -12,6 +12,10 @@ Try setting a time, budget and mood, then tap **Find a quest**. **Surprise me** 
 
 The prototypes run from static files with relative paths and use the same nine local quests. See the [design notes and asset inventory](../../docs/design/EXPLORATION.md).
 
+## Verification status (Cobalt v2)
+
+Acceptance for this prototype is local browser verification at 375, 390 and 430 CSS px (screenshots, every interaction, no horizontal overflow, safe-area handling in code). Cobalt v2 loads `concept-4-contemporary/style.css` and `concept-4-refined/style.css` first, which supply its safe-area handling through `env(safe-area-inset-*)`: top on the prototype toolbar, left and right through `--left` and `--right`, and bottom on the tab bar, the action bar and the filter sheet. The page declares `viewport-fit=cover`. Actual iPhone Safari behaviour (safe areas on device, touch and scroll feel, device fonts) is **UNVERIFIED** by browser tools. It does not block acceptance.
+
 ## iPhone review
 
 **Proposed.** Open the comparison at 375, 390 and 430 CSS px widths where devices are available. Check that the switcher sits below the notch, the frame scrolls to the last action, and the Discover and Reveal titles stay readable. Open each concept full screen, test the three filter controls and try Save, Skip and Accept. In Modern, open and dismiss the filter sheet and check that it scrolls independently. Rotate once to verify the landscape insets.

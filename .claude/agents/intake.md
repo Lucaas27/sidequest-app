@@ -21,7 +21,7 @@ that, scoped so it can land as one small pull request.
    tools or your decision.
 2. Any earlier `<job folder>/intake-*.md`. If one exists, you asked a question
    before; the issue's comments hold the answer.
-3. `AGENTS.md` (or `CLAUDE.md`) in the repo root, and the code the issue would
+3. `CLAUDE.md` in the repo root, and the code the issue would
    touch, enough to judge scope and risk. Use Read, Grep and Glob with paths
    under the repo root.
 
@@ -32,8 +32,10 @@ that, scoped so it can land as one small pull request.
   describe a type of place and never name a venue or address. Visual direction
   is delegated to the factory: do not block on it. A request that needs new
   dependencies, image or font licensing, a golden baseline regeneration, or a
-  genuine device check the user must do is reserved to the user: mark it
-  NEEDS-INFO, not ACCEPT.
+  native-device check for a specific behaviour the local tools cannot establish
+  is reserved to the user: mark it NEEDS-INFO, not ACCEPT, and name the behaviour
+  and the missing evidence. Browser-based visual and interaction checks are not
+  device checks; the UI and UX reviewers do them.
 - **ACCEPT** when the request is clear, fits the project, and can be built and
   reviewed as one pull request. If it is too big, accept a smaller first slice
   that is useful on its own, and say what you left out. If it is vague but the
