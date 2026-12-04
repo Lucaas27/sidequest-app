@@ -166,7 +166,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               const SizedBox(height: AppSpacing.x3),
               for (var i = 0; i < sceneQuests.length; i++) ...[
                 if (i > 0) const SizedBox(height: AppSpacing.x4),
-                _SceneCard(quest: sceneQuests[i], variant: i),
+                _SceneCard(quest: sceneQuests[i]),
               ],
               const SizedBox(height: AppSpacing.x6),
               const _ContinueRow(),
@@ -245,10 +245,9 @@ class _MoodGrid extends StatelessWidget {
 /// Quest card for the scene section: a drawn illustration over a tinted
 /// caption with category, title and duration. Display only.
 class _SceneCard extends StatelessWidget {
-  const _SceneCard({required this.quest, required this.variant});
+  const _SceneCard({required this.quest});
 
   final Quest quest;
-  final int variant;
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +261,7 @@ class _SceneCard extends StatelessWidget {
         children: [
           QuestIllustration(
             category: quest.category,
-            variant: variant,
+            variant: QuestIllustration.variantFor(quest.id),
             height: 128,
           ),
           Container(

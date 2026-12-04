@@ -61,7 +61,10 @@ class QuestRevealScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      QuestIllustration(category: quest.category),
+                      QuestIllustration(
+                        category: quest.category,
+                        variant: QuestIllustration.variantFor(quest.id),
+                      ),
                       Padding(
                         padding: const EdgeInsets.all(
                           AppSpacing.cardPaddingMax,
