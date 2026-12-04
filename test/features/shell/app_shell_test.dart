@@ -48,7 +48,7 @@ void main() {
     expect(find.text('All spots'), findsOneWidget);
   });
 
-  testWidgets('tapping each tab selects it and shows its placeholder', (
+  testWidgets('tapping each tab selects it and shows its screen', (
     tester,
   ) async {
     await pumpShell(tester);
@@ -64,7 +64,11 @@ void main() {
       await tester.pump();
 
       expect(labelColor(tester, label), primary);
-      expect(find.text('$label placeholder'), findsOneWidget);
+      final isPlaceholder = label != 'Saved';
+      expect(
+        find.text('$label placeholder'),
+        isPlaceholder ? findsOneWidget : findsNothing,
+      );
       for (final other in labels.skip(1).where((l) => l != label)) {
         expect(labelColor(tester, other), isNot(primary));
         expect(find.text('$other placeholder'), findsNothing);

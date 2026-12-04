@@ -5,6 +5,7 @@ import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
+import '../application/saved_controller.dart';
 import 'activity_format.dart';
 import 'host_site_launcher.dart';
 
@@ -13,11 +14,15 @@ import 'host_site_launcher.dart';
 class ActivityDetailScreen extends StatefulWidget {
   const ActivityDetailScreen({
     required this.activity,
+    this.saved,
     this.launcher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
 
   final Activity activity;
+
+  /// Shared saved activities. The screen owns its own when none is given.
+  final SavedController? saved;
   final HostSiteLauncher launcher;
 
   @override
@@ -26,7 +31,16 @@ class ActivityDetailScreen extends StatefulWidget {
 
 class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   int _selectedSlot = 0;
-  bool _favourite = false;
+  SavedController? _ownSaved;
+
+  SavedController get _saved =>
+      widget.saved ?? (_ownSaved ??= SavedController());
+
+  @override
+  void dispose() {
+    _ownSaved?.dispose();
+    super.dispose();
+  }
 
   Future<void> _visitHostSite() async {
     final messenger = ScaffoldMessenger.of(context);
@@ -70,10 +84,12 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Hero(
-                        favourite: _favourite,
-                        onToggleFavourite: () =>
-                            setState(() => _favourite = !_favourite),
+                      ListenableBuilder(
+                        listenable: _saved,
+                        builder: (context, _) => _Hero(
+                          favourite: _saved.isSaved(activity.id),
+                          onToggleFavourite: () => _saved.toggle(activity),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.pageMargin),

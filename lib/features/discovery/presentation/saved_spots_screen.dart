@@ -1,0 +1,113 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_spacing.dart';
+import '../application/saved_controller.dart';
+import 'activity_card.dart';
+import 'discovery_destinations.dart';
+
+/// Saved tab: the activities the user saved, or an empty state.
+class SavedSpotsScreen extends StatelessWidget {
+  const SavedSpotsScreen({required this.saved, super.key});
+
+  final SavedController saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: saved,
+      builder: (context, _) {
+        final items = saved.saved;
+        return ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageMargin,
+                AppSpacing.x4,
+                AppSpacing.pageMargin,
+                AppSpacing.x4,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Saved spots',
+                      style: theme.textTheme.displayMedium,
+                    ),
+                  ),
+                  Text(
+                    '${items.length} saved',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (items.isEmpty)
+              const _EmptyState()
+            else
+              for (final a in items)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pageMargin,
+                    0,
+                    AppSpacing.pageMargin,
+                    AppSpacing.cardGap,
+                  ),
+                  child: ActivityCard(
+                    key: Key('saved-card-${a.id}'),
+                    activity: a,
+                    favourite: true,
+                    onTap: () => openActivityDetail(context, a, saved),
+                    onToggleFavourite: () => saved.remove(a.id),
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.x6,
+        AppSpacing.pageMargin,
+        AppSpacing.x6,
+      ),
+      child: Column(
+        children: [
+          Icon(LucideIcons.heart, size: 40, color: scheme.onSurfaceVariant),
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            'No saved spots yet',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.x1),
+          Text(
+            'Tap the heart on an activity to save it here.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
