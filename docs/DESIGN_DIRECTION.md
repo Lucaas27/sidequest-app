@@ -23,8 +23,8 @@ This section is the single source for how proposed designs relate to the app. Ot
 
 - **Prototypes may be created before visual approval.** Proposed concepts and isolated design prototypes live under `docs/design/` (or `design/`). They are separate from the Flutter app and are not imported by it. Their purpose is to give the user something concrete to review.
 - **Prototypes may challenge existing constraints.** The Designer may challenge the current visual rules inside prototypes, including imagery, colours, typography, shapes, gradients and shadows.
-- **Production rules stay in force.** The rules in `DESIGN.md` and the design rules in `AGENTS.md` apply to the Flutter app until a replacement direction is selected: by the user, or by the software factory under the 2026-12-04 delegation in `CLAUDE.md`.
-- **Selection before implementation.** A proposed design is built into the Flutter app only once it is selected (by the user, or by the factory under the delegation). Selection is logged in `DECISIONS.md`, and `DESIGN.md` and `AGENTS.md` are updated in the same pull request as the implementation. Reserved to the user regardless: golden baseline regeneration, production licensing choices, new dependencies, and genuine device checks. _Supersedes the earlier rule "No production implementation without approval", 2026-12-04._
+- **Production rules stay in force.** The rules in `DESIGN.md` apply to the Flutter app until a replacement direction is selected: by the user, or by the software factory under the 2026-12-04 delegation in `CLAUDE.md`.
+- **Selection before implementation.** A proposed design is built into the Flutter app only once it is selected (by the user, or by the factory under the delegation). Selection is logged in `DECISIONS.md`, and `DESIGN.md` is updated in the same pull request as the implementation. Reserved to the user regardless: golden baseline regeneration, production licensing choices, new dependencies, and genuine device checks. _Supersedes the earlier rule "No production implementation without approval", 2026-12-04._
 
 ## Direction
 
@@ -73,13 +73,13 @@ This section is the single source for how proposed designs relate to the app. Ot
 - Consistent spacing and components.
 - Accessible contrast and touch targets (see `DESIGN.md` for the minimum sizes that apply now).
 - Meaningful visual content: imagery and graphic compositions should say something about the quest.
-- Mobile first. Production rules for the MVP, including light theme only, are in `AGENTS.md`.
+- Mobile first. Production rules for the MVP are in `DESIGN.md`. The light-theme-only and no-emoji rules were in the removed `AGENTS.md` and are not yet restated in `DESIGN.md`; the user confirms them.
 
 ## Things to avoid
 
 **Proposed:** generic stock imagery, and any feature that adds complexity without helping the user decide.
 
-Gradients, shadows, emojis and default Material styling are production rules in `AGENTS.md`. They apply to the Flutter app. Prototypes may explore them (see [Prototypes and production rules](#prototypes-and-production-rules)).
+Gradients and shadows are production rules in `DESIGN.md`. Emojis and default Material styling were in the removed `AGENTS.md` and are not yet restated there. They apply to the Flutter app. Prototypes may explore them (see [Prototypes and production rules](#prototypes-and-production-rules)).
 
 ## Open questions for the user
 
