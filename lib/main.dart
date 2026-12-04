@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/layout/phone_column.dart';
 import 'core/theme/app_theme.dart';
 import 'features/shell/presentation/app_shell.dart';
 
@@ -14,6 +15,7 @@ class SidequestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Sidequest',
       theme: AppTheme.light(),
+      builder: (context, child) => PhoneColumn(child: child!),
       home: const AppShell(),
     );
   }

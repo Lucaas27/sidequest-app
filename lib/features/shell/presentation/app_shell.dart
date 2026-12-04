@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../discover/presentation/discover_screen.dart';
 import 'tab_placeholder.dart';
 
@@ -20,7 +21,7 @@ class _AppShellState extends State<AppShell> {
   static const List<_ShellTab> _tabs = [
     _ShellTab(label: 'Discover', icon: LucideIcons.compass),
     _ShellTab(label: 'Saved', icon: LucideIcons.bookmark),
-    _ShellTab(label: 'Quest Log', icon: LucideIcons.scroll),
+    _ShellTab(label: 'Log', icon: LucideIcons.scroll),
   ];
 
   int _selectedIndex = 0;
@@ -38,9 +39,15 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
+        backgroundColor: AppColors.paper,
+        indicatorColor: AppColors.cobalt,
         destinations: [
           for (final tab in _tabs)
-            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+            NavigationDestination(
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.icon, color: AppColors.surface),
+              label: tab.label,
+            ),
         ],
       ),
     );

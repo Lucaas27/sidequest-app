@@ -8,6 +8,9 @@ abstract final class AppSpacing {
   static const double x12 = 48;
   static const double x16 = 64;
 
+  /// Width of the centred phone column on wide windows.
+  static const double columnMaxWidth = 430;
+
   static const double screenMargin = 20;
   static const double cardPaddingMin = 16;
   static const double cardPaddingMax = 20;

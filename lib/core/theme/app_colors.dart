@@ -18,5 +18,8 @@ abstract final class AppColors {
   static const Color peach = Color(0xFFFFDFCE);
   static const Color sand = Color(0xFFEEE6D9);
   static const Color heroQuiet = Color(0x29FFFFFF);
+
+  /// Neutral surface around the phone column on wide windows.
+  static const Color desktopSurface = Color(0xFFDDDAD3);
   static const Color transparent = Color(0x00000000);
 }
