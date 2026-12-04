@@ -18,6 +18,7 @@ class PillChoice extends StatelessWidget {
     required this.onTap,
     this.style = PillChoiceStyle.hero,
     this.tint = AppColors.lavender,
+    this.icon,
     super.key,
   });
 
@@ -28,6 +29,10 @@ class PillChoice extends StatelessWidget {
 
   /// Unselected surface colour for [PillChoiceStyle.tile].
   final Color tint;
+
+  /// Tile icon, stacked above the label and sized to fill its parent's
+  /// width. A selected tile shows a check mark in its place.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +53,10 @@ class PillChoice extends StatelessWidget {
       isTile ? AppRadii.tile : AppRadii.pill,
     );
     final textTheme = Theme.of(context).textTheme;
-    final labelStyle = textTheme.labelLarge?.copyWith(color: foreground);
+    final labelStyle =
+        (icon == null ? textTheme.labelLarge : textTheme.bodySmall)?.copyWith(
+          color: foreground,
+        );
 
     return Semantics(
       button: true,
@@ -59,9 +67,9 @@ class PillChoice extends StatelessWidget {
         onTap: onTap,
         borderRadius: radius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: AppSpacing.x12,
-            minHeight: AppSpacing.x12,
+          constraints: BoxConstraints(
+            minWidth: icon == null ? AppSpacing.x12 : double.infinity,
+            minHeight: icon == null ? AppSpacing.x12 : AppSpacing.x16 + 8,
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -73,25 +81,44 @@ class PillChoice extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.x4,
+              padding: EdgeInsets.symmetric(
+                horizontal: icon == null ? AppSpacing.x4 : AppSpacing.x1,
                 vertical: AppSpacing.x2,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (selected) ...[
-                    Icon(
-                      LucideIcons.check,
-                      size: AppSpacing.x4,
-                      color: foreground,
+              child: icon != null
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          selected ? LucideIcons.check : icon,
+                          size: AppSpacing.x6,
+                          color: foreground,
+                        ),
+                        const SizedBox(height: AppSpacing.x1),
+                        // One line that shrinks to fit, so every tile in the
+                        // grid keeps the same height.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, style: labelStyle),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (selected) ...[
+                          Icon(
+                            LucideIcons.check,
+                            size: AppSpacing.x4,
+                            color: foreground,
+                          ),
+                          const SizedBox(width: AppSpacing.x1),
+                        ],
+                        Flexible(child: Text(label, style: labelStyle)),
+                      ],
                     ),
-                    const SizedBox(width: AppSpacing.x1),
-                  ],
-                  Flexible(child: Text(label, style: labelStyle)),
-                ],
-              ),
             ),
           ),
         ),
@@ -111,12 +138,20 @@ class PillButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.variant = PillButtonVariant.primary,
+    this.trailingIcon,
+    this.expanded = false,
     super.key,
   });
 
   final String label;
   final VoidCallback onPressed;
   final PillButtonVariant variant;
+
+  /// Optional icon after the label.
+  final IconData? trailingIcon;
+
+  /// Fill the width the parent offers.
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +188,8 @@ class PillButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: AppSpacing.x12,
+          constraints: BoxConstraints(
+            minWidth: expanded ? double.infinity : AppSpacing.x12,
             minHeight: AppSpacing.x12,
           ),
           child: DecoratedBox(
@@ -171,10 +206,112 @@ class PillButton extends StatelessWidget {
                 horizontal: AppSpacing.x6,
                 vertical: AppSpacing.x3,
               ),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: labelStyle,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: labelStyle,
+                    ),
+                  ),
+                  if (trailingIcon != null) ...[
+                    const SizedBox(width: AppSpacing.x2),
+                    Icon(trailingIcon, size: AppSpacing.x4, color: foreground),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A square icon-only button, 48 px. [PillButtonVariant.onHero] is outlined
+/// on the cobalt hero, [PillButtonVariant.quiet] is outlined on paper.
+class IconSquareButton extends StatelessWidget {
+  const IconSquareButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.variant = PillButtonVariant.quiet,
+    super.key,
+  });
+
+  final IconData icon;
+
+  /// Semantics label and tooltip.
+  final String label;
+  final VoidCallback onPressed;
+  final PillButtonVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = variant == PillButtonVariant.onHero
+        ? AppColors.paper
+        : AppColors.ink;
+    final radius = BorderRadius.circular(AppRadii.control);
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: radius,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: color, width: AppSpacing.outlineWidth),
+            ),
+            child: SizedBox.square(
+              dimension: AppSpacing.x12,
+              child: Icon(icon, color: color),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A text-style action: underlined label, no fill, 48 px tall.
+class TextLinkButton extends StatelessWidget {
+  const TextLinkButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: double.infinity,
+            minHeight: AppSpacing.x12,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: textTheme.labelLarge?.copyWith(
+                color: AppColors.ink,
+                decoration: TextDecoration.underline,
               ),
             ),
           ),

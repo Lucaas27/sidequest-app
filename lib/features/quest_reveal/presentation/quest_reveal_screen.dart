@@ -7,7 +7,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../discover/presentation/discover_controls.dart';
 import '../../quests/domain/quest.dart';
 import '../../quests/domain/quest_attributes.dart';
+import 'quest_illustration.dart';
 import 'ticket_divider.dart';
+
+/// Key on the quest card, so tests can measure it.
+const Key questRevealCardKey = Key('questRevealCard');
 
 /// Full-screen quest card with Accept, Save and Skip. Actions are
 /// callbacks only; state changes are out of scope (issue #15).
@@ -37,15 +41,18 @@ class QuestRevealScreen extends StatelessWidget {
     return Material(
       color: AppColors.paper,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.screenMargin),
+        // The card and its actions scroll together, so Accept follows the
+        // content and stays reachable above the bottom inset.
+        child: SizedBox.expand(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.screenMargin),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 // Cobalt reveal panel. Its ticket divider spans the full
                 // panel width, so the panel itself has no side padding.
-                child: Container(
+                Container(
+                  key: questRevealCardKey,
                   decoration: BoxDecoration(
                     color: AppColors.hero,
                     borderRadius: BorderRadius.circular(AppRadii.panel),
@@ -54,17 +61,7 @@ class QuestRevealScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Colour block standing in for the photo.
-                      Container(
-                        height: AppSpacing.x16 * 2,
-                        color: AppColors.cobalt,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          LucideIcons.compass,
-                          size: AppSpacing.x12,
-                          color: AppColors.paper,
-                        ),
-                      ),
+                      QuestIllustration(category: quest.category),
                       Padding(
                         padding: const EdgeInsets.all(
                           AppSpacing.cardPaddingMax,
@@ -114,40 +111,30 @@ class QuestRevealScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.x4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PillButton(
+                        label: 'Accept',
+                        variant: PillButtonVariant.accent,
+                        expanded: true,
+                        onPressed: onAccept,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.x3),
+                    IconSquareButton(
+                      icon: LucideIcons.bookmark,
+                      label: 'Save',
+                      onPressed: onSave,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.x2),
+                TextLinkButton(label: 'Show me another', onPressed: onSkip),
+              ],
             ),
-            // Actions stay pinned inside the safe area, so Accept is always
-            // reachable above the home indicator.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenMargin,
-                AppSpacing.x2,
-                AppSpacing.screenMargin,
-                AppSpacing.x4,
-              ),
-              child: Wrap(
-                spacing: AppSpacing.x2,
-                runSpacing: AppSpacing.x2,
-                children: [
-                  PillButton(
-                    label: 'Accept',
-                    variant: PillButtonVariant.accent,
-                    onPressed: onAccept,
-                  ),
-                  PillButton(
-                    label: 'Save',
-                    variant: PillButtonVariant.quiet,
-                    onPressed: onSave,
-                  ),
-                  PillButton(
-                    label: 'Skip',
-                    variant: PillButtonVariant.quiet,
-                    onPressed: onSkip,
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
