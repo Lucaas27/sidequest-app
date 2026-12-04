@@ -2,7 +2,7 @@
 
 > Go off script.
 
-Documentation index: `docs/README.md`. Product vision is in `docs/PRODUCT_VISION.md`: approved items 1 to 5 (2026-12-04); visual direction Proposed. This file stays the source of truth for MVP scope, edge cases and the product decision log.
+Documentation index: `docs/README.md`. Product vision is in `docs/PRODUCT_VISION.md`: approved items 1 to 5 (2026-12-04); visual direction Proposed, and selectable by the software factory under the 2026-12-04 delegation (see `CLAUDE.md`). This file stays the source of truth for MVP scope, edge cases and the product decision log.
 
 ## Purpose
 
@@ -128,6 +128,7 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-02 | Avoid unnecessary packages and architecture | Keeps the MVP small and learnable |
 | 2026-12-04 | Approved: Sidequest is a premium, playful lifestyle and experience discovery app for adults, encouraging curiosity, spontaneity and adventure; experience first, configuration second | Approved by the user. Visual expression is Proposed in `docs/DESIGN_DIRECTION.md` |
 | 2026-12-04 | Approved as an ambition only: contextual, location-aware quest recommendations. Not approval to implement or to commit to any backend architecture; each feature needs its own approved issue | Long-term direction set by the user. Current scope unchanged |
+| 2026-12-04 | Still reserved to the user: golden baseline regeneration, production licensing choices (imagery, fonts), new dependencies, and genuine device checks that browser testing cannot show | Set by the user when delegating visual decisions to the software factory (rules in `CLAUDE.md`). Other product decisions are unchanged |
 
 ## Backlog
 
