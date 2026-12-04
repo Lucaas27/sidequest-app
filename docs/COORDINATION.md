@@ -27,12 +27,12 @@ Global reserved decisions (from `~/.agents/coordination.md`), plus these Sideque
 
 ## Current holds
 
-Released only by the user in a direct Paseo conversation. A resume message never releases a hold.
+Each hold is released only by an explicit release from the user in a direct Paseo conversation that names the hold. A resume message never releases a hold. Approving a visual direction, or any other related decision, never releases a hold automatically.
 
 | Issue | Hold | Released when |
 |---|---|---|
-| #9 | Prototype review gate. Stays open. | The user approves a visual direction. |
-| #11 | Bundled dataset asset loader. On hold. | The user approves a visual direction. |
+| #9 | Prototype review gate. Stays open. | Explicit release by the user in a direct Paseo conversation. Approving a visual direction does not release it. |
+| #11 | Bundled dataset asset loader. On hold. | Explicit release by the user in a direct Paseo conversation. Approving a visual direction does not release it. |
 
 ## Project constraints in force
 
@@ -48,7 +48,7 @@ Released only by the user in a direct Paseo conversation. A resume message never
 
 This repository is private on a free GitHub plan. GitHub cannot enforce branch protection here, so the merge conditions below are mandatory by procedure.
 
-Paseo agents never merge. A merge by ChatGPT is allowed only under a recorded delegation and the procedural conditions in `~/.agents/coordination.md` (section 10). Those conditions are:
+Paseo agents never merge. A PR is merged by the user, or by ChatGPT under a valid recorded delegation and the global merge conditions in `~/.agents/coordination.md` (section 10). Those conditions are:
 
 - Verify the approved scope and the diff.
 - Check the head commit SHA.
