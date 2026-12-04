@@ -47,7 +47,7 @@ body[data-variant=b] {
 }
 .actor-photo::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(135deg, #27237441, transparent 48%, #1c225646);
+  background: linear-gradient(135deg, #2f3ed15c, transparent 50%, #1c225660);
 }
 .reveal .scene, .completion .scene { border-radius: 16px; }
 .meta { gap: 4px 9px; }
@@ -80,4 +80,3 @@ nav, .actions { border-top: 0; box-shadow: 0 -8px 20px #2f3ed114; }
 .tab[aria-current] span { background: #3548eb; color: #fff9ef; }
 .seal { background: var(--highlight); color: #272222; }
 .completion .scene { border-radius: 22px; }
-.actor-photo::after { background: linear-gradient(135deg, #2f3ed15c, transparent 50%, #1c225660); }

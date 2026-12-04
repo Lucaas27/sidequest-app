@@ -15,8 +15,6 @@ When files are added here:
 
 ## Index
 
-Deferred infrastructure improvement: browser-based visual testing, not part of Sidequest scope.
-
 | File | Screen | Status |
 |---|---|---|
 | [Compare the concepts](../../design/prototypes/index.html) | All six screens | **Proposed** |
