@@ -10,31 +10,9 @@ import '../application/filter_controller.dart';
 import '../application/saved_controller.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
+import 'feed_categories.dart';
 import 'feed_chip.dart';
 import 'filters_sheet.dart';
-
-class _Category {
-  const _Category(this.label, this.icon, this.matches);
-
-  final String label;
-  final IconData icon;
-  final bool Function(String category) matches;
-}
-
-final List<_Category> _categories = [
-  _Category('All spots', LucideIcons.layoutGrid, (_) => true),
-  _Category(
-    'Creative',
-    LucideIcons.palette,
-    (c) => c == 'Craft' || c == 'Music',
-  ),
-  _Category('Outdoors', LucideIcons.mountain, (c) => c == 'Outdoors'),
-  _Category(
-    'Food and drink',
-    LucideIcons.utensils,
-    (c) => c == 'Food and drink',
-  ),
-];
 
 /// Explore tab: search, category and summary chips, quiz prompt and the
 /// activity cards from [ActivityRepository].
@@ -80,8 +58,15 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 
   List<Activity> _visible(List<Activity> all, FilterState filters) => [
     for (final a in all)
-      if (_categories[_category].matches(a.category) && filters.matches(a)) a,
+      if (feedCategories[_category].matches(a.category) && filters.matches(a))
+        a,
   ];
+
+  /// Opens the map with the activities the feed shows right now.
+  void _openMap() => _activities.then((all) {
+    if (!mounted) return;
+    openMap(context, _visible(all, _filters.state), _saved);
+  });
 
   void _clearFilters() {
     setState(() => _category = 0);
@@ -151,7 +136,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
           left: 0,
           right: 0,
           bottom: AppSpacing.pageMargin,
-          child: Center(child: _MapPill(onTap: () => openMap(context))),
+          child: Center(child: _MapPill(onTap: _openMap)),
         ),
       ],
     );
@@ -189,12 +174,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
             ),
             child: Row(
               children: [
-                for (var i = 0; i < _categories.length; i++) ...[
+                for (var i = 0; i < feedCategories.length; i++) ...[
                   if (i > 0) const SizedBox(width: AppSpacing.x2),
                   FeedChip(
-                    key: Key('category-${_categories[i].label}'),
-                    label: _categories[i].label,
-                    icon: _categories[i].icon,
+                    key: Key('category-${feedCategories[i].label}'),
+                    label: feedCategories[i].label,
+                    icon: feedCategories[i].icon,
                     selected: i == _category,
                     fill: i == _category
                         ? scheme.onSurface

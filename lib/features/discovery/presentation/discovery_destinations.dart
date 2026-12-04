@@ -7,6 +7,7 @@ import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
 import '../application/saved_controller.dart';
 import 'activity_detail_screen.dart';
+import 'map_explorer_screen.dart';
 import 'mood_quiz_screen.dart';
 
 // Each destination is pushed from one function, so a later issue can swap
@@ -36,10 +37,14 @@ void openMoodQuiz(
   );
 }
 
-void openMap(BuildContext context) {
+void openMap(
+  BuildContext context,
+  List<Activity> activities,
+  SavedController saved,
+) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => const DestinationPlaceholder(title: 'Map'),
+      builder: (_) => MapExplorerScreen(activities: activities, saved: saved),
     ),
   );
 }

@@ -7,6 +7,8 @@ import 'package:sidequest/features/activities/data/sample_activity_repository.da
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_repository.dart';
 import 'package:sidequest/features/discovery/presentation/discovery_destinations.dart';
+import 'package:sidequest/features/discovery/presentation/activity_map_surface.dart';
+import 'package:sidequest/features/discovery/presentation/map_explorer_screen.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
 
 class _FakeRepository implements ActivityRepository {
@@ -26,6 +28,8 @@ Activity _activity(String id, String title) => Activity(
   title: title,
   category: 'Craft',
   neighbourhood: 'Somewhere',
+  latitude: 37.76,
+  longitude: -122.42,
   distanceMiles: 1,
   duration: const Duration(hours: 1),
   groupSize: 4,
@@ -167,6 +171,23 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the Map pill opens the map with the visible activities', (
+    tester,
+  ) async {
+    await pumpFeed(tester);
+    await tapChip(tester, 'category-Outdoors');
+
+    await tapChip(tester, 'mapPill');
+
+    expect(find.byType(MapExplorerScreen), findsOneWidget);
+    expect(find.byType(MapPricePin), findsOneWidget);
+    expect(find.byKey(const Key('pin-lake-kayak')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('map-category-Creative')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapPricePin), findsNothing);
+    expect(find.text('No spots to show here'), findsOneWidget);
+  });
+
   testWidgets('shows loading, then the list', (tester) async {
     final completer = Completer<List<Activity>>();
     tester.view.physicalSize = const Size(390, 900);
@@ -197,7 +218,7 @@ void main() {
       await tester.tap(tap);
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget);
-      expect(find.text('All spots'), findsNothing);
+      expect(find.byKey(const Key('category-All spots')), findsNothing);
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
       expect(find.text('4 spots'), findsOneWidget);
