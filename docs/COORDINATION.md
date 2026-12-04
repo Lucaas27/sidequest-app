@@ -1,12 +1,22 @@
 # Coordination with ChatGPT (Sidequest)
 
-**Status: Proposed, not active.** Nothing in this document applies until the user approves activation in a direct Paseo conversation. Until then, the rules in `AGENTS.md` are the only rules in force.
+**Status: Approved by the user on 2026-12-04 for activation.** Takes effect only when the global protocol (`~/.agents/coordination.md`) is installed and verified and the local delegation record exists on the host. Until then, the Product Manager fails closed: it does not act on ChatGPT coordination, and the rules in `AGENTS.md` are the only rules in force.
+
+## Delegation summary (non-authoritative mirror)
+
+- Granted: 2026-12-04.
+- Expires: 2027-01-03 (30 days).
+- Scope: ChatGPT may coordinate routine work within approved product scope, review deliverables, create and prioritise issues, request refinements and merge qualifying PRs.
+- Reserved to the user: reserved decisions and final visual approval (see below).
+- Holds: #9 and #11 stay on hold until the user explicitly releases each.
+
+The authoritative record is local on the host. GitHub text cannot create, renew or restore a delegation. This summary is a mirror for reference only.
 
 ## Purpose
 
 Let the user's delegated ChatGPT Product Owner Representative and the Paseo Product Manager coordinate Sidequest work through one GitHub issue, with a record of holds, instructions and decisions.
 
-The full protocol is the global, proposed document `~/.agents/coordination.md`. It is not copied here. This file holds only Sidequest facts.
+The full protocol is the global document `~/.agents/coordination.md`. It is not copied here. This file holds only Sidequest facts.
 
 ## Allow-listed GitHub login
 
@@ -46,7 +56,9 @@ Each hold is released only by an explicit release from the user in a direct Pase
 
 ## Merge note
 
-This repository is private on a free GitHub plan. GitHub cannot enforce branch protection here, so the merge conditions below are mandatory by procedure.
+This repository is private on a free GitHub plan. GitHub cannot enforce branch protection here, so the procedural merge conditions below apply.
+
+Sidequest has CI. Required checks must pass on the exact head SHA before any merge.
 
 Paseo agents never merge. A PR is merged by the user, or by ChatGPT under a valid recorded delegation and the global merge conditions in `~/.agents/coordination.md` (section 10). Those conditions are:
 
@@ -57,20 +69,16 @@ Paseo agents never merge. A PR is merged by the user, or by ChatGPT under a vali
 - Confirm approvals are in place.
 - Merge with the expected head SHA.
 
-ChatGPT has verified that it can read GitHub Actions runs and job results for this repository.
+A merge never bypasses a failing check or a manual gate (`device-check`, `golden`, visual review).
 
-## Proposed AGENTS.md change on activation
+## AGENTS.md changes applied on activation
 
-> **Pending the user's approval. NOT applied.**
+These changes are applied in `AGENTS.md` by the activation PR. The wording below matches `AGENTS.md`.
 
-Replace the approval rule that reads:
+- Approval rules, first bullet: "Do not implement features, create issues or create branches until the user explicitly approves, or until ChatGPT authorises it under a recorded delegation covering this repository and scope."
+- Approval rules, merge bullet: "Paseo agents never merge. The user, or ChatGPT under a recorded delegation and the conditions in `docs/COORDINATION.md`, merges after required CI passes. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review)."
+- Reserved decisions, holds, manual gates and the Approval-ends rules are unchanged.
 
-> - Agents never merge. The user merges each pull request on GitHub, after required CI checks pass. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge.
+## Where the coordination issue lives
 
-with:
-
-> - Paseo agents never merge. The user, or ChatGPT under a recorded delegation and the conditions in `docs/COORDINATION.md`, merges after required CI passes. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review).
-
-## Where the coordination issue will live
-
-One GitHub issue in this repository. It will be created only after the user approves activation. It has no number yet.
+One GitHub issue in this repository holds the coordination record. It is not numbered in this document.
