@@ -1,11 +1,11 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../discover/presentation/discover_screen.dart';
+import '../../../core/theme/app_spacing.dart';
+import 'app_header.dart';
 import 'tab_placeholder.dart';
 
-/// Root shell with three tabs. Discover is the launch tab and is real;
-/// the other tabs are placeholders for now.
+/// Root shell with four tabs, centred in a phone-width column.
 ///
 /// [IndexedStack] keeps every tab mounted, so each tab keeps its state
 /// when the user switches away and back.
@@ -18,36 +18,128 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   static const List<_ShellTab> _tabs = [
-    _ShellTab(label: 'Discover', icon: LucideIcons.compass),
+    _ShellTab(label: 'Explore', icon: LucideIcons.compass),
+    _ShellTab(label: 'Mood Quiz', icon: LucideIcons.sparkles),
     _ShellTab(label: 'Saved', icon: LucideIcons.bookmark),
-    _ShellTab(label: 'Quest Log', icon: LucideIcons.scroll),
+    _ShellTab(label: 'Profile', icon: LucideIcons.user),
   ];
 
   int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          const DiscoverScreen(),
-          for (final tab in _tabs.skip(1)) TabPlaceholder(title: tab.label),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        destinations: [
-          for (final tab in _tabs)
-            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
-        ],
+    final scheme = Theme.of(context).colorScheme;
+    return ColoredBox(
+      // Neutral tone around the column on wide windows.
+      color: scheme.surfaceContainer,
+      child: Center(
+        child: ConstrainedBox(
+          key: const Key('shellColumn'),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.maxColumnWidth,
+          ),
+          child: Scaffold(
+            body: Column(
+              children: [
+                const AppHeader(),
+                Expanded(
+                  child: IndexedStack(
+                    index: _selectedIndex,
+                    children: [
+                      for (final tab in _tabs) TabPlaceholder(title: tab.label),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            bottomNavigationBar: _BottomBar(
+              tabs: _tabs,
+              selectedIndex: _selectedIndex,
+              onSelected: (index) => setState(() => _selectedIndex = index),
+            ),
+          ),
+        ),
       ),
     );
   }
+}
 
-  void _selectTab(int index) {
-    setState(() => _selectedIndex = index);
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.tabs,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<_ShellTab> tabs;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (var i = 0; i < tabs.length; i++)
+              Expanded(
+                child: _BottomBarItem(
+                  tab: tabs[i],
+                  selected: i == selectedIndex,
+                  onTap: () => onSelected(i),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomBarItem extends StatelessWidget {
+  const _BottomBarItem({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _ShellTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkResponse(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(tab.icon, color: color, size: 24),
+              const SizedBox(height: AppSpacing.x1),
+              Text(
+                tab.label,
+                style: theme.textTheme.labelMedium?.copyWith(color: color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

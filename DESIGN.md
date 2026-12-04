@@ -106,7 +106,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 - Stitch screens use photos hosted on Google's image CDN with no licence on record. They are **not used** in the app.
 - Replacement photos from Unsplash are bundled in `assets/images/`: pottery wheel, listening bar, pour-over, and a lake scene for the kayak card. Credits and checks are in `docs/design/ASSET_RIGHTS.md`. Until more are checked, activity cards use these four and placeholder blocks.
 - Host avatars are initials, not portraits.
-- Icons: one outline set, chosen in the foundation issue (#59) and recorded here.
+- Icons: one outline set, Lucide (`lucide_icons_flutter`, MIT, already a dependency). No `Icons.*` from Material.
 
 ## Decisions (2026-12-04, by the user)
 

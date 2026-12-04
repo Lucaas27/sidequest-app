@@ -1,0 +1,90 @@
+import '../domain/activity.dart';
+import '../domain/activity_repository.dart';
+
+/// Sample data until a real API exists. No network.
+class SampleActivityRepository implements ActivityRepository {
+  const SampleActivityRepository();
+
+  static const List<Activity> _activities = [
+    Activity(
+      id: 'pottery-wheel',
+      title: 'Wheel-throwing pottery class',
+      category: 'Craft',
+      neighbourhood: 'Mission District',
+      distanceMiles: 1.2,
+      duration: Duration(hours: 2),
+      groupSize: 8,
+      priceDollars: 42,
+      statusLine: '3 spots left today',
+      imageAsset: 'assets/images/pottery-wheel.jpg',
+      hostName: 'Clay & Kiln Studio',
+      hostUrl: 'https://example.com/clay-and-kiln',
+      timeSlots: [
+        TimeSlot(timeLabel: '10:00 AM', spotsLeft: 3),
+        TimeSlot(timeLabel: '2:00 PM', spotsLeft: 5),
+      ],
+    ),
+    Activity(
+      id: 'listening-bar',
+      title: 'Vinyl listening bar night',
+      category: 'Music',
+      neighbourhood: 'Hayes Valley',
+      distanceMiles: 0.8,
+      duration: Duration(hours: 3),
+      groupSize: 20,
+      priceDollars: 15,
+      statusLine: 'Open until 11 PM',
+      imageAsset: 'assets/images/listening-bar.jpg',
+      hostName: 'Groove Room',
+      hostUrl: 'https://example.com/groove-room',
+      timeSlots: [
+        TimeSlot(timeLabel: '7:00 PM', spotsLeft: 12),
+        TimeSlot(timeLabel: '9:00 PM', spotsLeft: 6),
+      ],
+    ),
+    Activity(
+      id: 'pour-over',
+      title: 'Pour-over coffee workshop',
+      category: 'Food and drink',
+      neighbourhood: 'North Beach',
+      distanceMiles: 2.1,
+      duration: Duration(minutes: 90),
+      groupSize: 10,
+      priceDollars: 28,
+      statusLine: '5 spots left today',
+      imageAsset: 'assets/images/pour-over.jpg',
+      hostName: 'Slow Pour Collective',
+      hostUrl: 'https://example.com/slow-pour',
+      timeSlots: [
+        TimeSlot(timeLabel: '9:30 AM', spotsLeft: 5),
+        TimeSlot(timeLabel: '11:30 AM', spotsLeft: 2),
+      ],
+    ),
+    Activity(
+      id: 'lake-kayak',
+      title: 'Sunrise lake kayak paddle',
+      category: 'Outdoors',
+      neighbourhood: 'Lake Merced',
+      distanceMiles: 4.6,
+      duration: Duration(hours: 2, minutes: 30),
+      groupSize: 6,
+      priceDollars: 55,
+      statusLine: 'Starts at 6:30 AM',
+      imageAsset: 'assets/images/lake-mountains.jpg',
+      hostName: 'Bay Paddle Co.',
+      hostUrl: 'https://example.com/bay-paddle',
+      timeSlots: [TimeSlot(timeLabel: '6:30 AM', spotsLeft: 4)],
+    ),
+  ];
+
+  @override
+  Future<List<Activity>> getActivities() async => _activities;
+
+  @override
+  Future<Activity?> getActivity(String id) async {
+    for (final activity in _activities) {
+      if (activity.id == id) return activity;
+    }
+    return null;
+  }
+}

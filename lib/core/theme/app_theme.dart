@@ -7,25 +7,31 @@ abstract final class AppTheme {
   static ThemeData light() {
     return ThemeData(
       useMaterial3: true,
-      // Fallback for any text slot not explicitly mapped in AppTypography.
-      fontFamily: 'Inter',
+      fontFamily: AppTypography.bodyFamily,
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
-        primary: AppColors.cobalt,
-        onPrimary: AppColors.surface,
-        secondary: AppColors.tangerine,
-        onSecondary: AppColors.charcoal,
-        error: AppColors.tangerine,
-        onError: AppColors.charcoal,
+        primary: AppColors.primary,
+        onPrimary: AppColors.onPrimary,
+        primaryContainer: AppColors.primaryContainer,
+        onPrimaryContainer: AppColors.onPrimary,
+        secondary: AppColors.secondary,
+        onSecondary: AppColors.onSecondary,
+        secondaryContainer: AppColors.secondaryContainer,
+        onSecondaryContainer: AppColors.onSurface,
+        tertiary: AppColors.tertiary,
+        onTertiary: AppColors.onTertiary,
+        error: AppColors.error,
+        onError: AppColors.onError,
         surface: AppColors.surface,
-        onSurface: AppColors.charcoal,
-        // The design token is an app background, despite Material's deprecation.
-        // ignore: deprecated_member_use
-        background: AppColors.offWhite,
-        // ignore: deprecated_member_use
-        onBackground: AppColors.charcoal,
+        onSurface: AppColors.onSurface,
+        onSurfaceVariant: AppColors.onSurfaceVariant,
+        outline: AppColors.outline,
+        outlineVariant: AppColors.outlineVariant,
+        surfaceContainerLowest: AppColors.surfaceContainerLowest,
+        surfaceContainerLow: AppColors.surfaceContainerLow,
+        surfaceContainer: AppColors.surfaceContainer,
       ),
-      scaffoldBackgroundColor: AppColors.offWhite,
+      scaffoldBackgroundColor: AppColors.background,
       textTheme: AppTypography.textTheme,
     );
   }
