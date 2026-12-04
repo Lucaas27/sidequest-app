@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sidequest/core/theme/app_colors.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
@@ -272,6 +273,33 @@ void main() {
     expect(progress(tester), closeTo(2 / 3, 0.001));
     await tapText(tester, 'Next');
     expect(progress(tester), 1);
+  });
+
+  for (final width in [375.0, 390.0, 430.0]) {
+    testWidgets('primary button sits at the right edge at $width', (
+      tester,
+    ) async {
+      await pumpApp(tester, width: width);
+      await openQuiz(tester);
+      final button = tester.getRect(find.byKey(const Key('quiz-primary')));
+      expect(button.right, closeTo(width - 20, 8));
+      await tapText(tester, 'Next');
+      await tapText(tester, 'Next');
+      final last = tester.getRect(find.byKey(const Key('quiz-primary')));
+      expect(last.right, closeTo(width - 20, 8));
+    });
+  }
+
+  testWidgets('mood card hover uses the surface token', (tester) async {
+    await pumpApp(tester);
+    await openQuiz(tester);
+    final ink = tester.widget<InkWell>(
+      find.byKey(const Key('quiz-mood-Creative')),
+    );
+    expect(
+      ink.overlayColor!.resolve({WidgetState.hovered}),
+      AppColors.surfaceContainerLow,
+    );
   });
 
   for (final width in [375.0, 390.0, 430.0]) {

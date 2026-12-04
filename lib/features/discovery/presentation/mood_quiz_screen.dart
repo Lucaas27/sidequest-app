@@ -348,6 +348,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
           ),
           child: InkWell(
             key: Key('quiz-mood-${mood.title}'),
+            overlayColor: WidgetStatePropertyAll(AppColors.surfaceContainerLow),
             onTap: () => _toggleMood(mood.title),
             borderRadius: BorderRadius.circular(AppRadii.md),
             child: Padding(
@@ -467,8 +468,11 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
             vertical: AppSpacing.x4,
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
+              Flexible(
+                flex: 1,
+                fit: FlexFit.loose,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -479,10 +483,14 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
                           ? '1 spot matches'
                           : '$count spots match',
                       key: const Key('quiz-count'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium,
                     ),
                     Text(
                       'Updated live',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -493,6 +501,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
               const SizedBox(width: AppSpacing.x4),
               Flexible(
                 flex: 2,
+                fit: FlexFit.loose,
                 child: Semantics(
                   container: true,
                   button: true,
