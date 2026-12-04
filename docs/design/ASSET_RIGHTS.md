@@ -1,0 +1,73 @@
+# Asset rights register
+
+**Status: prototype-only register. Nothing here clears an asset for production.**
+Reviewed 2026-12-04 from the files on PR #43 (`feature/issue-41-design-exploration`, commit `639f348`) and the licence terms read that day. This is an engineering record, not legal advice.
+
+## Rules
+
+1. **Production blocked by default.** An asset may be used in the shipped app only when its row says *Cleared* and the record in this file cites the evidence. Clearing a row also needs the user's reserved licensing decision, which is recorded in `DECISIONS.md`.
+2. **Copyright permission is not clearance.** The Unsplash License grants copyright use. It excludes recognisable people, trademarks, logos, brands and works of art that appear in a photo (Unsplash Terms §5). Those need separate permission, or the photo must not show them.
+3. **No cleared claims without evidence.** A row moves to *Cleared* only with a licence record and, where a person or property is recognisable, a signed release or confirmed property permission.
+
+## Terms verified on 2026-12-04
+
+| Source | What was read | Key terms for a distributed app |
+|---|---|---|
+| Unsplash License (`unsplash.com/license`) | Full page | Commercial use permitted. Attribution not required, though appreciated. Images cannot be sold without significant modification. Compiling images to replicate a similar or competing service is not allowed. |
+| Unsplash Terms (`unsplash.com/terms`) | Full text, 21 sections | §5: the licence does not include recognisable people, trademarks, logos or brands, or works of art in an image, and the user may need permission from those rights holders. §8: no use for ML or AI training datasets, and none for identifying natural persons. §12: Unsplash may change the Terms on 7 days' notice. §14: the user indemnifies Unsplash for third-party rights claims. §15–16: no warranty; Unsplash's liability is capped. No model or property release wording was found. |
+| Unsplash guidelines | **Not read.** No link to a guidelines page was found on the Licence or Terms pages. | Unknown. Check before any production use. |
+| SIL Open Font License 1.1 (`openfontlicense.org`) | Official text in full; FAQ read to about 40,000 of 71,000 characters | Fonts may be bundled and redistributed with commercial apps. The copyright notice and licence text must accompany the font. An About or licence screen counts for apps. Reserved Font Name applies only where a name is declared. Trademarks are not granted. |
+| Google Fonts glossary | **Not read.** Only the page title came back. | The OFL is taken from the copyright lines and licence files in the font folders, not from Google Fonts. |
+
+## Fonts
+
+| Font | File | Used by | Copyright line (from file) | Licence file | Reserved Font Name | Status |
+|---|---|---|---|---|---|---|
+| Inter | `assets/fonts/Inter[opsz,wght].ttf` | Shipped app (on `main`) | The Inter Project Authors | `assets/fonts/OFL-Inter.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
+| Space Grotesk | `assets/fonts/SpaceGrotesk[wght].ttf` | Shipped app (on `main`) | The Space Grotesk Project Authors | `assets/fonts/OFL-SpaceGrotesk.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
+| Space Grotesk | `concept-4-refined/assets/space-grotesk.ttf` | Prototype (PR #43) | The Space Grotesk Project Authors | `space-grotesk-OFL.txt` | None declared | Prototype. Same font as above. |
+| Manrope | `concept-4-refined/assets/manrope.ttf` | Prototype (PR #43) | The Manrope Project Authors | `manrope-OFL.txt` | None declared | Prototype only. Not in the app. Licence permits production use if it is adopted. |
+| Instrument Serif | `concept-4-refined/assets/instrument-serif.ttf` | Prototype (PR #43) | The Instrument Serif Project Authors | `instrument-serif-OFL.txt` | None declared | Prototype only. Not in the app. Licence permits production use if it is adopted. |
+| Georgia | Not bundled | Named in `EXPLORATION.md` as a device font for prototype serif fallback | Proprietary (per `EXPLORATION.md`) | None | — | Not distributed. Using device-installed Georgia in the app is a separate platform-licence question. **Uncertain.** Do not bundle. |
+
+## Photographs (Unsplash License)
+
+The photo sources and authors are taken from `docs/design/EXPLORATION.md`. The source links were **not re-checked** on the Unsplash site. The visual column is my own check of the 960 px files on PR #43. I did not check EXIF data or run a reverse-image search.
+
+Status key: **Blocked** means a visible person or artwork needs a release or permission, or the image must be replaced. **Uncertain** means a visible mark or signage needs a decision or a crop. **Lower risk** means no recognisable people or legible marks were seen, but the file still needs a sign-off before use.
+
+| File | Source and author (per EXPLORATION.md) | What is visible that Unsplash §5 excludes | Production status | Proposed replacement |
+|---|---|---|---|---|
+| `climb.jpg` | Beta Boulders | A clearly recognisable young woman's face and body on a climbing wall, with sponsor-style panel marks. | **Blocked.** Needs a signed model release, or replacement. | Commissioned climbing photo with a model release, or the illustration fallback. |
+| `dance.jpg` | Carrie Borden | A costumed woman in a window frame. The face is partly visible. Likely identifiable. | **Blocked.** Needs a model release, or replacement. | Commissioned candid dancing photo with a release (the production note asks for everyday clothes). |
+| `zine.jpg` | Darien Attridge | A partly visible face at the top edge, a wristwatch that may be a branded product, and craft materials. | **Blocked** until the face and watch are cropped out or a release is held. | Commissioned craft photo with a release, or a crop that excludes people. |
+| `gallery.jpg` | Sou Jest | Framed paintings on the walls. These are artworks, and their artists are unidentified. A silhouetted person, not identifiable. | **Blocked.** Artwork needs permission or removal. | Commissioned gallery photo with no artworks visible, or the illustration fallback. |
+| `shelves.jpg` | Uran Wang | Legible book covers and spines, which are copyrighted artwork. A hand and arm, no face. | **Blocked** until covers are cleared or a shelf photo with unreadable spines is used. | Commissioned bookshop or library photo with no legible covers. |
+| `blue-hour.jpg` | MAK | Two distant pedestrians (not identifiable). A Japanese-language parking business sign and a parking sign with a company name. | **Uncertain.** Signage names a business. Needs a crop or replacement. | Commissioned street photo with no business signage. |
+| `listening-bar.jpg` | Alice Kotlyarenko | A turntable and lamp. No legible logo seen, but the turntable model is a product. | **Uncertain.** Confirm no trademark is legible. | Commissioned still life, or a crop that avoids product marks. |
+| `bakery.jpg` | hello aesthe | A printed mark on the cup, and a book. No people. | **Uncertain.** Confirm the cup mark is not a brand. | Commissioned food photo with plain crockery. |
+| `tasting.jpg` | Zac Cain | A table set for guests, with food and glassware. No people, no legible marks seen. | **Lower risk.** Sign-off still needed. | Keep if the sign-off passes, or commission a similar still life. |
+
+The refined concept also has `bakery.jpg`, `blue-hour.jpg` and `zine.jpg` (re-encoded, same sources). They carry the same status.
+
+**Screenshots** in `design/prototypes/screenshots/round-2/` show these photos. They take the highest status of the photos they show, so they stay out of production.
+
+## Marks and artwork (repository-authored)
+
+| Asset | Source | Status |
+|---|---|---|
+| `concept-4-cobalt-v2/assets/loop.svg`, `side-door.svg` | Repository-authored, per `EXPLORATION.md` | Authorship is recorded in the repo's history. **Uncertain** for production use as a mark, because no trademark search exists. |
+| `concept-4-refined/assets/detour.svg`, `door.svg` | Repository-authored, per `EXPLORATION.md` | Same. The name "Detour" has no trademark clearance record. **Uncertain.** |
+| `shared/art.js`, `scenes.js`, `app.js` artwork | Repository-authored, per `EXPLORATION.md` | Authorship per the repo. Not independently checked. Prototype only. |
+| The name "Sidequest" | Used across the repo's docs and app | No trademark search on record. **Uncertain.** The user decides. |
+
+## Production gate
+
+Until every photo row is *Cleared* or replaced, the shipped app must not use any file from `design/`. The Flutter app's `pubspec.yaml` does not list any of these files as assets. Keep it that way: do not add them to `pubspec.yaml` or to an asset folder without updating this register first.
+
+## Open items for the user
+
+1. Decide whether production photos are commissioned, cleared from a library, or replaced by the illustration fallback. The licence decision is reserved to the user.
+2. Decide the trademark position for the name and the marks, with a search if needed.
+3. Read the Unsplash guidelines and the Google Fonts licence page, neither of which has been read.
+4. Check the source links and authors on the Unsplash site before any clearance.
