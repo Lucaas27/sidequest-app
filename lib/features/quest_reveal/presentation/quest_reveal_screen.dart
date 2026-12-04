@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -27,55 +28,43 @@ class QuestRevealScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final titleStyle = textTheme.displayLarge?.copyWith(
-      color: AppColors.cobalt,
-    );
-    final bodyStyle = textTheme.bodyLarge?.copyWith(color: AppColors.charcoal);
-    final captionStyle = textTheme.bodySmall?.copyWith(
-      color: AppColors.charcoal,
-    );
+    final titleStyle = textTheme.titleLarge?.copyWith(color: AppColors.paper);
+    final bodyStyle = textTheme.bodyLarge?.copyWith(color: AppColors.paper);
+    final captionStyle = textTheme.bodySmall?.copyWith(color: AppColors.paper);
     final bonus = quest.bonusChallenge;
 
     // Own Material ancestor: the pill buttons use InkWell, which needs one.
     return Material(
-      color: AppColors.offWhite,
+      color: AppColors.paper,
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Sharp-cornered quest card. Its ticket divider spans the
-              // full card width, so the card itself has no side padding.
-              Container(
-                color: AppColors.surface,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpacing.cardPaddingMax),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(quest.title, style: titleStyle),
-                          const SizedBox(height: AppSpacing.x3),
-                          Text(quest.description, style: bodyStyle),
-                          const SizedBox(height: AppSpacing.x4),
-                          Wrap(
-                            spacing: AppSpacing.x2,
-                            runSpacing: AppSpacing.x2,
-                            children: [
-                              _InfoPill(label: _durationLabel(quest.duration)),
-                              _InfoPill(label: _costLabel(quest.costTier)),
-                              for (final tag in quest.moodTags)
-                                _InfoPill(label: _capitalise(tag.wireValue)),
-                            ],
-                          ),
-                        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.screenMargin),
+                // Cobalt reveal panel. Its ticket divider spans the full
+                // panel width, so the panel itself has no side padding.
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.hero,
+                    borderRadius: BorderRadius.circular(AppRadii.panel),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Colour block standing in for the photo.
+                      Container(
+                        height: AppSpacing.x16 * 2,
+                        color: AppColors.cobalt,
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          LucideIcons.compass,
+                          size: AppSpacing.x12,
+                          color: AppColors.paper,
+                        ),
                       ),
-                    ),
-                    if (bonus != null) ...[
-                      const TicketDivider(),
                       Padding(
                         padding: const EdgeInsets.all(
                           AppSpacing.cardPaddingMax,
@@ -83,18 +72,60 @@ class QuestRevealScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Bonus', style: captionStyle),
-                            const SizedBox(height: AppSpacing.x1),
-                            Text(bonus, style: bodyStyle),
+                            _CategoryChip(
+                              label: _capitalise(quest.category.wireValue),
+                            ),
+                            const SizedBox(height: AppSpacing.x3),
+                            Text(quest.title, style: titleStyle),
+                            const SizedBox(height: AppSpacing.x3),
+                            Text(quest.description, style: bodyStyle),
+                            const SizedBox(height: AppSpacing.x4),
+                            Wrap(
+                              spacing: AppSpacing.x2,
+                              runSpacing: AppSpacing.x2,
+                              children: [
+                                _InfoPill(
+                                  label: _durationLabel(quest.duration),
+                                ),
+                                _InfoPill(label: _costLabel(quest.costTier)),
+                                for (final tag in quest.moodTags)
+                                  _InfoPill(label: _capitalise(tag.wireValue)),
+                              ],
+                            ),
                           ],
                         ),
                       ),
+                      if (bonus != null) ...[
+                        const TicketDivider(),
+                        Padding(
+                          padding: const EdgeInsets.all(
+                            AppSpacing.cardPaddingMax,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Bonus', style: captionStyle),
+                              const SizedBox(height: AppSpacing.x1),
+                              Text(bonus, style: bodyStyle),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.x8),
-              Wrap(
+            ),
+            // Actions stay pinned inside the safe area, so Accept is always
+            // reachable above the home indicator.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenMargin,
+                AppSpacing.x2,
+                AppSpacing.screenMargin,
+                AppSpacing.x4,
+              ),
+              child: Wrap(
                 spacing: AppSpacing.x2,
                 runSpacing: AppSpacing.x2,
                 children: [
@@ -115,8 +146,8 @@ class QuestRevealScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -139,8 +170,36 @@ class QuestRevealScreen extends StatelessWidget {
   }
 }
 
-/// Outlined pill for duration, cost and mood. Read-only, so it is not a
-/// button. Charcoal outline and text.
+/// Orange category chip. Read-only.
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.tangerine,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x3,
+          vertical: AppSpacing.x1,
+        ),
+        child: Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(color: AppColors.ink),
+        ),
+      ),
+    );
+  }
+}
+
+/// Quiet pill for duration, cost and mood. Read-only, so it is not a
+/// button.
 class _InfoPill extends StatelessWidget {
   const _InfoPill({required this.label});
 
@@ -151,11 +210,8 @@ class _InfoPill extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: AppColors.heroQuiet,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(
-          color: AppColors.charcoal,
-          width: AppSpacing.outlineWidth,
-        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -164,7 +220,7 @@ class _InfoPill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: textTheme.labelLarge?.copyWith(color: AppColors.charcoal),
+          style: textTheme.labelLarge?.copyWith(color: AppColors.paper),
         ),
       ),
     );

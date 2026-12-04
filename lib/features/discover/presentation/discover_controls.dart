@@ -5,23 +5,48 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 
-/// A pill option. Selected: cobalt fill, white text and a check mark.
-/// Unselected: charcoal outline. State is never shown by colour alone.
+/// Where a [PillChoice] sits. [hero] is for the cobalt hero panel, [tile]
+/// is a soft tinted tile on the paper background.
+enum PillChoiceStyle { hero, tile }
+
+/// A pill option. Selected state is never shown by colour alone: it also
+/// gets a check mark and a heavier outline.
 class PillChoice extends StatelessWidget {
   const PillChoice({
     required this.label,
     required this.selected,
     required this.onTap,
+    this.style = PillChoiceStyle.hero,
+    this.tint = AppColors.lavender,
     super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final PillChoiceStyle style;
+
+  /// Unselected surface colour for [PillChoiceStyle.tile].
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.surface : AppColors.charcoal;
+    final isTile = style == PillChoiceStyle.tile;
+    final Color fill;
+    final Color foreground;
+    final Color borderColor;
+    if (isTile) {
+      fill = selected ? AppColors.selectedTint : tint;
+      foreground = AppColors.ink;
+      borderColor = selected ? AppColors.cobalt : AppColors.transparent;
+    } else {
+      fill = selected ? AppColors.paper : AppColors.transparent;
+      foreground = selected ? AppColors.hero : AppColors.paper;
+      borderColor = AppColors.paper;
+    }
+    final radius = BorderRadius.circular(
+      isTile ? AppRadii.tile : AppRadii.pill,
+    );
     final textTheme = Theme.of(context).textTheme;
     final labelStyle = textTheme.labelLarge?.copyWith(color: foreground);
 
@@ -32,16 +57,19 @@ class PillChoice extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+        borderRadius: radius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSpacing.x12),
+          constraints: const BoxConstraints(
+            minWidth: AppSpacing.x12,
+            minHeight: AppSpacing.x12,
+          ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: selected ? AppColors.cobalt : AppColors.transparent,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
+              color: fill,
+              borderRadius: radius,
               border: Border.all(
-                color: selected ? AppColors.cobalt : AppColors.charcoal,
-                width: AppSpacing.outlineWidth,
+                color: borderColor,
+                width: isTile ? AppSpacing.ringWidth : AppSpacing.outlineWidth,
               ),
             ),
             child: Padding(
@@ -51,6 +79,7 @@ class PillChoice extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (selected) ...[
                     Icon(
@@ -71,10 +100,12 @@ class PillChoice extends StatelessWidget {
   }
 }
 
-/// Visual variants for [PillButton], from the design system buttons.
-enum PillButtonVariant { primary, accent, quiet }
+/// Visual variants for [PillButton]. Accent is the orange primary action,
+/// primary is cobalt, quiet is outlined on paper, onHero is outlined on the
+/// cobalt hero panel.
+enum PillButtonVariant { primary, accent, quiet, onHero }
 
-/// A pill button. Primary is cobalt, accent is tangerine, quiet is outlined.
+/// A pill button.
 class PillButton extends StatelessWidget {
   const PillButton({
     required this.label,
@@ -89,13 +120,28 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, foreground) = switch (variant) {
-      PillButtonVariant.primary => (AppColors.cobalt, AppColors.surface),
-      PillButtonVariant.accent => (AppColors.tangerine, AppColors.charcoal),
-      PillButtonVariant.quiet => (AppColors.transparent, AppColors.charcoal),
+    final (fill, foreground, borderColor) = switch (variant) {
+      PillButtonVariant.primary => (
+        AppColors.cobalt,
+        AppColors.surface,
+        AppColors.cobalt,
+      ),
+      PillButtonVariant.accent => (
+        AppColors.tangerine,
+        AppColors.ink,
+        AppColors.tangerine,
+      ),
+      PillButtonVariant.quiet => (
+        AppColors.transparent,
+        AppColors.ink,
+        AppColors.ink,
+      ),
+      PillButtonVariant.onHero => (
+        AppColors.transparent,
+        AppColors.paper,
+        AppColors.paper,
+      ),
     };
-    final isQuiet = variant == PillButtonVariant.quiet;
-    final borderColor = isQuiet ? AppColors.charcoal : fill;
     final textTheme = Theme.of(context).textTheme;
     final labelStyle = textTheme.labelLarge?.copyWith(color: foreground);
 
@@ -107,7 +153,10 @@ class PillButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSpacing.x12),
+          constraints: const BoxConstraints(
+            minWidth: AppSpacing.x12,
+            minHeight: AppSpacing.x12,
+          ),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: fill,
@@ -122,7 +171,11 @@ class PillButton extends StatelessWidget {
                 horizontal: AppSpacing.x6,
                 vertical: AppSpacing.x3,
               ),
-              child: Text(label, style: labelStyle),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
             ),
           ),
         ),

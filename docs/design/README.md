@@ -28,3 +28,7 @@ When files are added here:
 | [Prototype guide](../../design/prototypes/README.md) | Opening and testing | **Proposed** |
 | [Screenshot checklist](../../design/prototypes/screenshots/README.md) | iPhone visual review | **Proposed** |
 | [Exploration notes](EXPLORATION.md) | Design rationale, assets and recommendation | **Proposed** |
+
+## Cobalt v2 in Flutter (issue #54)
+
+Discover and Quest Reveal now use the Cobalt v2 look in light mode: a cobalt hero with an orange "Surprise me" action, soft tinted Mood tiles, featured cards on peach and periwinkle surfaces, and a cobalt reveal panel with an orange chip and Accept. Colours are named tokens in `lib/core/theme/app_colors.dart`. Imagery is colour blocks with Lucide icons; no photographs or prototype marks are used. The two golden tests will fail against the new look until the user regenerates the baselines.
