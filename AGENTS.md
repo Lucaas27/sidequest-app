@@ -18,6 +18,7 @@ Guidance for AI agents and contributors working on Sidequest. Before changing an
 - Approval ends when its repository, issue scope, mode or expiry no longer matches. A pause or revoke instruction from the user overrides any approval immediately.
 - Deployments and external publishing need explicit approval.
 - Never grant or assume sudo. Never store or print credentials.
+- Coordination with ChatGPT is Proposed and not active; see `docs/COORDINATION.md`.
 
 ## Architecture
 

@@ -24,6 +24,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design decisions and rationale | [`docs/DECISIONS.md`](DECISIONS.md) | Mixed, labelled per item |
 | Prototypes and mockups (isolated from the app) | [`docs/design/`](design/README.md) | Proposed. Allowed before visual approval. None yet |
 | Agent rules, architecture, coding and Git rules | [`AGENTS.md`](../AGENTS.md) | Approved |
+| Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Proposed, not active |
 
 Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.
 
