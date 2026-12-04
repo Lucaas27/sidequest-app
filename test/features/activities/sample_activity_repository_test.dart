@@ -28,6 +28,19 @@ void main() {
     }
   });
 
+  test('coordinates are approximate and inside San Francisco', () async {
+    final activities = await repository.getActivities();
+
+    for (final a in activities) {
+      expect(a.latitude, inInclusiveRange(37.6, 37.9));
+      expect(a.longitude, inInclusiveRange(-122.6, -122.3));
+    }
+    expect(
+      activities.map((a) => (a.latitude, a.longitude)).toSet().length,
+      activities.length,
+    );
+  });
+
   test('getActivity finds a known id and returns null otherwise', () async {
     final first = (await repository.getActivities()).first;
 
