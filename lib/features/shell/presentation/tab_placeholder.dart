@@ -11,12 +11,12 @@ class TabPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+      padding: const EdgeInsets.all(AppSpacing.pageMargin),
       child: Align(
         alignment: Alignment.topLeft,
         child: Text(
           '$title placeholder',
-          style: Theme.of(context).textTheme.headlineSmall,
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
       ),
     );

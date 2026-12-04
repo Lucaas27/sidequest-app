@@ -1,22 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Stitch "VibeSpot" light tokens from DESIGN.md.
 abstract final class AppColors {
-  static const Color cobalt = Color(0xFF3548EB);
-  static const Color tangerine = Color(0xFFFF7846);
-  static const Color charcoal = Color(0xFF222222);
-  static const Color offWhite = Color(0xFFF4F1E9);
-  static const Color surface = Color(0xFFFFFFFF);
-
-  // Cobalt v2 (light mode), from design/prototypes/concept-4-cobalt-v2.
-  static const Color paper = Color(0xFFFAF5EC);
-  static const Color ink = Color(0xFF272222);
-  static const Color inkSoft = Color(0xFF5B5148);
-  static const Color hero = Color(0xFF2F3ED1);
-  static const Color lavender = Color(0xFFE3E7FF);
-  static const Color periwinkle = Color(0xFFC9D2FF);
-  static const Color selectedTint = Color(0xFFD7DFFF);
-  static const Color peach = Color(0xFFFFDFCE);
-  static const Color sand = Color(0xFFEEE6D9);
-  static const Color heroQuiet = Color(0x29FFFFFF);
-  static const Color transparent = Color(0x00000000);
+  static const Color primary = Color(0xFFB6201B);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color primaryContainer = Color(0xFFD93B30);
+  static const Color secondary = Color(0xFF006A63);
+  static const Color onSecondary = Color(0xFFFFFFFF);
+  static const Color secondaryContainer = Color(0xFF99EFE5);
+  static const Color tertiary = Color(0xFF006583);
+  static const Color onTertiary = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFFFF8F7);
+  static const Color surface = Color(0xFFFFF8F7);
+  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
+  static const Color surfaceContainerLow = Color(0xFFFFF0EE);
+  static const Color surfaceContainer = Color(0xFFFFE9E6);
+  static const Color onSurface = Color(0xFF271816);
+  static const Color onSurfaceVariant = Color(0xFF5B403D);
+  static const Color outline = Color(0xFF8F706B);
+  static const Color outlineVariant = Color(0xFFE3BEB9);
+  static const Color error = Color(0xFFBA1A1A);
+  static const Color onError = Color(0xFFFFFFFF);
 }
