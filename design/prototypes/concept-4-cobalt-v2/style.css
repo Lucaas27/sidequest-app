@@ -10,16 +10,18 @@ body[data-variant=b] {
 .door-mark, [data-mark=door] .loop-mark { display: none; }
 [data-mark=door] .door-mark { display: block; }
 
+#app { padding-top: env(safe-area-inset-top); }
+h1:focus:not(:focus-visible) { outline: none; }
 .launch {
   position: relative; isolation: isolate; overflow: hidden;
   background: #2f3ed1; color: #fff9ef; border: 0; border-radius: 18px;
 }
 .launch::before, .launch::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
-  width: 185px; height: 92px; right: -89px; top: -31px; transform: rotate(-31deg);
-  border: 18px solid #7986ff; opacity: .65;
+  width: 120px; height: 60px; right: -50px; top: -34px; transform: rotate(-31deg);
+  border: 12px solid #7986ff; opacity: .65;
 }
-.launch::after { right: -132px; top: -24px; border-color: #ff7846; opacity: 1; }
+.launch::after { right: -92px; top: -34px; border-color: #ff7846; opacity: 1; }
 .launch h1 { font-weight: 650; letter-spacing: -.026em; }
 .launch p { color: #f3f1ff; }
 .launch .message { font-weight: 650; }
