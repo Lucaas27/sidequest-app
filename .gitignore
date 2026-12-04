@@ -21,6 +21,11 @@ ios/Pods/
 ios/.symlinks/
 ios/build/
 
+# Maps key (local only, never commit): iOS secrets, and local web key files
+ios/Flutter/Secrets.xcconfig
+.maps_api_key
+web/maps_config.js
+
 # IDEs and operating systems
 *.iml
 .idea/

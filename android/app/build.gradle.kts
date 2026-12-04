@@ -4,6 +4,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Maps key from the untracked android/local.properties, or the MAPS_API_KEY
+// environment or Gradle property. Empty when none is set, so the build works.
+val mapsApiKey: String = run {
+    val props = java.util.Properties()
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { props.load(it) }
+    props.getProperty("MAPS_API_KEY")
+        ?: System.getenv("MAPS_API_KEY")
+        ?: (project.findProperty("MAPS_API_KEY") as String?)
+        ?: ""
+}
+
 android {
     namespace = "com.lucaas.sidequest"
     compileSdk = flutter.compileSdkVersion
@@ -27,6 +39,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
