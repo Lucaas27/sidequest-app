@@ -13,7 +13,6 @@ Guidance for AI agents and contributors working on Sidequest. Before changing an
 - Do not implement features, create issues or create branches until the user explicitly approves, or until ChatGPT authorises it under a recorded delegation covering this repository and scope.
 - Discussing an idea is not approval to build it.
 - Paseo agents never merge. The user, or ChatGPT under a recorded delegation and the conditions in `docs/COORDINATION.md`, merges after required CI passes. An execution-mode approval (Semi-autonomous, see `~/.agents/workflow-modes.md`) authorises implementation, branch pushes and draft PRs for the issues named in it. It does not authorise a merge. A merge never bypasses branch protection, a failing check or a manual gate (`device-check`, `golden`, visual review).
-- Paseo agents' autonomous merging stays disabled until branch protection or a ruleset on `main` enforces a required CI check.
 - Close an issue only after its pull request is verified merged (`gh pr view <n> --json state,mergedAt` shows `MERGED`). Never close an issue for an open or unmerged PR.
 - Approval ends when its repository, issue scope, mode or expiry no longer matches. A pause or revoke instruction from the user overrides any approval immediately.
 - Deployments and external publishing need explicit approval.
