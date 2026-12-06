@@ -26,6 +26,12 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test
 
+# Backend checks (#83). The Cloudflare Worker in backend/ brings its own script;
+# until that folder exists this is skipped.
+if [ -f backend/checks.sh ]; then
+  bash backend/checks.sh
+fi
+
 # Factory runtime policy and PR adoption (factory/bin/job). Prefers Python 3.13
 # (verified here; the system python3 on this Mac is 3.9). CI sets up 3.13 as python3.
 # PYTHONDONTWRITEBYTECODE keeps __pycache__ out of the worktree.
