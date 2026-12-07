@@ -41,3 +41,4 @@
 - Backend providers: `backend/src/providers/` holds the adapter interface, `moods.ts` (mood to provider categories, one table) and `geoapify.ts`. Provider calls raise `ProviderError`, which carries no URL because the key sits in the query string: keep it that way in new adapters.
 - Backend tests can import app source as text: `import x from '../../lib/...dart?raw'` (declared in `backend/test/env.d.ts`). The mood-coverage test uses this.
 - Contract: `bookingUrl` is optional (a place with no website has none); `ActivitySummary` carries `category` and `address`; `ActivityPage` carries `attribution`.
+- Dependabot config is `.github/dependabot.yml`. Its YAML can't be checked with `/opt/homebrew/bin/python3.13` (no PyYAML); use `ruby -ryaml -e 'p YAML.load_file(".github/dependabot.yml")'`. GitHub's own config validation only runs after merge.

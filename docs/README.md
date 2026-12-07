@@ -33,6 +33,10 @@ Product decisions (including the approved product vision) stay in the decision l
 
 An approved product item never approves the visual direction built on it. For example, "experience first" is approved, but the Discover layout that expresses it is Proposed until it is selected: by the user, or by the software factory under the delegation in `CLAUDE.md`.
 
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens update PRs weekly for three ecosystems: `pub` at the repo root, `npm` in `backend/`, and `github-actions`. Minor and patch updates are grouped per ecosystem. Each major update is a separate PR. Dependabot PRs carry no `factory` label, and the user merges them. A major version bump still follows the reserved-decision rule in `CLAUDE.md` (new dependencies and major versions need the user's decision). Security updates are a repository setting (Settings > Advanced Security), not part of the config file; whether they are enabled is unverified until the owner checks it.
+
 ## Reading order by role
 
 Read the documents for your role at the start of every session. Establish context from the repository, not from earlier chat history.
