@@ -1,0 +1,11 @@
+# Repo notes
+
+- Flutter 3.50.1 stable. `flutter pub get`, then `flutter analyze`, `flutter test`, `dart format --set-exit-if-changed .`.
+- `bash factory/checks.sh` runs CI's steps plus the factory Python tests (needs python3.13).
+- Imports are `package:material_ui/material_ui.dart`, not `flutter/material.dart` (deprecated, lint fails).
+- Web preview: `flutter run -d web-server --web-port <p> --web-hostname 127.0.0.1 </dev/null`. Flutter web draws a canvas: run `document.querySelector('flt-semantics-placeholder').click()` through `agent-browser eval`, then `snapshot -i` finds the buttons.
+- `dart format` rewrites files while you work; re-read a file before a second edit.
+- Adding a plugin changes the tracked `GeneratedPluginRegistrant` files: commit them.
+- Navigation to sub-screens goes through functions in `discovery_destinations.dart`.
+- Map Explorer: key from `--dart-define=MAPS_API_KEY`; empty means `FallbackMapSurface` (tests, web, CI). See `docs/MAPS_API_KEY.md`.
+- Tests that tap chips in horizontal scrollers need `ensureVisible` first.
