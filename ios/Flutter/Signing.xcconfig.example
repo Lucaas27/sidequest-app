@@ -1,0 +1,9 @@
+// Copy to ios/Flutter/Signing.xcconfig. That file is untracked and git-ignored.
+// See docs/RELEASE.md for where to find the team ID.
+
+// Team ID of your Apple ID's personal team, from Xcode > Settings > Accounts.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Keep NO for a free personal team. Set YES only for a paid team that can sign
+// Push Notifications and App Attest.
+SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST = NO

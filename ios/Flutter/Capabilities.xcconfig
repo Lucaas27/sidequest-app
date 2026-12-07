@@ -1,0 +1,7 @@
+// Capabilities a personal (free) team can't sign: Push Notifications and App
+// Attest. The entitlements file is added only when the team flag is YES in
+// ios/Flutter/Signing.xcconfig (untracked). The default is NO: no entitlements.
+// See docs/RELEASE.md.
+SIDEQUEST_CAPABILITY_ENTITLEMENTS_YES = Runner/Runner.entitlements
+SIDEQUEST_CAPABILITY_ENTITLEMENTS_NO =
+CODE_SIGN_ENTITLEMENTS = $(SIDEQUEST_CAPABILITY_ENTITLEMENTS_$(SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST))

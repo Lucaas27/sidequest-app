@@ -19,6 +19,8 @@ ios/Flutter/Generated.xcconfig
 ios/Flutter/Signing.xcconfig
 ios/Flutter/flutter_export_environment.sh
 ios/Flutter/ephemeral/
+# Package.resolved written by the Xcode build (Swift Package Manager plugin deps)
+ios/**/xcshareddata/swiftpm/
 ios/Pods/
 ios/.symlinks/
 ios/build/
