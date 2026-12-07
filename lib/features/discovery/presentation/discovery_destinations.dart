@@ -5,6 +5,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
+import '../../map/presentation/map_explorer_screen.dart';
 import '../application/saved_controller.dart';
 import 'activity_detail_screen.dart';
 import 'mood_quiz_screen.dart';
@@ -36,10 +37,19 @@ void openMoodQuiz(
   );
 }
 
-void openMap(BuildContext context) {
+void openMap(
+  BuildContext context,
+  FilterController filters,
+  ActivityRepository repository,
+  SavedController saved,
+) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => const DestinationPlaceholder(title: 'Map'),
+      builder: (_) => MapExplorerScreen(
+        repository: repository,
+        filters: filters,
+        saved: saved,
+      ),
     ),
   );
 }

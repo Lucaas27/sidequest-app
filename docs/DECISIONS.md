@@ -19,5 +19,6 @@ Add new entries at the top. Once a proposal is approved, change its status and a
 | 2026-12-04 | Proposed | Saved, Active Quest, Quest Completion and Quest Log describe long-term visual direction only. | Keeps future intent visible without expanding MVP scope. |
 | 2026-12-03 | Approved | Icons: Lucide outline set. | Consistent outline style without Material defaults. Package approval is still pending (see `PRODUCT.md`). |
 | 2026-12-04 | Approved | `shared_preferences` (via `SharedPreferencesAsync`) stores the Profile preferences, approved on #65. Nothing else is persisted yet. | Keeps the Location services and Weekend event alerts toggles across restarts, with no backend or accounts. |
+| 2026-12-04 | Approved | Map provider: Google Maps via `google_maps_flutter`, approved on #66. The API key is read from `--dart-define=MAPS_API_KEY` and never committed. Without a key the app draws a fallback map (grid with price pins) so the web preview, tests and CI need no key or network. Activity coordinates are approximate neighbourhood centres, never addresses. | Matches the Stitch Map Explorer screen. Real Google tiles are unverified here; see `docs/MAPS_API_KEY.md`. |
 
 Approved product vision decisions (2026-12-04) are recorded in the `PRODUCT.md` decision log, with the full text in `PRODUCT_VISION.md`. They are not repeated here.

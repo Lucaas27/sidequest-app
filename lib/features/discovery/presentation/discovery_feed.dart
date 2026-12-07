@@ -151,7 +151,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
           left: 0,
           right: 0,
           bottom: AppSpacing.pageMargin,
-          child: Center(child: _MapPill(onTap: () => openMap(context))),
+          child: Center(
+            child: _MapPill(
+              onTap: () =>
+                  openMap(context, _filters, widget.repository, _saved),
+            ),
+          ),
         ),
       ],
     );

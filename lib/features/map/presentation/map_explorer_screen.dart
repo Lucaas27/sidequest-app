@@ -1,0 +1,430 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_radii.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../activities/domain/activity.dart';
+import '../../activities/domain/activity_repository.dart';
+import '../../discovery/application/filter_controller.dart';
+import '../../discovery/application/saved_controller.dart';
+import '../../discovery/presentation/discovery_destinations.dart';
+import '../../discovery/presentation/feed_chip.dart';
+import 'map_surface.dart';
+
+class _Mood {
+  const _Mood(this.label, this.icon, this.matches);
+
+  final String label;
+  final IconData icon;
+  final bool Function(String category) matches;
+}
+
+final List<_Mood> _moods = [
+  _Mood('All spots', LucideIcons.layoutGrid, (_) => true),
+  _Mood('Creative', LucideIcons.palette, (c) => c == 'Craft' || c == 'Music'),
+  _Mood('Outdoors', LucideIcons.mountain, (c) => c == 'Outdoors'),
+  _Mood('Food and drink', LucideIcons.utensils, (c) => c == 'Food and drink'),
+];
+
+/// Map Explorer: activity pins on a map, mood pills, and a card for the
+/// selected pin. Shows the activities the applied filters allow.
+class MapExplorerScreen extends StatefulWidget {
+  const MapExplorerScreen({
+    required this.repository,
+    required this.filters,
+    required this.saved,
+    this.surfaceBuilder = defaultMapSurface,
+    super.key,
+  });
+
+  final ActivityRepository repository;
+  final FilterController filters;
+  final SavedController saved;
+  final MapSurfaceBuilder surfaceBuilder;
+
+  @override
+  State<MapExplorerScreen> createState() => _MapExplorerScreenState();
+}
+
+class _MapExplorerScreenState extends State<MapExplorerScreen> {
+  late final Future<List<Activity>> _activities = widget.repository
+      .getActivities();
+  int _mood = 0;
+  String? _selectedId;
+
+  List<Activity> _visible(List<Activity> all) => [
+    for (final a in all)
+      if (_moods[_mood].matches(a.category) && widget.filters.state.matches(a))
+        a,
+  ];
+
+  String _searchText(FilterState f) {
+    final budget = f.maxPriceDollars < FilterOptions.defaultPrice
+        ? (f.maxPriceDollars == 0
+              ? 'Free only'
+              : 'Under \$${f.maxPriceDollars.round()}')
+        : 'Under \$50';
+    final moods = [
+      for (final m in FilterOptions.moods)
+        if (f.moods.contains(m)) m,
+    ];
+    return 'San Francisco · $budget · '
+        '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: scheme.surface,
+      body: SafeArea(
+        bottom: false,
+        child: FutureBuilder<List<Activity>>(
+          future: _activities,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(
+                child: CircularProgressIndicator(key: Key('mapLoading')),
+              );
+            }
+            final all = snapshot.data ?? const <Activity>[];
+            return ListenableBuilder(
+              listenable: Listenable.merge([widget.filters, widget.saved]),
+              builder: (context, _) => _buildBody(context, all),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, List<Activity> all) {
+    final scheme = Theme.of(context).colorScheme;
+    final visible = _visible(all);
+    Activity? selected;
+    for (final a in visible) {
+      if (a.id == _selectedId) selected = a;
+    }
+    selected ??= visible.isEmpty ? null : visible.first;
+    final selectedId = selected?.id;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSpacing.maxColumnWidth),
+        child: Column(
+          children: [
+            _Header(
+              text: _searchText(widget.filters.state),
+              mood: _mood,
+              onMood: (i) => setState(() => _mood = i),
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: widget.surfaceBuilder(
+                      context,
+                      all,
+                      visible,
+                      selectedId,
+                      (id) => setState(() => _selectedId = id),
+                    ),
+                  ),
+                  if (visible.isEmpty)
+                    Positioned(
+                      left: AppSpacing.pageMargin,
+                      right: AppSpacing.pageMargin,
+                      top: AppSpacing.x8,
+                      child: Text(
+                        'No spots match these filters',
+                        key: const Key('mapEmpty'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                  Positioned(
+                    left: AppSpacing.x4,
+                    right: AppSpacing.x4,
+                    bottom: AppSpacing.x4,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FeedChip(
+                          key: const Key('listPill'),
+                          label: 'List',
+                          icon: LucideIcons.list,
+                          fill: scheme.onSurface,
+                          foreground: scheme.surface,
+                          horizontalPadding: AppSpacing.x5,
+                          onTap: () => Navigator.of(context).pop(),
+                        ),
+                        if (selected != null) ...[
+                          const SizedBox(height: AppSpacing.x4),
+                          _SelectedCard(
+                            activity: selected,
+                            onTap: () => openActivityDetail(
+                              context,
+                              selected!,
+                              widget.saved,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.text, required this.mood, required this.onMood});
+
+  final String text;
+  final int mood;
+  final ValueChanged<int> onMood;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.x2,
+          bottom: AppSpacing.x2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageMargin,
+              ),
+              child: Row(
+                children: [
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: 'Back',
+                    child: InkResponse(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: const SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: ExcludeSemantics(
+                          child: Icon(LucideIcons.arrowLeft, size: 24),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.x2),
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerLowest,
+                        borderRadius: BorderRadius.circular(AppRadii.full),
+                        border: Border.all(color: scheme.outlineVariant),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.x4,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              LucideIcons.search,
+                              size: 20,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: AppSpacing.x2 + 4),
+                            Expanded(
+                              child: Text(
+                                text,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageMargin,
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _moods.length; i++) ...[
+                    if (i > 0) const SizedBox(width: AppSpacing.x2),
+                    FeedChip(
+                      key: Key('mapMood-${_moods[i].label}'),
+                      label: _moods[i].label,
+                      icon: _moods[i].icon,
+                      selected: i == mood,
+                      fill: i == mood
+                          ? scheme.onSurface
+                          : scheme.surfaceContainerLowest,
+                      foreground: i == mood ? scheme.surface : scheme.onSurface,
+                      borderColor: i == mood ? null : scheme.outlineVariant,
+                      onTap: () => onMood(i),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectedCard extends StatelessWidget {
+  const _SelectedCard({required this.activity, required this.onTap});
+
+  final Activity activity;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final price = activity.priceDollars == 0
+        ? 'Free'
+        : '${pinLabel(activity)} / person';
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'View ${activity.title}',
+      child: ExcludeSemantics(
+        child: Material(
+          key: const Key('selectedCard'),
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  // Placeholder block: photos are a reserved decision.
+                  Container(
+                    key: const Key('cardPhotoPlaceholder'),
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(AppRadii.standard),
+                    ),
+                    child: Icon(
+                      LucideIcons.image,
+                      color: scheme.outline,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                activity.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: scheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.x2),
+                            Text(
+                              '★ ${activity.rating.toStringAsFixed(1)}',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          activity.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${activity.neighbourhood} · '
+                          '${activity.distanceMiles} mi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                price,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.mono.copyWith(
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.x2),
+                            Text(
+                              'View spot →',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.secondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
