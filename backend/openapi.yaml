@@ -263,7 +263,8 @@
           "venue": { "type": ["string", "null"] },
           "category": { "type": ["string", "null"], "description": "Places: a readable category label" },
           "address": { "type": ["string", "null"], "description": "Places: postal address" },
-          "openingHours": { "type": ["string", "null"], "description": "Places only, in OSM opening_hours syntax" }
+          "openingHours": { "type": ["string", "null"], "description": "Places only, in OSM opening_hours syntax" },
+          "alsoListedBy": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["viator", "ticketmaster", "skiddle", "geoapify"] }, "description": "Events only, when the same event was also found by another provider and merged into this record. Absent otherwise" }
         }
       },
       "TimeSlot": {

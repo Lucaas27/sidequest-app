@@ -42,3 +42,8 @@
 - Backend tests can import app source as text: `import x from '../../lib/...dart?raw'` (declared in `backend/test/env.d.ts`). The mood-coverage test uses this.
 - Contract: `bookingUrl` is optional (a place with no website has none); `ActivitySummary` carries `category` and `address`; `ActivityPage` carries `attribution`.
 - Dependabot config is `.github/dependabot.yml`. Its YAML can't be checked with `/opt/homebrew/bin/python3.13` (no PyYAML); use `ruby -ryaml -e 'p YAML.load_file(".github/dependabot.yml")'`. GitHub's own config validation only runs after merge.
+- Event adapters: `backend/src/providers/ticketmaster.ts` and `skiddle.ts`, cross-provider merge in `dedupe.ts` (`alsoListedBy` on `ActivitySummary`). Date windows (`when`) are London-based in `dates.ts`; `market.ts` holds GB, Europe/London and GBP.
+- Ticketmaster `latlong` is deprecated; the adapter sends `geoPoint` (geohash from `geohash.ts`). Its `unit` is `miles`.
+- Skiddle's docs (archived wiki) show no response body. Per-event field names follow the PHP SDK demo plus assumed fields, and are unconfirmed until a live key run.
+- `ProviderPacer` state is per isolate. The daily quota across the Worker is #89's KV guard, not this pacer.
+- Provider tests pass `freePacer()` from `test/support/fetch.ts`. Without it, each call waits the 200 ms gap.
