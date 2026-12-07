@@ -33,6 +33,8 @@ export interface ActivitySummary {
   category: string | null;
   address: string | null;
   openingHours: string | null;
+  // Events only: other providers that listed the same event, merged into this record.
+  alsoListedBy?: ProviderId[];
 }
 
 export interface TimeSlot {
