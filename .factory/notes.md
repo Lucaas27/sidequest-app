@@ -28,3 +28,8 @@
 - App icons, launch mark and web icons: `bash scripts/render_brand_icons.sh` regenerates them from the Loop mark (`LoopMarkPainter`). The renderer is `scripts/render_brand_icons_test.dart`, run with `flutter test` on that path, not in `test/`. `test/brand/app_icon_assets_test.dart` checks sizes and that iOS icons are RGB.
 - Check iOS assets without Xcode builds: `xcrun ibtool --compile <dir> <storyboard>` and `xcrun actool --compile <dir> --platform iphoneos --minimum-deployment-target 13.0 --app-icon AppIcon <catalog>`. `--launch-image` wants a `.launchimage` set, not the `LaunchImage` imageset.
 - The pre-commit gitleaks hook blocks every commit until `brew install gitleaks` (8.30.1 matches CI).
+- Backend (`backend/`, Node 24): `bash backend/checks.sh` runs `npm ci`, `tsc` typecheck, the strict-flags lint pass and `vitest`. CI runs it in the `backend` job. Run `npx wrangler types` after editing `wrangler.toml`.
+- Workers tests fail with `ERR_RUNTIME_FAILURE` when `compatibility_date` is newer than the installed workerd supports. Keep it at or below the newest date that the binary accepts.
+- `backend/openapi.yaml` is JSON syntax on purpose: the tests read it with no YAML dependency. Keep it in JSON syntax.
+- Gitleaks `generic-api-key` flags random-looking IDs in fixtures (an uppercase suffix such as `-PLACE-1` after a provider prefix). Use lowercase slugs in fixture IDs.
+- macOS has no `timeout`. Start `wrangler dev` in the background and stop it by `lsof -tiTCP:<port> -sTCP:LISTEN`.
