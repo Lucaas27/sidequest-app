@@ -1,0 +1,43 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../activities/domain/activity.dart';
+
+/// The activity photo: [Activity.imageUrl] when there is one, else the
+/// bundled asset, else a placeholder block. A URL that fails to load falls
+/// back the same way.
+class ActivityImage extends StatelessWidget {
+  const ActivityImage({required this.activity, super.key});
+
+  final Activity activity;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final placeholder = ColoredBox(
+      color: scheme.surfaceContainer,
+      child: Center(
+        child: Icon(LucideIcons.image, color: scheme.onSurfaceVariant),
+      ),
+    );
+    final asset = activity.imageAsset;
+    Widget fromAsset() => asset == null
+        ? placeholder
+        : Image.asset(
+            asset,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => placeholder,
+          );
+    final url = activity.imageUrl;
+    if (url == null) return fromAsset();
+    return Image.network(
+      url,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => fromAsset(),
+    );
+  }
+}

@@ -1,18 +1,24 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
+import '../../discovery/presentation/activity_format.dart';
 
 /// Google Maps key, supplied at build time with
 /// `--dart-define=MAPS_API_KEY=...`. It is never committed. Empty means the
 /// app draws [FallbackMapSurface] instead of loading Google tiles.
 const String mapsApiKey = String.fromEnvironment('MAPS_API_KEY');
 
-/// Price label on a pin: "Free" or "$42".
-String pinLabel(Activity a) =>
-    a.priceDollars == 0 ? 'Free' : '\$${a.priceDollars.round()}';
+/// Price label on a pin: "Free" or "$42", or null when the price is unknown.
+String? pinLabel(Activity a) {
+  final from = a.price.from;
+  if (a.price.isFree) return 'Free';
+  if (from == null) return null;
+  return formatAmount(from.roundToDouble(), a.price.currency);
+}
 
 /// Builds the map behind the pins. Tests and the key-less app use the
 /// fallback; a real key swaps in Google Maps.
@@ -143,7 +149,8 @@ class _PricePin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final free = activity.priceDollars == 0;
+    final free = activity.price.isFree;
+    final label = pinLabel(activity);
     final foreground = selected
         ? scheme.surface
         : free
@@ -153,7 +160,7 @@ class _PricePin extends StatelessWidget {
       container: true,
       button: true,
       selected: selected,
-      label: '${activity.title}, ${pinLabel(activity)}',
+      label: label == null ? activity.title : '${activity.title}, $label',
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -180,10 +187,14 @@ class _PricePin extends StatelessWidget {
                       horizontal: 14,
                       vertical: 6,
                     ),
-                    child: Text(
-                      pinLabel(activity),
-                      style: AppTypography.mono.copyWith(color: foreground),
-                    ),
+                    child: label == null
+                        ? Icon(LucideIcons.mapPin, size: 16, color: foreground)
+                        : Text(
+                            label,
+                            style: AppTypography.mono.copyWith(
+                              color: foreground,
+                            ),
+                          ),
                   ),
                 ),
               ),

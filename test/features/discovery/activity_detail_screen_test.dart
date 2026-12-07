@@ -41,7 +41,7 @@ Activity _activity({
   distanceMiles: 1.2,
   duration: const Duration(minutes: 90),
   groupSize: 8,
-  priceDollars: 42,
+  price: const ActivityPrice(from: 42),
   rating: 4.8,
   statusLine: 'Open',
   imageAsset: 'assets/images/missing.jpg',

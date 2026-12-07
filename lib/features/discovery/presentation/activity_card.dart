@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
 import 'activity_format.dart';
+import 'activity_image.dart';
 
 /// Activity card from the Discovery Feed: image, category tag, favourite
 /// button, then title, rating, meta line, price and status.
@@ -27,7 +28,10 @@ class ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final price = formatPrice(activity);
+    final price = formatPriceLine(activity);
+    final status = activity.statusLine;
+    final groupSize = activity.groupSize;
+    final credit = activity.imageUrl == null ? null : activity.imageCredit;
     return Material(
       color: scheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -41,22 +45,20 @@ class ActivityCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: Image.asset(
-                    activity.imageAsset,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                    errorBuilder: (_, _, _) => ColoredBox(
-                      color: scheme.surfaceContainer,
-                      child: Center(
-                        child: Icon(
-                          LucideIcons.image,
-                          color: scheme.onSurfaceVariant,
-                        ),
+                  child: ActivityImage(activity: activity),
+                ),
+                if (credit != null)
+                  Positioned(
+                    bottom: AppSpacing.x1,
+                    left: AppSpacing.x2,
+                    child: Text(
+                      'Photo: $credit',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.surfaceContainerLowest,
+                        shadows: const [Shadow(blurRadius: 4)],
                       ),
                     ),
                   ),
-                ),
                 Positioned(
                   top: AppSpacing.x4,
                   left: AppSpacing.x4,
@@ -116,23 +118,29 @@ class ActivityCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.x1),
                   Text(
                     '${activity.distanceMiles} mi · ${activity.neighbourhood}'
-                    ' · Up to ${activity.groupSize}',
+                    '${groupSize == null ? '' : ' · Up to $groupSize'}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.x2),
-                  Text(
-                    '\$$price / person',
-                    style: AppTypography.mono.copyWith(color: scheme.onSurface),
-                  ),
-                  const SizedBox(height: AppSpacing.x1),
-                  Text(
-                    activity.statusLine,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.secondary,
+                  if (price != null) ...[
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      price,
+                      style: AppTypography.mono.copyWith(
+                        color: scheme.onSurface,
+                      ),
                     ),
-                  ),
+                  ],
+                  if (status != null) ...[
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(
+                      status,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.secondary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -1,12 +1,71 @@
-/// A bookable time on an activity, with the places left.
-class TimeSlot {
-  const TimeSlot({required this.timeLabel, required this.spotsLeft});
+/// What kind of listing an [Activity] is.
+enum ActivityKind { experience, event, place }
 
-  final String timeLabel;
-  final int spotsLeft;
+/// A point on the map, in degrees.
+class GeoPoint {
+  const GeoPoint({required this.latitude, required this.longitude});
+
+  final double latitude;
+  final double longitude;
 }
 
-/// An activity listed in Sidequest. Links open the host's own site.
+enum _PriceKind { range, free, unknown }
+
+/// What an activity costs: an amount or range, free, or not known.
+class ActivityPrice {
+  /// A price of [from], up to [to] when the provider gives a range.
+  const ActivityPrice({
+    required double this.from,
+    this.to,
+    this.currency = 'USD',
+  }) : _kind = _PriceKind.range;
+
+  const ActivityPrice.free({this.currency = 'USD'})
+    : _kind = _PriceKind.free,
+      from = null,
+      to = null;
+
+  const ActivityPrice.unknown()
+    : _kind = _PriceKind.unknown,
+      from = null,
+      to = null,
+      currency = 'USD';
+
+  final _PriceKind _kind;
+
+  /// Lowest price, or null when free or unknown.
+  final double? from;
+
+  /// Highest price when the provider gives a range.
+  final double? to;
+
+  /// ISO 4217 code, for example "USD" or "GBP".
+  final String currency;
+
+  bool get isFree => _kind == _PriceKind.free;
+  bool get isUnknown => _kind == _PriceKind.unknown;
+
+  /// Whether the activity fits [maxPrice]. An unknown price is never ruled
+  /// out, as nothing says it costs too much.
+  bool withinBudget(double maxPrice) => switch (_kind) {
+    _PriceKind.range => from! <= maxPrice,
+    _PriceKind.free || _PriceKind.unknown => true,
+  };
+}
+
+/// A bookable time on an activity, with the places left when known.
+class TimeSlot {
+  const TimeSlot({required this.timeLabel, this.spotsLeft, this.startsAt});
+
+  final String timeLabel;
+  final int? spotsLeft;
+
+  /// The date and time of the slot, when the provider gives one.
+  final DateTime? startsAt;
+}
+
+/// An activity listed in Sidequest, from any provider. Facts a provider does
+/// not supply are null, and the screens hide them.
 class Activity {
   const Activity({
     required this.id,
@@ -16,45 +75,69 @@ class Activity {
     required this.latitude,
     required this.longitude,
     required this.distanceMiles,
-    required this.duration,
-    required this.groupSize,
-    required this.priceDollars,
     required this.rating,
-    required this.statusLine,
-    required this.imageAsset,
     required this.hostName,
     required this.hostUrl,
-    required this.timeSlots,
     required this.description,
-    required this.inclusions,
-    required this.skillLevel,
-    required this.hostVerified,
+    this.kind = ActivityKind.experience,
+    this.source,
+    this.startsAt,
+    this.endsAt,
+    this.price = const ActivityPrice.unknown(),
+    this.duration,
+    this.groupSize,
+    this.statusLine,
+    this.imageAsset,
+    this.imageUrl,
+    this.imageCredit,
+    this.bookingUrl,
+    this.timeSlots = const [],
+    this.inclusions,
+    this.skillLevel,
+    this.hostVerified,
   });
 
   final String id;
   final String title;
   final String category;
   final String neighbourhood;
+  final ActivityKind kind;
 
-  /// Approximate centre of the neighbourhood, never an address or venue.
+  /// The provider, for attribution, for example "viator". Null for none.
+  final String? source;
+
+  /// Start and end of an event, or null.
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+
+  /// Approximate centre of the neighbourhood, or the venue when a provider
+  /// gives one.
   final double latitude;
   final double longitude;
   final double distanceMiles;
-  final Duration duration;
-  final int groupSize;
-  final double priceDollars;
+  final ActivityPrice price;
+  final Duration? duration;
+  final int? groupSize;
   final double rating;
-  final String statusLine;
+  final String? statusLine;
 
-  /// Asset path under `assets/images/`.
-  final String imageAsset;
+  /// Bundled asset path under `assets/images/`, used when there is no
+  /// [imageUrl] or it fails to load.
+  final String? imageAsset;
+  final String? imageUrl;
+
+  /// Who to credit for [imageUrl].
+  final String? imageCredit;
   final String hostName;
   final String hostUrl;
+
+  /// Where to book. The screens open [hostUrl] when this is null.
+  final String? bookingUrl;
   final List<TimeSlot> timeSlots;
   final String description;
-  final List<String> inclusions;
+  final List<String>? inclusions;
 
   /// For example "All levels".
-  final String skillLevel;
-  final bool hostVerified;
+  final String? skillLevel;
+  final bool? hostVerified;
 }

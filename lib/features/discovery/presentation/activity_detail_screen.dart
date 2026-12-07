@@ -47,7 +47,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     var opened = false;
     try {
       opened = await widget.launcher.openExternal(
-        Uri.parse(widget.activity.hostUrl),
+        Uri.parse(widget.activity.bookingUrl ?? widget.activity.hostUrl),
       );
     } on Object {
       opened = false;
@@ -270,6 +270,7 @@ class _Body extends StatelessWidget {
     final muted = textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    final priceLabel = activity.price.isFree ? null : formatPrice(activity);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -307,21 +308,23 @@ class _Body extends StatelessWidget {
           style: muted,
         ),
         const SizedBox(height: AppSpacing.x6),
-        _FactsCard(activity: activity),
-        const SizedBox(height: AppSpacing.x6),
+        if (_hasFacts(activity)) ...[
+          _FactsCard(activity: activity),
+          const SizedBox(height: AppSpacing.x6),
+        ],
         _HostRow(activity: activity),
         const SizedBox(height: AppSpacing.x6),
         Text("What you'll do", style: textTheme.headlineMedium),
         const SizedBox(height: AppSpacing.x2),
         Text(activity.description, style: textTheme.bodyLarge),
-        if (activity.inclusions.isNotEmpty) ...[
+        if (activity.inclusions?.isNotEmpty ?? false) ...[
           const SizedBox(height: AppSpacing.x6),
           Text(
-            'Included in \$${formatPrice(activity)}',
+            priceLabel == null ? "What's included" : 'Included in $priceLabel',
             style: textTheme.headlineMedium,
           ),
           const SizedBox(height: AppSpacing.x2),
-          for (final item in activity.inclusions)
+          for (final item in activity.inclusions!)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
               child: Row(
@@ -371,6 +374,9 @@ class _Body extends StatelessWidget {
   }
 }
 
+bool _hasFacts(Activity a) =>
+    a.duration != null || a.groupSize != null || a.skillLevel != null;
+
 class _FactsCard extends StatelessWidget {
   const _FactsCard({required this.activity});
 
@@ -380,6 +386,9 @@ class _FactsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final duration = activity.duration;
+    final groupSize = activity.groupSize;
+    final skillLevel = activity.skillLevel;
     Widget fact(IconData icon, String label, String value) => Expanded(
       child: Column(
         children: [
@@ -413,17 +422,12 @@ class _FactsCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            fact(
-              LucideIcons.clock,
-              'Duration',
-              formatDuration(activity.duration),
-            ),
-            fact(LucideIcons.users, 'Group size', '${activity.groupSize} max'),
-            fact(
-              LucideIcons.chartNoAxesColumn,
-              'Skill level',
-              activity.skillLevel,
-            ),
+            if (duration != null)
+              fact(LucideIcons.clock, 'Duration', formatDuration(duration)),
+            if (groupSize != null)
+              fact(LucideIcons.users, 'Group size', '$groupSize max'),
+            if (skillLevel != null)
+              fact(LucideIcons.chartNoAxesColumn, 'Skill level', skillLevel),
           ],
         ),
       ),
@@ -482,7 +486,7 @@ class _HostRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (activity.hostVerified) ...[
+            if (activity.hostVerified ?? false) ...[
               const SizedBox(width: AppSpacing.x2),
               Semantics(
                 label: 'Verified host',
@@ -541,12 +545,20 @@ class _SlotTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(slot.timeLabel, style: theme.textTheme.titleMedium),
-                  Text(
-                    '${slot.spotsLeft} spots left',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                  if (slot.startsAt != null)
+                    Text(
+                      formatDate(slot.startsAt!),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  if (slot.spotsLeft != null)
+                    Text(
+                      '${slot.spotsLeft} spots left',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -573,6 +585,7 @@ class _BookingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final priceLine = formatPriceLine(activity);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
@@ -595,10 +608,13 @@ class _BookingBar extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '\$${formatPrice(activity)} / person',
-                    style: AppTypography.mono.copyWith(color: scheme.onSurface),
-                  ),
+                  if (priceLine != null)
+                    Text(
+                      priceLine,
+                      style: AppTypography.mono.copyWith(
+                        color: scheme.onSurface,
+                      ),
+                    ),
                   Text(
                     line,
                     style: theme.textTheme.labelMedium?.copyWith(

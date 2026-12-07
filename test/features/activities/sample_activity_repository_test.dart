@@ -24,7 +24,7 @@ void main() {
       expect(a.inclusions, isNotEmpty);
       expect(Uri.parse(a.hostUrl).scheme, 'https');
       expect(a.imageAsset, startsWith('assets/images/'));
-      expect(File(a.imageAsset).existsSync(), isTrue);
+      expect(File(a.imageAsset!).existsSync(), isTrue);
     }
   });
 
