@@ -35,3 +35,22 @@ export function placeCategoriesFor(moods: readonly string[]): string[] {
   }
   return categories.size > 0 ? [...categories] : [...DEFAULT_PLACE_CATEGORIES];
 }
+
+// Ticketmaster classification segments per mood. A mood with an empty list
+// narrows nothing on Ticketmaster, as it does for Geoapify.
+export const TICKETMASTER_SEGMENTS: Readonly<Record<string, readonly string[]>> = {
+  Creative: ['Arts & Theatre'],
+  Outdoors: ['Sports'],
+  'Cozy night': ['Music'],
+  'Food & coffee': [],
+  'Solo friendly': [],
+};
+
+// The segments to search for, or an empty list when the moods narrow nothing.
+export function ticketmasterSegmentsFor(moods: readonly string[]): string[] {
+  const segments = new Set<string>();
+  for (const mood of moods) {
+    for (const segment of TICKETMASTER_SEGMENTS[mood] ?? []) segments.add(segment);
+  }
+  return [...segments];
+}
