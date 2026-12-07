@@ -1,0 +1,341 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sidequest API",
+    "version": "1.0.0",
+    "description": "Activity search and detail, reverse place lookup, saved spots, preferences and push devices. Design and provider mapping: GitHub issue #68. This file is JSON-compatible YAML (every YAML 1.2 parser reads it); keep it in JSON syntax so the Worker's tests can parse it without a YAML dependency."
+  },
+  "servers": [
+    { "url": "https://api.sidequest.example/v1", "description": "Placeholder. Set the real host when the custom domain exists." }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service version and provider status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The service is up",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } }
+          }
+        }
+      }
+    },
+    "/activities": {
+      "get": {
+        "operationId": "searchActivities",
+        "summary": "Activities near a point, filtered by time, price, mood and text",
+        "security": [],
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number", "minimum": -90, "maximum": 90 } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number", "minimum": -180, "maximum": 180 } },
+          { "name": "radius_mi", "in": "query", "required": false, "schema": { "type": "number", "minimum": 0 } },
+          { "name": "when", "in": "query", "required": false, "schema": { "type": "string", "enum": ["tonight", "tomorrow", "weekend"] } },
+          { "name": "max_price", "in": "query", "required": false, "schema": { "type": "number", "minimum": 0 } },
+          { "name": "moods", "in": "query", "required": false, "description": "Comma-separated mood keys", "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 200 } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of activities and the status of each source",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActivityPage" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/activities/{id}": {
+      "get": {
+        "operationId": "getActivity",
+        "summary": "Full detail for one activity, including time slots when the provider has them",
+        "security": [],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Namespaced ID, for example viator:12345P1", "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The activity",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActivityDetail" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/places/reverse": {
+      "get": {
+        "operationId": "reversePlace",
+        "summary": "Neighbourhood and city for a coordinate",
+        "security": [],
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number", "minimum": -90, "maximum": 90 } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number", "minimum": -180, "maximum": 180 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The place",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceName" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/me/saved": {
+      "get": {
+        "operationId": "listSaved",
+        "summary": "Saved activities for the signed-in user",
+        "security": [{ "firebaseIdToken": [] }],
+        "responses": {
+          "200": {
+            "description": "Saved activity IDs",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedList" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/me/saved/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1 } }
+      ],
+      "put": {
+        "operationId": "saveActivity",
+        "summary": "Save an activity",
+        "security": [{ "firebaseIdToken": [] }],
+        "responses": {
+          "204": { "description": "Saved" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      },
+      "delete": {
+        "operationId": "unsaveActivity",
+        "summary": "Remove a saved activity",
+        "security": [{ "firebaseIdToken": [] }],
+        "responses": {
+          "204": { "description": "Removed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/me/preferences": {
+      "get": {
+        "operationId": "getPreferences",
+        "summary": "Vibe defaults and alert settings",
+        "security": [{ "firebaseIdToken": [] }],
+        "responses": {
+          "200": {
+            "description": "Preferences",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      },
+      "put": {
+        "operationId": "putPreferences",
+        "summary": "Replace the preferences",
+        "security": [{ "firebaseIdToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored preferences",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    },
+    "/me/devices/{token}": {
+      "parameters": [
+        { "name": "token", "in": "path", "required": true, "description": "Firebase Cloud Messaging registration token", "schema": { "type": "string", "minLength": 1 } }
+      ],
+      "put": {
+        "operationId": "registerDevice",
+        "summary": "Register a push token for weekend event alerts",
+        "security": [{ "firebaseIdToken": [] }],
+        "responses": {
+          "204": { "description": "Registered" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "501": { "$ref": "#/components/responses/NotImplemented" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "firebaseIdToken": { "type": "http", "scheme": "bearer", "description": "Firebase ID token from anonymous sign-in" }
+    },
+    "responses": {
+      "BadRequest": { "description": "Invalid parameters", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unauthorized": { "description": "Missing or invalid ID token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Unknown ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotImplemented": { "description": "Route is part of v1 but its job has not landed yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "not_found", "method_not_allowed", "not_implemented", "internal"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": ["status", "version", "providers"],
+        "additionalProperties": false,
+        "properties": {
+          "status": { "type": "string", "enum": ["ok"] },
+          "version": { "type": "string" },
+          "providers": { "type": "array", "items": { "$ref": "#/components/schemas/ProviderHealth" } }
+        }
+      },
+      "ProviderHealth": {
+        "type": "object",
+        "required": ["id", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "enum": ["viator", "ticketmaster", "skiddle", "geoapify"] },
+          "status": { "$ref": "#/components/schemas/SourceStatus" }
+        }
+      },
+      "SourceStatus": {
+        "type": "string",
+        "enum": ["ok", "cached", "degraded", "off"]
+      },
+      "Price": {
+        "description": "Either a price range in GBP, or free, or unknown (all three fields null)",
+        "type": "object",
+        "required": ["kind", "from", "to", "currency"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "type": "string", "enum": ["range", "free", "unknown"] },
+          "from": { "type": ["number", "null"], "minimum": 0 },
+          "to": { "type": ["number", "null"], "minimum": 0 },
+          "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" }
+        }
+      },
+      "Coordinates": {
+        "type": "object",
+        "required": ["lat", "lng"],
+        "additionalProperties": false,
+        "properties": {
+          "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+          "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+        }
+      },
+      "ActivitySummary": {
+        "type": "object",
+        "required": ["id", "kind", "source", "title", "price", "coordinates", "bookingUrl", "imageUrl", "imageCredit", "startsAt", "endsAt", "venue", "openingHours"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "Namespaced by provider, for example tm:G5vYZ9" },
+          "kind": { "type": "string", "enum": ["experience", "event", "place"] },
+          "source": { "type": "string", "enum": ["viator", "ticketmaster", "skiddle", "geoapify"], "description": "Provider, for attribution" },
+          "title": { "type": "string", "minLength": 1 },
+          "price": { "$ref": "#/components/schemas/Price" },
+          "coordinates": { "oneOf": [{ "$ref": "#/components/schemas/Coordinates" }, { "type": "null" }] },
+          "bookingUrl": { "type": "string", "format": "uri", "description": "Provider page where booking happens; places link to their own website" },
+          "imageUrl": { "type": ["string", "null"], "format": "uri" },
+          "imageCredit": { "type": ["string", "null"] },
+          "startsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
+          "endsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
+          "venue": { "type": ["string", "null"] },
+          "openingHours": { "type": ["string", "null"], "description": "Places only, in OSM opening_hours syntax" }
+        }
+      },
+      "TimeSlot": {
+        "type": "object",
+        "required": ["startsAt", "available"],
+        "additionalProperties": false,
+        "properties": {
+          "startsAt": { "type": "string", "format": "date-time" },
+          "available": { "type": ["boolean", "null"], "description": "null when the provider does not say" },
+          "priceFrom": { "type": ["number", "null"], "minimum": 0 }
+        }
+      },
+      "ActivityDetail": {
+        "description": "ActivitySummary plus the fields only the detail view shows. Fields no provider supplies reliably are null.",
+        "allOf": [{ "$ref": "#/components/schemas/ActivitySummary" }],
+        "type": "object",
+        "required": ["description", "durationMinutes", "groupSize", "skillLevel", "inclusions", "rating", "reviewCount", "hostName", "timeSlots", "photos"],
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": ["string", "null"] },
+          "durationMinutes": { "type": ["integer", "null"], "minimum": 0 },
+          "groupSize": { "type": ["integer", "null"], "minimum": 1 },
+          "skillLevel": { "type": ["string", "null"] },
+          "inclusions": { "type": "array", "items": { "type": "string" } },
+          "rating": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+          "reviewCount": { "type": ["integer", "null"], "minimum": 0 },
+          "hostName": { "type": ["string", "null"] },
+          "timeSlots": { "type": "array", "items": { "$ref": "#/components/schemas/TimeSlot" } },
+          "photos": { "type": "array", "items": { "type": "string", "format": "uri" } }
+        }
+      },
+      "ActivityPage": {
+        "type": "object",
+        "required": ["items", "sources", "cursor"],
+        "additionalProperties": false,
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ActivitySummary" } },
+          "sources": {
+            "type": "object",
+            "description": "One status per provider that was asked",
+            "additionalProperties": { "$ref": "#/components/schemas/SourceStatus" }
+          },
+          "cursor": { "type": ["string", "null"] }
+        }
+      },
+      "PlaceName": {
+        "type": "object",
+        "required": ["neighbourhood", "city"],
+        "additionalProperties": false,
+        "properties": {
+          "neighbourhood": { "type": ["string", "null"] },
+          "city": { "type": ["string", "null"] }
+        }
+      },
+      "SavedList": {
+        "type": "object",
+        "required": ["ids"],
+        "additionalProperties": false,
+        "properties": {
+          "ids": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      },
+      "Preferences": {
+        "type": "object",
+        "required": ["moods", "maxPrice", "maxDistanceMi", "locationAlerts", "weekendEventAlerts"],
+        "additionalProperties": false,
+        "properties": {
+          "moods": { "type": "array", "items": { "type": "string" } },
+          "maxPrice": { "type": ["number", "null"], "minimum": 0 },
+          "maxDistanceMi": { "type": ["number", "null"], "minimum": 0 },
+          "locationAlerts": { "type": "boolean" },
+          "weekendEventAlerts": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
