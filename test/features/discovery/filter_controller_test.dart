@@ -19,8 +19,8 @@ void main() {
 
   test('defaults match everything', () {
     const f = FilterState();
-    expect(f.maxDistanceMiles, 15);
-    expect(f.maxPriceDollars, 120);
+    expect(f.maxDistance, 25);
+    expect(f.maxPrice, 120);
     expect(f.moods, isEmpty);
     expect(f.when, isNull);
     expect(f.neighbourhoods, isEmpty);
@@ -29,10 +29,10 @@ void main() {
   });
 
   test('distance and price are inclusive limits', () {
-    expect(ids(const FilterState(maxDistanceMiles: 2)), hasLength(2));
-    expect(ids(const FilterState(maxPriceDollars: 42)), hasLength(3));
-    expect(ids(const FilterState(maxPriceDollars: 41)), hasLength(2));
-    expect(ids(const FilterState(maxPriceDollars: 0)), isEmpty);
+    expect(ids(const FilterState(maxDistance: 2)), hasLength(2));
+    expect(ids(const FilterState(maxPrice: 42)), hasLength(3));
+    expect(ids(const FilterState(maxPrice: 41)), hasLength(2));
+    expect(ids(const FilterState(maxPrice: 0)), isEmpty);
   });
 
   test('moods are OR-ed and map to categories', () {
@@ -46,15 +46,15 @@ void main() {
 
   test('neighbourhoods are OR-ed', () {
     expect(
-      ids(const FilterState(neighbourhoods: {'Mission District'})),
+      ids(const FilterState(neighbourhoods: {'Shoreditch'})),
       hasLength(1),
     );
-    expect(ids(const FilterState(neighbourhoods: {'Crissy Field'})), isEmpty);
+    expect(ids(const FilterState(neighbourhoods: {'Hackney'})), isEmpty);
   });
 
   test('dimensions are AND-ed', () {
     expect(
-      ids(const FilterState(moods: {'Outdoors'}, maxDistanceMiles: 1)),
+      ids(const FilterState(moods: {'Outdoors'}, maxDistance: 1)),
       isEmpty,
     );
   });
@@ -87,9 +87,9 @@ void main() {
     c.addListener(() => calls++);
     c.apply(const FilterState());
     expect(calls, 0);
-    c.apply(const FilterState(maxDistanceMiles: 3));
+    c.apply(const FilterState(maxDistance: 3));
     expect(calls, 1);
-    expect(c.state.maxDistanceMiles, 3);
+    expect(c.state.maxDistance, 3);
     c.reset();
     expect(calls, 2);
     expect(c.state.isDefault, isTrue);

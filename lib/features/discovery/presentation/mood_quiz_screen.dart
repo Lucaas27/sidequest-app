@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market_format.dart';
+import '../../../core/market/market.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
@@ -40,19 +42,20 @@ const Map<String, String> quizMoodFilters = {
   'Chill & Solo': 'Solo friendly',
 };
 
-/// Budget chip label to [FilterState.maxPriceDollars].
-const Map<String, double> quizBudgets = {
+/// Budget chip label to [FilterState.maxPrice], in the launch market's
+/// currency.
+final Map<String, double> quizBudgets = {
   'Free': 0,
-  'Under \$25': 25,
-  '\$25 – \$60': 60,
-  'Splurge (\$60+)': 120,
+  'Under ${formatMoney(25)}': 25,
+  '${formatMoney(25)} – ${formatMoney(60)}': 60,
+  'Splurge (${formatMoney(60)}+)': 120,
 };
 
-/// Distance chip label to [FilterState.maxDistanceMiles].
-const Map<String, double> quizDistances = {
-  'Walking (1 mi)': 1,
-  'Nearby (3 mi)': 3,
-  'Citywide (10 mi)': 10,
+/// Distance chip label to [FilterState.maxDistance], in the market's unit.
+final Map<String, double> quizDistances = {
+  'Walking (${formatDistanceValue(1)})': 1,
+  'Nearby (${formatDistanceValue(5)})': 5,
+  'Citywide (${formatDistanceValue(15)})': 15,
 };
 
 const int _maxMoods = 2;
@@ -96,8 +99,8 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
       moods: _moods.isEmpty
           ? null
           : {for (final m in _moods) quizMoodFilters[m]!},
-      maxPriceDollars: _budget == null ? null : quizBudgets[_budget],
-      maxDistanceMiles: _distance == null ? null : quizDistances[_distance],
+      maxPrice: _budget == null ? null : quizBudgets[_budget],
+      maxDistance: _distance == null ? null : quizDistances[_distance],
     );
   }
 
@@ -431,7 +434,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
           spacing: AppSpacing.x2,
           children: [
             Text(
-              'How far from Mission District?',
+              'How far from ${launchMarket.city}?',
               style: theme.textTheme.titleMedium,
             ),
             Text(

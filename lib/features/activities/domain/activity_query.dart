@@ -1,3 +1,4 @@
+import '../../../core/market/market.dart';
 import 'activity.dart';
 
 /// Activity categories each mood stands for. "Cozy night" and "Solo friendly"
@@ -14,34 +15,40 @@ const Map<String, Set<String>> activityMoodCategories = {
 class ActivityQuery {
   const ActivityQuery({
     this.location,
-    this.radiusMiles,
+    this.radiusKm,
     this.from,
     this.until,
     this.maxPrice,
+    this.currency = launchCurrency,
     this.moods = const {},
     this.text,
     this.neighbourhoods = const {},
   });
 
   final GeoPoint? location;
-  final double? radiusMiles;
+
+  /// Largest distance, in kilometres.
+  final double? radiusKm;
 
   /// Date window. Activities with no date are never ruled out by it.
   final DateTime? from;
   final DateTime? until;
+
+  /// Largest price, in [currency].
   final double? maxPrice;
+  final String currency;
   final Set<String> moods;
   final String? text;
   final Set<String> neighbourhoods;
 
-  /// Whether [a] satisfies the query. Distance uses [Activity.distanceMiles],
+  /// Whether [a] satisfies the query. Distance uses [Activity.distanceKm],
   /// so [location] only matters to repositories that measure it themselves.
   bool matches(Activity a) {
     final categories = {for (final m in moods) ...?activityMoodCategories[m]};
-    final radius = radiusMiles;
+    final radius = radiusKm;
     final budget = maxPrice;
-    return (radius == null || a.distanceMiles <= radius) &&
-        (budget == null || a.price.withinBudget(budget)) &&
+    return (radius == null || a.distanceKm <= radius) &&
+        (budget == null || a.price.withinBudget(budget, currency)) &&
         (categories.isEmpty || categories.contains(a.category)) &&
         (neighbourhoods.isEmpty || neighbourhoods.contains(a.neighbourhood)) &&
         _inWindow(a) &&

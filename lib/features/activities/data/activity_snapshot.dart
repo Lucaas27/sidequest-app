@@ -24,7 +24,7 @@ Map<String, Object?> activityToJson(Activity a) => {
         ],
   'latitude': a.latitude,
   'longitude': a.longitude,
-  'distanceMiles': a.distanceMiles,
+  'distanceKm': a.distanceKm,
   'price': _priceToJson(a.price),
   'durationMinutes': a.duration?.inMinutes,
   'groupSize': a.groupSize,
@@ -75,7 +75,7 @@ Activity activityFromJson(Map<String, Object?> j) => Activity(
   },
   latitude: (j['latitude']! as num).toDouble(),
   longitude: (j['longitude']! as num).toDouble(),
-  distanceMiles: (j['distanceMiles']! as num).toDouble(),
+  distanceKm: (j['distanceKm']! as num).toDouble(),
   price: _priceFromJson(j['price']! as Map<String, Object?>),
   duration: switch (j['durationMinutes']) {
     final int m => Duration(minutes: m),

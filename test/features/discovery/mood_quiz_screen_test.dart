@@ -117,13 +117,13 @@ void main() {
     await openQuiz(tester);
     await tapText(tester, 'Next');
     expect(find.text('Budget per person'), findsOneWidget);
-    for (final c in ['Free', 'Under \$25', '\$25 – \$60', 'Splurge (\$60+)']) {
+    for (final c in ['Free', 'Under £25', '£25 – £60', 'Splurge (£60+)']) {
       expect(find.text(c), findsOneWidget);
     }
     await tapText(tester, 'Next');
-    expect(find.text('How far from Mission District?'), findsOneWidget);
+    expect(find.text('How far from London?'), findsOneWidget);
     expect(find.text('GPS active'), findsOneWidget);
-    for (final c in ['Walking (1 mi)', 'Nearby (3 mi)', 'Citywide (10 mi)']) {
+    for (final c in ['Walking (1 km)', 'Nearby (5 km)', 'Citywide (15 km)']) {
       expect(find.text(c), findsOneWidget);
     }
     expect(find.text('Show spots'), findsOneWidget);
@@ -138,14 +138,14 @@ void main() {
     await openQuiz(tester);
     await tapText(tester, 'Creative');
     await tapText(tester, 'Next');
-    await tapText(tester, 'Under \$25');
+    await tapText(tester, 'Under £25');
     await tapText(tester, 'Next');
-    await tapText(tester, 'Walking (1 mi)');
+    await tapText(tester, 'Walking (1 km)');
     await tapText(tester, 'Show spots');
     expect(onQuiz(), isFalse);
     expect(filters.state.moods, {'Creative'});
-    expect(filters.state.maxPriceDollars, 25);
-    expect(filters.state.maxDistanceMiles, 1);
+    expect(filters.state.maxPrice, 25);
+    expect(filters.state.maxDistance, 1);
     expect(find.textContaining('Any mood'), findsNothing);
     expect(find.textContaining('Creative'), findsWidgets);
   });
@@ -199,7 +199,7 @@ void main() {
   testWidgets('skipping every step leaves a non-default state alone', (
     tester,
   ) async {
-    const start = FilterState(moods: {'Outdoors'}, maxPriceDollars: 60);
+    const start = FilterState(moods: {'Outdoors'}, maxPrice: 60);
     await pumpApp(tester, start: start);
     await openQuiz(tester);
     for (var i = 0; i < 3; i++) {
@@ -214,8 +214,8 @@ void main() {
   ) async {
     const start = FilterState(
       moods: {'Outdoors'},
-      maxPriceDollars: 60,
-      neighbourhoods: {'Hayes Valley'},
+      maxPrice: 60,
+      neighbourhoods: {'Soho'},
       when: 'Tonight',
     );
     await pumpApp(tester, start: start);

@@ -21,14 +21,14 @@ Activity _event({
   id: 'e',
   title: 'Rooftop jazz night',
   category: category,
-  neighbourhood: 'Marina',
+  neighbourhood: 'South Bank',
   kind: ActivityKind.event,
   startsAt: startsAt,
   endsAt: endsAt,
   venue: venue,
   latitude: 37.8,
   longitude: -122.4,
-  distanceMiles: 3.4,
+  distanceKm: 3.4,
   rating: 4.5,
   hostName: 'Bay Jazz Society',
   hostUrl: 'https://example.com/jazz',
@@ -45,12 +45,12 @@ Activity _place({OpeningHours? hours, String category = 'Food and drink'}) =>
       id: 'p',
       title: 'Corner Bean café',
       category: category,
-      neighbourhood: 'Noe Valley',
+      neighbourhood: 'Camden',
       kind: ActivityKind.place,
       openingHours: hours,
       latitude: 37.75,
       longitude: -122.43,
-      distanceMiles: 2.7,
+      distanceKm: 2.7,
       rating: 4.4,
       hostName: 'Corner Bean',
       hostUrl: 'https://example.com/bean',
@@ -68,7 +68,7 @@ Activity _experience({
   neighbourhood: 'Mission',
   latitude: 37.7,
   longitude: -122.4,
-  distanceMiles: 1.2,
+  distanceKm: 1.2,
   duration: duration,
   groupSize: groupSize,
   rating: 4.8,
@@ -143,7 +143,7 @@ void main() {
       tester,
     ) async {
       await pumpCard(tester, _experience());
-      expect(find.text('1.2 mi · Mission · 2 hours · Up to 8'), findsOneWidget);
+      expect(find.text('1.2 km · Mission · 2 hours · Up to 8'), findsOneWidget);
       expect(find.text('Craft'), findsOneWidget);
     });
 
@@ -151,7 +151,7 @@ void main() {
       tester,
     ) async {
       await pumpCard(tester, _experience(duration: null, groupSize: null));
-      expect(find.text('1.2 mi · Mission'), findsOneWidget);
+      expect(find.text('1.2 km · Mission'), findsOneWidget);
     });
 
     testWidgets('event shows date, time and venue', (tester) async {
@@ -189,13 +189,13 @@ void main() {
       tester,
     ) async {
       await pumpCard(tester, _event(venue: null));
-      expect(find.text('Marina'), findsOneWidget);
+      expect(find.text('South Bank'), findsOneWidget);
     });
 
     testWidgets('place open shows when it closes', (tester) async {
       await pumpCard(tester, _place(hours: _hours()), now: _wednesdayNoon);
       expect(
-        find.text('Open until 10:00 PM · 2.7 mi · Noe Valley'),
+        find.text('Open until 10:00 PM · 2.7 km · Camden'),
         findsOneWidget,
       );
     });
@@ -206,12 +206,12 @@ void main() {
         _place(hours: _hours()),
         now: DateTime(2024, 12, 11, 23),
       );
-      expect(find.text('Closed now · 2.7 mi · Noe Valley'), findsOneWidget);
+      expect(find.text('Closed now · 2.7 km · Camden'), findsOneWidget);
     });
 
     testWidgets('place with no hours shows no status', (tester) async {
       await pumpCard(tester, _place(), now: _wednesdayNoon);
-      expect(find.text('2.7 mi · Noe Valley'), findsOneWidget);
+      expect(find.text('2.7 km · Camden'), findsOneWidget);
       expect(find.textContaining('Open'), findsNothing);
       expect(find.textContaining('Closed'), findsNothing);
     });

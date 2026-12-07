@@ -34,7 +34,7 @@ Activity _activity(String id, String title) => Activity(
   neighbourhood: 'Somewhere',
   latitude: 37.77,
   longitude: -122.42,
-  distanceMiles: 1,
+  distanceKm: 1,
   duration: const Duration(hours: 1),
   groupSize: 4,
   price: const ActivityPrice(from: 10),
@@ -102,7 +102,7 @@ void main() {
       expect(find.text(t), findsOneWidget);
     }
     expect(find.text('4 spots'), findsOneWidget);
-    expect(find.text('San Francisco · Under \$50 · Any mood'), findsOneWidget);
+    expect(find.text('London · Under £50 · Any mood'), findsOneWidget);
     expect(find.text('4.8'), findsOneWidget);
   });
 

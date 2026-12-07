@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market.dart';
+import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -64,16 +66,14 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
   ];
 
   String _searchText(FilterState f) {
-    final budget = f.maxPriceDollars < FilterOptions.defaultPrice
-        ? (f.maxPriceDollars == 0
-              ? 'Free only'
-              : 'Under \$${f.maxPriceDollars.round()}')
-        : 'Under \$50';
+    final budget = f.maxPrice < FilterOptions.defaultPrice
+        ? budgetLabel(f.maxPrice, currency: f.currency)
+        : budgetLabel(50, currency: f.currency);
     final moods = [
       for (final m in FilterOptions.moods)
         if (f.moods.contains(m)) m,
     ];
-    return 'San Francisco · $budget · '
+    return '${launchMarket.city} · $budget · '
         '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
   }
 
@@ -390,7 +390,7 @@ class _SelectedCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${activity.neighbourhood} · '
-                          '${activity.distanceMiles} mi',
+                          '${formatDistance(activity.distanceKm)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

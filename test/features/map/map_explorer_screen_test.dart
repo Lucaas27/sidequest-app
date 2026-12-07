@@ -43,7 +43,7 @@ void main() {
     ]) {
       expect(find.byKey(Key('pin-$id')), findsOneWidget);
     }
-    expect(find.text('\$42'), findsWidgets);
+    expect(find.text('£42'), findsWidgets);
     expect(find.byKey(const Key('selectedCard')), findsOneWidget);
     expect(find.text('Wheel-throwing pottery class'), findsOneWidget);
     expect(find.byKey(const Key('cardPhotoPlaceholder')), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.byKey(const Key('pin-lake-kayak')));
     await tester.pumpAndSettle();
     expect(find.text('Wheel-throwing pottery class'), findsNothing);
-    expect(find.textContaining('Lake Merced'), findsOneWidget);
+    expect(find.textContaining('Kensington'), findsOneWidget);
   });
 
   testWidgets('mood pill filters the pins', (tester) async {
@@ -69,7 +69,7 @@ void main() {
   testWidgets('applied filters hide pins and show the empty state', (
     tester,
   ) async {
-    final f = FilterController()..apply(const FilterState(maxPriceDollars: 1));
+    final f = FilterController()..apply(const FilterState(maxPrice: 1));
     await pumpMap(tester, filters: f);
     expect(find.byKey(const Key('mapEmpty')), findsOneWidget);
     expect(find.byKey(const Key('selectedCard')), findsNothing);

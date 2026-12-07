@@ -1,27 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market_format.dart';
 import '../../activities/domain/activity.dart';
 
-const _symbols = {'USD': r'$', 'GBP': '£', 'EUR': '€'};
-
-/// "$42" or "£12.50", with no trailing zeros.
-String formatAmount(double value, String currency) {
-  final number = value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
-  final symbol = _symbols[currency];
-  return symbol == null ? '$currency $number' : '$symbol$number';
-}
-
-/// "Free", "$42", "$42-$60" or "£12.50", or null when the price is unknown.
+/// "Free", "£42", "£42-£60" or "£12.50", or null when the price is unknown.
+/// Each amount is in the activity's own currency.
 String? formatPrice(Activity activity) {
   final price = activity.price;
   if (price.isFree) return 'Free';
   final from = price.from;
   if (price.isUnknown || from == null) return null;
   final to = price.to;
-  final low = formatAmount(from, price.currency);
+  final low = formatMoney(from, currency: price.currency);
   return to == null || to <= from
       ? low
-      : '$low-${formatAmount(to, price.currency)}';
+      : '$low-${formatMoney(to, currency: price.currency)}';
 }
 
 /// [formatPrice] with "/ person" on a paid price, or null when unknown.
@@ -106,7 +99,7 @@ String cardMetaLine(BuildContext context, Activity a, DateTime now) {
   final parts = <String>[];
   switch (a.kind) {
     case ActivityKind.experience:
-      parts.add('${a.distanceMiles} mi');
+      parts.add(formatDistance(a.distanceKm));
       parts.add(a.neighbourhood);
       if (a.duration != null) parts.add(formatDuration(a.duration!));
       if (a.groupSize != null) parts.add('Up to ${a.groupSize}');
@@ -116,7 +109,7 @@ String cardMetaLine(BuildContext context, Activity a, DateTime now) {
     case ActivityKind.place:
       final open = formatOpenStatus(context, a, now);
       if (open != null) parts.add(open);
-      parts.add('${a.distanceMiles} mi');
+      parts.add(formatDistance(a.distanceKm));
       parts.add(a.neighbourhood);
   }
   return parts.join(' · ');
