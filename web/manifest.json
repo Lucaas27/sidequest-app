@@ -3,9 +3,9 @@
     "short_name": "sidequest",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF8F7",
+    "theme_color": "#3548EB",
+    "description": "Find activities nearby by time, budget and mood. Go Off Script.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
