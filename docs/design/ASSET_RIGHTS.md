@@ -24,7 +24,7 @@ Reviewed 2026-12-04 from the files on PR #43 (`feature/issue-41-design-explorati
 | Asset type | Notice required for a distributed app | Notes |
 |---|---|---|
 | Unsplash photos | None required by the Unsplash License. | Attribution is optional and appreciated, for example "Photo by [photographer] on Unsplash". Clearance for people, property, artworks and marks is separate (see rules). |
-| OFL fonts (Inter, Space Grotesk; Manrope and Instrument Serif if adopted) | The copyright line and the OFL licence text must accompany the font. An About or licence screen in the app satisfies this. | No Reserved Font Name declared, so no name restriction applies. |
+| OFL fonts (DM Sans, Hanken Grotesk, DM Mono; Manrope and Instrument Serif if adopted) | The copyright line and the OFL licence text must accompany the font. An About or licence screen in the app satisfies this. | No Reserved Font Name declared, so no name restriction applies. |
 | Repository-authored marks and art | None from third parties. | Trademark clearance is separate and not on record. |
 | Georgia | Not bundled. | Platform licence question, not an app notice. |
 
@@ -34,12 +34,15 @@ This table records what each licence asks for. It is not legal clearance.
 
 | Font | File | Used by | Copyright line (from file) | Licence file | Reserved Font Name | Status |
 |---|---|---|---|---|---|---|
-| Inter | `assets/fonts/Inter[opsz,wght].ttf` | Shipped app (on `main`) | The Inter Project Authors | `assets/fonts/OFL-Inter.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
-| Space Grotesk | `assets/fonts/SpaceGrotesk[wght].ttf` | Shipped app (on `main`) | The Space Grotesk Project Authors | `assets/fonts/OFL-SpaceGrotesk.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
-| Space Grotesk | `concept-4-refined/assets/space-grotesk.ttf` | Prototype (PR #43) | The Space Grotesk Project Authors | `space-grotesk-OFL.txt` | None declared | Prototype. Same font as above. |
+| DM Sans | `assets/fonts/DMSans[opsz,wght].ttf` | Shipped app (on `main`) | The DM Sans Project Authors | `assets/fonts/OFL-DMSans.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
+| Hanken Grotesk | `assets/fonts/HankenGrotesk[wght].ttf` | Shipped app (on `main`) | The Hanken Grotesk Project Authors | `assets/fonts/OFL-HankenGrotesk.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
+| DM Mono | `assets/fonts/DMMono-Regular.ttf`, `assets/fonts/DMMono-Medium.ttf` | Shipped app (on `main`) | The DM Mono Project Authors | `assets/fonts/OFL-DMMono.txt` | None declared | **Licence permits production use.** Keep the notice in the app's licence screen. Evidence on file. |
+| Space Grotesk | `concept-4-refined/assets/space-grotesk.ttf` | Prototype (PR #43) | The Space Grotesk Project Authors | `space-grotesk-OFL.txt` | None declared | Prototype only. Not in the app (removed from the app in #59, see below). |
 | Manrope | `concept-4-refined/assets/manrope.ttf` | Prototype (PR #43) | The Manrope Project Authors | `manrope-OFL.txt` | None declared | Prototype only. Not in the app. Licence permits production use if it is adopted. |
 | Instrument Serif | `concept-4-refined/assets/instrument-serif.ttf` | Prototype (PR #43) | The Instrument Serif Project Authors | `instrument-serif-OFL.txt` | None declared | Prototype only. Not in the app. Licence permits production use if it is adopted. |
 | Georgia | Not bundled | Named in `EXPLORATION.md` as a device font for prototype serif fallback | Proprietary (per `EXPLORATION.md`) | None | — | Not distributed. Using device-installed Georgia in the app is a separate platform-licence question. **Uncertain.** Do not bundle. |
+
+Removed from the app: **Inter** (`Inter[opsz,wght].ttf`, `OFL-Inter.txt`) and **Space Grotesk** (`SpaceGrotesk[wght].ttf`, `OFL-SpaceGrotesk.txt`) were removed from the theme, `assets/fonts/` and `pubspec.yaml` by the Stitch foundation (#59, PR #70, commit `d7312b5`) on 2026-12-04. They no longer ship and need no notice in the app.
 
 ## Photographs (Unsplash License)
 
@@ -85,7 +88,7 @@ Until every photo row is *Cleared* or replaced, the shipped app must not use any
 
 ## Update 2026-12-04: Stitch design and replacement photos
 
-- **Fonts (cleared, SIL OFL 1.1):** `DMSans[opsz,wght].ttf`, `HankenGrotesk[wght].ttf`, `DMMono-Regular.ttf`, `DMMono-Medium.ttf`, with licence texts `OFL-DMSans.txt`, `OFL-HankenGrotesk.txt`, `OFL-DMMono.txt` in `assets/fonts/`. Inter and Space Grotesk stay for now.
+- **Fonts (cleared, SIL OFL 1.1):** `DMSans[opsz,wght].ttf`, `HankenGrotesk[wght].ttf`, `DMMono-Regular.ttf`, `DMMono-Medium.ttf`, with licence texts `OFL-DMSans.txt`, `OFL-HankenGrotesk.txt`, `OFL-DMMono.txt` in `assets/fonts/`. Inter and Space Grotesk were later removed in #59 (2026-12-04); see "Fonts" above.
 - **Logo:** `design/brand/sidequest-loop.svg` is repository-authored. Trademark clearance is open.
 - **Stitch screen images:** hosted on Google's image CDN, no licence on record. Not used in the app.
 - **Host avatars:** initials only, no portraits.
