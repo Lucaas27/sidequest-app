@@ -2,8 +2,10 @@
 
 A Cloudflare Worker named `sidequest-api`. It serves the v1 contract in
 [`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Today it
-implements `GET /v1/health` and answers `501` for the other v1 routes until their
-jobs land. Provider adapters come in later jobs (#86 to #88).
+implements `GET /v1/health` and `GET /v1/places/reverse`, and answers `501` for the
+other v1 routes until their jobs land. The Geoapify adapter (places search and reverse
+geocoding) is in `src/providers/geoapify.ts`; the Viator and Ticketmaster adapters come
+in #86 and #87.
 
 ## Requirements
 
@@ -29,9 +31,13 @@ gitignored at the repo root. Put one `NAME=value` per line:
 ```
 # backend/.dev.vars: local only, never committed
 VIATOR_API_KEY=<your key>
+GEOAPIFY_API_KEY=<your key>
 ```
 
-No provider key is used yet. Real values come from the owner's accounts. Tests
+`GEOAPIFY_API_KEY` is needed for `GET /v1/places/reverse` locally. Without it the route
+answers `500` with an error body. In deployed environments set it with
+`wrangler secret put GEOAPIFY_API_KEY` (per environment, with `--env staging` or
+`--env production`). Real values come from the owner's accounts. Tests
 never read this file and never need a key. Do not paste a key into code, tests,
 fixtures, logs or docs. See `docs/SECRETS.md` for where each secret lives and how
 to rotate it.
@@ -40,6 +46,7 @@ to rotate it.
 
 `wrangler.toml` declares the bindings by name only:
 
+- `GEOAPIFY_API_KEY`: Worker secret for the places provider (never in `wrangler.toml`)
 - `CACHE`: KV namespace (search cache, #89)
 - `DB`: D1 database (saved spots, preferences, devices)
 - `API_VERSION`: returned by `/v1/health`
