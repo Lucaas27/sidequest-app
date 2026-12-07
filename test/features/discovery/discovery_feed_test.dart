@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
+import 'package:sidequest/features/activities/domain/activity_query.dart';
 import 'package:sidequest/features/activities/domain/activity_repository.dart';
 import 'package:sidequest/features/discovery/presentation/discovery_destinations.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
@@ -16,6 +17,9 @@ class _FakeRepository implements ActivityRepository {
 
   @override
   Future<List<Activity>> getActivities() => _future;
+
+  @override
+  Future<List<Activity>> search(ActivityQuery query) => _future;
 
   @override
   Future<Activity?> getActivity(String id) async => null;
@@ -31,7 +35,7 @@ Activity _activity(String id, String title) => Activity(
   distanceMiles: 1,
   duration: const Duration(hours: 1),
   groupSize: 4,
-  priceDollars: 10,
+  price: const ActivityPrice(from: 10),
   rating: 4.5,
   statusLine: 'Open',
   imageAsset: 'assets/images/missing.jpg',

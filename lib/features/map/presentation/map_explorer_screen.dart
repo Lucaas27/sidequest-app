@@ -8,6 +8,7 @@ import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
+import '../../discovery/presentation/activity_format.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../discovery/presentation/feed_chip.dart';
 import 'map_surface.dart';
@@ -310,9 +311,7 @@ class _SelectedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final price = activity.priceDollars == 0
-        ? 'Free'
-        : '${pinLabel(activity)} / person';
+    final price = formatPriceLine(activity);
     return Semantics(
       container: true,
       button: true,
@@ -397,17 +396,19 @@ class _SelectedCard extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Flexible(
-                              child: Text(
-                                price,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.mono.copyWith(
-                                  color: scheme.onSurface,
+                            if (price != null) ...[
+                              Flexible(
+                                child: Text(
+                                  price,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.mono.copyWith(
+                                    color: scheme.onSurface,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.x2),
+                              const SizedBox(width: AppSpacing.x2),
+                            ],
                             Text(
                               'View spot →',
                               style: theme.textTheme.labelMedium?.copyWith(

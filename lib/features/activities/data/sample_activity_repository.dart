@@ -1,4 +1,5 @@
 import '../domain/activity.dart';
+import '../domain/activity_query.dart';
 import '../domain/activity_repository.dart';
 
 /// Sample data until a real API exists. No network.
@@ -7,6 +8,7 @@ class SampleActivityRepository implements ActivityRepository {
 
   static const List<Activity> _activities = [
     Activity(
+      source: 'sample',
       id: 'pottery-wheel',
       title: 'Wheel-throwing pottery class',
       category: 'Craft',
@@ -16,7 +18,7 @@ class SampleActivityRepository implements ActivityRepository {
       distanceMiles: 1.2,
       duration: Duration(hours: 2),
       groupSize: 8,
-      priceDollars: 42,
+      price: ActivityPrice(from: 42),
       rating: 4.8,
       statusLine: '3 spots left today',
       imageAsset: 'assets/images/pottery-wheel.jpg',
@@ -36,6 +38,7 @@ class SampleActivityRepository implements ActivityRepository {
       hostVerified: true,
     ),
     Activity(
+      source: 'sample',
       id: 'listening-bar',
       title: 'Vinyl listening bar night',
       category: 'Music',
@@ -45,7 +48,7 @@ class SampleActivityRepository implements ActivityRepository {
       distanceMiles: 0.8,
       duration: Duration(hours: 3),
       groupSize: 20,
-      priceDollars: 15,
+      price: ActivityPrice(from: 15),
       rating: 4.7,
       statusLine: 'Open until 11 PM',
       imageAsset: 'assets/images/listening-bar.jpg',
@@ -65,6 +68,7 @@ class SampleActivityRepository implements ActivityRepository {
       hostVerified: true,
     ),
     Activity(
+      source: 'sample',
       id: 'pour-over',
       title: 'Pour-over coffee workshop',
       category: 'Food and drink',
@@ -74,7 +78,7 @@ class SampleActivityRepository implements ActivityRepository {
       distanceMiles: 2.1,
       duration: Duration(minutes: 90),
       groupSize: 10,
-      priceDollars: 28,
+      price: ActivityPrice(from: 28),
       rating: 4.6,
       statusLine: '5 spots left today',
       imageAsset: 'assets/images/pour-over.jpg',
@@ -94,6 +98,7 @@ class SampleActivityRepository implements ActivityRepository {
       hostVerified: false,
     ),
     Activity(
+      source: 'sample',
       id: 'lake-kayak',
       title: 'Sunrise lake kayak paddle',
       category: 'Outdoors',
@@ -103,7 +108,7 @@ class SampleActivityRepository implements ActivityRepository {
       distanceMiles: 4.6,
       duration: Duration(hours: 2, minutes: 30),
       groupSize: 6,
-      priceDollars: 55,
+      price: ActivityPrice(from: 55),
       rating: 4.9,
       statusLine: 'Starts at 6:30 AM',
       imageAsset: 'assets/images/lake-kayaks.jpg',
@@ -123,6 +128,12 @@ class SampleActivityRepository implements ActivityRepository {
 
   @override
   Future<List<Activity>> getActivities() async => _activities;
+
+  @override
+  Future<List<Activity>> search(ActivityQuery query) async => [
+    for (final a in _activities)
+      if (query.matches(a)) a,
+  ];
 
   @override
   Future<Activity?> getActivity(String id) async {

@@ -9,3 +9,5 @@
 - Navigation to sub-screens goes through functions in `discovery_destinations.dart`.
 - Map Explorer: key from `--dart-define=MAPS_API_KEY`; empty means `FallbackMapSurface` (tests, web, CI). See `docs/MAPS_API_KEY.md`.
 - Tests that tap chips in horizontal scrollers need `ensureVisible` first.
+- `Activity` optional facts are nullable (duration, groupSize, skillLevel, inclusions, hostVerified, statusLine, imageUrl...). Screens hide them; `test/features/activities/bare_activity.dart` is the all-null fixture. Prices go through `activity_format.dart` (`formatPrice`, `formatPriceLine`), never `$` by hand.
+- Any `ActivityRepository` fake must implement `search(ActivityQuery)`. `ActivityQuery.matches` is the one filter rule; `FilterState.toQuery()` converts the Filters sheet state.
