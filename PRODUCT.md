@@ -71,7 +71,7 @@ Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. 
 - Photos, reviews and social features.
 - Streaks, badges, points and any gamification.
 - Booking and payments.
-- Dark mode and multi-language support.
+- Multi-language support. (Dark mode, once listed here, was added in #67: it follows the device setting.)
 - Solo and friend-group modes.
 
 ## Screen inventory
