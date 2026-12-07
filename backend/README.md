@@ -53,7 +53,50 @@ to rotate it.
 - `[env.staging]` and `[env.production]`: deploy targets. Resource IDs are
   created in the owner's Cloudflare account and are not committed.
 
-Deploy commands arrive with #90.
+## Deploy
+
+`.github/workflows/deploy-backend.yml` deploys the Worker.
+
+- **Staging:** every push to `main` that touches `backend/`. The run executes
+  `backend/checks.sh`, then `wrangler deploy --env staging`.
+- **Production:** a manual run. In the Actions tab choose *Deploy backend*, then
+  *Run workflow*, and keep `environment` set to `production`. The run fails unless
+  it is started from `main`.
+- **Smoke test:** after each deploy, `backend/scripts/smoke-health.sh` calls
+  `GET /v1/health` on the workers.dev URL that wrangler prints. Any answer other than
+  `200` fails the run. The check retries for about 25 seconds while the version
+  propagates.
+- **Secrets:** the workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`. Without them the deploy job is skipped, so the run stays
+  green. Pull requests and forks never reach the secrets. The workflow has no
+  `pull_request` trigger.
+- **Worker secrets are not deployed by the workflow.** Set `GEOAPIFY_API_KEY` once
+  per environment with `npx wrangler secret put GEOAPIFY_API_KEY --env staging` (or
+  `--env production`). A deploy keeps the secrets already set.
+
+Deploy by hand from a clean `main` checkout only when the workflow is unavailable:
+`cd backend && npx wrangler deploy --env staging`.
+
+## Rollback
+
+Each deploy creates a new Worker version. Roll back to a previous one with
+`wrangler rollback`. It changes only the code and config of the Worker, not its data.
+
+```bash
+cd backend
+npx wrangler deployments list --env production   # the current deployment and the ones before it
+npx wrangler versions list --env production      # version IDs, newest first
+npx wrangler rollback <version-id> --env production -m "rollback: <reason>" -y
+npx wrangler deployments list --env production   # confirm the rolled-back version is live
+bash scripts/smoke-health.sh https://sidequest-api.<subdomain>.workers.dev
+```
+
+Use `--env staging` for staging. Rolling back the code does not undo D1 or KV
+changes. A schema change needs its own fix-forward migration.
+
+Because the workflow always deploys the current `main`, a rollback is temporary. Fix
+the cause on `main` and deploy again, or revert the commit on `main` so the next
+staging deploy does not put the bad version back.
 
 ## Checks
 

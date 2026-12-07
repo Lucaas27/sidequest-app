@@ -1,0 +1,120 @@
+name: Deploy backend
+
+# Staging deploys on every push to main that touches backend/.
+# Production deploys only by a manual run (workflow_dispatch), and only from main.
+# Pull requests and forks never run this workflow, so they never see the secrets.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Worker environment to deploy'
+        type: choice
+        options:
+          - production
+          - staging
+        default: production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  # The secrets context is not allowed in a job's `if`, so the presence check runs in
+  # a step. It only tests that the two values are non-empty and never prints them.
+  # Without them the deploy job is skipped, so the run is green, not failed.
+  secrets:
+    name: Check deploy secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Skipping the backend deploy."
+          fi
+
+  deploy:
+    name: Deploy ${{ inputs.environment || 'staging' }}
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Choose the target environment
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Backend deploys run from main only (this run is $REF)."
+            exit 1
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            target="$INPUT_ENVIRONMENT"
+          else
+            target="staging"
+          fi
+          case "$target" in
+            staging|production) ;;
+            *) echo "::error::Unknown environment: $target"; exit 1 ;;
+          esac
+          echo "env=$target" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Backend checks
+        run: bash backend/checks.sh
+
+      # The only step that sees the Cloudflare secrets. Wrangler reads them from the environment.
+      - name: Deploy Worker
+        id: deploy
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TARGET: ${{ steps.target.outputs.env }}
+          WRANGLER_SEND_METRICS: 'false'
+          DO_NOT_TRACK: '1'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/deploy.log"
+          npx wrangler deploy --env "$TARGET" 2>&1 | tee "$log"
+          # The workers.dev URL that wrangler prints is the smoke-test target.
+          url="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$log" | sed -n '1p')"
+          if [ -z "$url" ]; then
+            echo "::error::No workers.dev URL in the wrangler output; cannot smoke-test the deploy."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test /v1/health
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.url }}
+        run: bash backend/scripts/smoke-health.sh "$BASE_URL"
