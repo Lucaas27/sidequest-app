@@ -51,6 +51,7 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _preferences.load();
+    _saved.load();
   }
 
   @override
@@ -87,7 +88,10 @@ class _AppShellState extends State<AppShell> {
                         saved: _saved,
                       ),
                       TabPlaceholder(title: _tabs[1].label),
-                      SavedSpotsScreen(saved: _saved),
+                      SavedSpotsScreen(
+                        saved: _saved,
+                        repository: widget.repository,
+                      ),
                       ProfileScreen(
                         preferences: _preferences,
                         onEditQuiz: () => setState(() => _selectedIndex = 1),

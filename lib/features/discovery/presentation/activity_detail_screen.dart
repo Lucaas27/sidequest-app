@@ -5,6 +5,7 @@ import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
+import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import 'activity_format.dart';
 import 'host_site_launcher.dart';
@@ -15,6 +16,7 @@ class ActivityDetailScreen extends StatefulWidget {
   const ActivityDetailScreen({
     required this.activity,
     this.saved,
+    this.repository,
     this.launcher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
@@ -23,6 +25,10 @@ class ActivityDetailScreen extends StatefulWidget {
 
   /// Shared saved activities. The screen owns its own when none is given.
   final SavedController? saved;
+
+  /// When given, the screen refreshes the activity from it. An activity it no
+  /// longer has shows "No longer listed".
+  final ActivityRepository? repository;
   final HostSiteLauncher launcher;
 
   @override
@@ -32,9 +38,56 @@ class ActivityDetailScreen extends StatefulWidget {
 class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   int _selectedSlot = 0;
   SavedController? _ownSaved;
+  late Activity _activity = widget.activity;
+  bool _noLongerListed = false;
 
   SavedController get _saved =>
       widget.saved ?? (_ownSaved ??= SavedController());
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(ActivityDetailScreen old) {
+    super.didUpdateWidget(old);
+    if (old.activity != widget.activity) {
+      _activity = widget.activity;
+      _noLongerListed = false;
+      _selectedSlot = 0;
+      _refresh();
+    }
+  }
+
+  /// Fetches the current activity. A lookup error keeps what is on screen.
+  Future<void> _refresh() async {
+    final repository = widget.repository;
+    if (repository == null) return;
+    final Activity? fresh;
+    try {
+      fresh = await repository.getActivity(widget.activity.id);
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    if (fresh == null) {
+      setState(() => _noLongerListed = true);
+      return;
+    }
+    _saved.refresh(fresh);
+    setState(() {
+      _activity = fresh!;
+      _noLongerListed = false;
+      if (_selectedSlot >= fresh.timeSlots.length) _selectedSlot = 0;
+    });
+  }
+
+  void _removeAndLeave() {
+    _saved.remove(_activity.id);
+    Navigator.of(context).pop();
+  }
 
   @override
   void dispose() {
@@ -47,7 +100,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     var opened = false;
     try {
       opened = await widget.launcher.openExternal(
-        Uri.parse(widget.activity.bookingUrl ?? widget.activity.hostUrl),
+        Uri.parse(_activity.bookingUrl ?? _activity.hostUrl),
       );
     } on Object {
       opened = false;
@@ -61,7 +114,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final activity = widget.activity;
+    final activity = _activity;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final slots = activity.timeSlots;
@@ -91,6 +144,12 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                           onToggleFavourite: () => _saved.toggle(activity),
                         ),
                       ),
+                      if (_noLongerListed)
+                        _NoLongerListed(
+                          onRemove: _saved.isSaved(activity.id)
+                              ? _removeAndLeave
+                              : null,
+                        ),
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.pageMargin),
                         child: _Body(
@@ -110,6 +169,64 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                 onVisit: _visitHostSite,
                 scheme: scheme,
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NoLongerListed extends StatelessWidget {
+  const _NoLongerListed({required this.onRemove});
+
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.x4,
+        AppSpacing.pageMargin,
+        0,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.x4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'No longer listed',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x1),
+              Text(
+                'This activity is no longer available. What you see is what '
+                'was saved.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurface,
+                ),
+              ),
+              if (onRemove != null) ...[
+                const SizedBox(height: AppSpacing.x2),
+                OutlinedButton(
+                  onPressed: onRemove,
+                  child: const Text('Remove from saved'),
+                ),
+              ],
             ],
           ),
         ),

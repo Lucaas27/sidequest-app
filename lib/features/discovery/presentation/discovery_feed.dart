@@ -265,7 +265,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                   key: Key('card-${a.id}'),
                   activity: a,
                   favourite: _saved.isSaved(a.id),
-                  onTap: () => openActivityDetail(context, a, _saved),
+                  onTap: () => openActivityDetail(
+                    context,
+                    a,
+                    _saved,
+                    repository: widget.repository,
+                  ),
                   onToggleFavourite: () => _saved.toggle(a),
                 ),
               ),

@@ -16,11 +16,16 @@ import 'mood_quiz_screen.dart';
 void openActivityDetail(
   BuildContext context,
   Activity activity,
-  SavedController saved,
-) {
+  SavedController saved, {
+  ActivityRepository? repository,
+}) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => ActivityDetailScreen(activity: activity, saved: saved),
+      builder: (_) => ActivityDetailScreen(
+        activity: activity,
+        saved: saved,
+        repository: repository,
+      ),
     ),
   );
 }
