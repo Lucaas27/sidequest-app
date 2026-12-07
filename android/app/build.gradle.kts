@@ -27,6 +27,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps key from the local environment or ~/.gradle/gradle.properties.
+        // Never commit a key. Empty means the app shows the fallback map.
+        manifestPlaceholders["mapsApiKey"] =
+            (project.findProperty("MAPS_API_KEY") as String?)
+                ?: System.getenv("MAPS_API_KEY")
+                ?: ""
     }
 
     buildTypes {

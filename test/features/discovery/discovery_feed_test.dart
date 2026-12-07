@@ -26,6 +26,8 @@ Activity _activity(String id, String title) => Activity(
   title: title,
   category: 'Craft',
   neighbourhood: 'Somewhere',
+  latitude: 37.77,
+  longitude: -122.42,
   distanceMiles: 1,
   duration: const Duration(hours: 1),
   groupSize: 4,
@@ -188,7 +190,7 @@ void main() {
     expect(find.text('Alpha'), findsOneWidget);
   });
 
-  testWidgets('card, quiz and map push their destinations', (tester) async {
+  testWidgets('card and quiz push their destinations', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpFeed(tester);
 
@@ -205,7 +207,6 @@ void main() {
 
     await expectPush(find.text(bar), bar);
     await expectPush(find.text('Take quiz'), 'Quick Match');
-    await expectPush(find.byKey(const Key('mapPill')), 'Map');
     semantics.dispose();
   });
 

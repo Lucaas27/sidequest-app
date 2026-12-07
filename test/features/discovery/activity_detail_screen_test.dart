@@ -36,6 +36,8 @@ Activity _activity({
   title: 'Wheel-throwing pottery class',
   category: 'Craft',
   neighbourhood: 'Mission District',
+  latitude: 37.77,
+  longitude: -122.42,
   distanceMiles: 1.2,
   duration: const Duration(minutes: 90),
   groupSize: 8,

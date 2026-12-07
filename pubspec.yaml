@@ -18,6 +18,8 @@ dependencies:
   url_launcher: ^6.3.0
   # Stores the Profile preferences on the device (approved 2026-12-04, issue #65).
   shared_preferences: ^2.5.6
+  # Map Explorer tiles (approved 2026-12-04, issue #66). The key comes from --dart-define only.
+  google_maps_flutter: ^2.12.0
 
 dev_dependencies:
   flutter_test:

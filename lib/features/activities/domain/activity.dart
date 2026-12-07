@@ -13,6 +13,8 @@ class Activity {
     required this.title,
     required this.category,
     required this.neighbourhood,
+    required this.latitude,
+    required this.longitude,
     required this.distanceMiles,
     required this.duration,
     required this.groupSize,
@@ -33,6 +35,10 @@ class Activity {
   final String title;
   final String category;
   final String neighbourhood;
+
+  /// Approximate centre of the neighbourhood, never an address or venue.
+  final double latitude;
+  final double longitude;
   final double distanceMiles;
   final Duration duration;
   final int groupSize;
