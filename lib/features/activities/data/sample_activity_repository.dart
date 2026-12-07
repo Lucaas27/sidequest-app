@@ -98,7 +98,7 @@ class SampleActivityRepository implements ActivityRepository {
       priceDollars: 55,
       rating: 4.9,
       statusLine: 'Starts at 6:30 AM',
-      imageAsset: 'assets/images/lake-mountains.jpg',
+      imageAsset: 'assets/images/lake-kayaks.jpg',
       hostName: 'Bay Paddle Co.',
       hostUrl: 'https://example.com/bay-paddle',
       timeSlots: [TimeSlot(timeLabel: '6:30 AM', spotsLeft: 4)],

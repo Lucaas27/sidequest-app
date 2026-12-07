@@ -102,13 +102,23 @@ Downloaded through the Unsplash API with the user's access key (the key is kept 
 | `pottery-wheel.jpg` | `_g41T51ECR4` | Tuan Nguyen | Activity cards and detail hero for the pottery activity | Hands only, no face, no legible marks. Accepted. |
 | `listening-bar.jpg` | `UaSpWm8pTOc` | Dorien Monnens | Listening bar activity | No people. Background lettering is blurred and not legible. The turntable is an unbranded product in frame. Accepted. |
 | `pour-over.jpg` | `a0v-gPTSopg` | Marie G. | Coffee and pastry activity | No people, no legible marks. Accepted. |
-| `lake-mountains.jpg` | `tYFGrdP1jrc` | Katelyn G | Kayak and waterside activity (the Stitch kayak card) | No people. The right edge held a kayak hull with small lettering, so the file is cropped to 900 px wide, which removes it. Accepted as a waterside scene; it does not show a kayak. |
+| `lake-kayaks.jpg` | `k2qL6WKbV0E` | Michiel Rosendahl Waldeck | Kayak activity (the Stitch kayak card) | Added 2026-12-07 (#73). Two empty kayaks on a rocky lake shore, with paddles and a cloth. No people. Checked at 2400 px: no legible brand or text on either hull, the paddle blades or the cloth. A faded safety sticker on the left hull is unreadable even at full size. No artworks. Download triggered through the API (`links.download_location`). Saved at 1080 × 810. Accepted. |
+
+Replaced: `lake-mountains.jpg` (`tYFGrdP1jrc`, Katelyn G) was the kayak card's waterside stand-in. Removed from `assets/images/` on 2026-12-07 when `lake-kayaks.jpg` replaced it (#73).
 
 Rejected:
 - `PuvcYLKXLQg` (kayak racks): legible brand names on the kayaks (PERFECT, HALAO, BORNEO). Excluded by Terms §5.
 - `dvuHNTJxIsg` (espresso): a red label on the machine is partly legible. Not used.
+- Kayak search on 2026-12-07 (#73), API queries "kayak", "kayak lake", "kayak on water", "empty kayak", "kayak shore", "canoe kayak dock". Most results show people paddling and were skipped. Candidates without people that were checked by eye and rejected:
+  - `WYmqmY5G5uc`: legible "Crescent Kayaks" and "Splash" on the hulls.
+  - `AslEILhfEj8`: legible "Sand Sea Resort" with a phone number, and "feelfree".
+  - `JXjguM-G8ic`: legible "Mission" on the hulls.
+  - `Y2segikai5g`: legible "Ocean Kayak" and "Tetra".
+  - `VZ65W7xNDIE`: legible "ITIWIT", and people on the beach.
+  - `6z5O9gIzn7Y`: lettering on the hull and the paddle.
+  - `pyY-_SVXKQY`: two distant paddleboarders. Not chosen.
+  - `i85UtQ4VL3Y`: clean (three orange kayaks on a sea beach), but a sea scene. The card is a lake paddle, so `k2qL6WKbV0E` was chosen.
 
 Still open:
-- No kayak photo without people or brands has been found.
 - The Stitch photos on Google's CDN stay excluded (above).
 - The Loop mark and the name "Sidequest" still need trademark clearance.

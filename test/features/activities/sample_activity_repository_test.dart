@@ -28,6 +28,12 @@ void main() {
     }
   });
 
+  test('the kayak activity uses the kayak photo', () async {
+    final kayak = await repository.getActivity('lake-kayak');
+
+    expect(kayak?.imageAsset, 'assets/images/lake-kayaks.jpg');
+  });
+
   test('getActivity finds a known id and returns null otherwise', () async {
     final first = (await repository.getActivities()).first;
 
