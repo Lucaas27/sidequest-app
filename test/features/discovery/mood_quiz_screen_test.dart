@@ -15,6 +15,7 @@ Future<void> pumpApp(
   double width = 390,
   double textScale = 1,
   FilterState start = const FilterState(),
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -22,7 +23,7 @@ Future<void> pumpApp(
   filters = FilterController()..apply(start);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: theme ?? AppTheme.light(),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -316,4 +317,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('quiz uses the dark tokens in the dark theme', (tester) async {
+    final dark = AppTheme.dark().colorScheme;
+    await pumpApp(tester, theme: AppTheme.dark());
+    await openQuiz(tester);
+    final card = tester.widget<Material>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('quiz-mood-Creative')),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(card.color, dark.surfaceContainerLowest);
+    final ink = tester.widget<InkWell>(
+      find.byKey(const Key('quiz-mood-Creative')),
+    );
+    expect(
+      ink.overlayColor!.resolve({WidgetState.hovered}),
+      dark.surfaceContainerLow,
+    );
+    final next = tester.widget<Material>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('quiz-primary')),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(next.color, dark.primary);
+    final label = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('quiz-primary')),
+        matching: find.text('Next'),
+      ),
+    );
+    expect(label.style?.color, dark.onPrimary);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byKey(const Key('quiz-progress')),
+    );
+    expect(bar.color, dark.primary);
+    expect(bar.backgroundColor, dark.surfaceContainer);
+  });
 }
