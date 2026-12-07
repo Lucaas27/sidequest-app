@@ -246,7 +246,7 @@
       },
       "ActivitySummary": {
         "type": "object",
-        "required": ["id", "kind", "source", "title", "price", "coordinates", "bookingUrl", "imageUrl", "imageCredit", "startsAt", "endsAt", "venue", "openingHours"],
+        "required": ["id", "kind", "source", "title", "price", "coordinates", "imageUrl", "imageCredit", "startsAt", "endsAt", "venue", "category", "address", "openingHours"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "minLength": 1, "description": "Namespaced by provider, for example tm:G5vYZ9" },
@@ -255,12 +255,14 @@
           "title": { "type": "string", "minLength": 1 },
           "price": { "$ref": "#/components/schemas/Price" },
           "coordinates": { "oneOf": [{ "$ref": "#/components/schemas/Coordinates" }, { "type": "null" }] },
-          "bookingUrl": { "type": "string", "format": "uri", "description": "Provider page where booking happens; places link to their own website" },
+          "bookingUrl": { "type": "string", "format": "uri", "description": "Provider page where booking happens; places link to their own website. Absent when the provider has none" },
           "imageUrl": { "type": ["string", "null"], "format": "uri" },
           "imageCredit": { "type": ["string", "null"] },
           "startsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
           "endsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
           "venue": { "type": ["string", "null"] },
+          "category": { "type": ["string", "null"], "description": "Places: a readable category label" },
+          "address": { "type": ["string", "null"], "description": "Places: postal address" },
           "openingHours": { "type": ["string", "null"], "description": "Places only, in OSM opening_hours syntax" }
         }
       },
@@ -295,10 +297,11 @@
       },
       "ActivityPage": {
         "type": "object",
-        "required": ["items", "sources", "cursor"],
+        "required": ["items", "sources", "cursor", "attribution"],
         "additionalProperties": false,
         "properties": {
           "items": { "type": "array", "items": { "$ref": "#/components/schemas/ActivitySummary" } },
+          "attribution": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Credits the app must show, such as the OpenStreetMap notice when places are included" },
           "sources": {
             "type": "object",
             "description": "One status per provider that was asked",
