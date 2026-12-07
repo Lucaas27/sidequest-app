@@ -33,3 +33,7 @@
 - `backend/openapi.yaml` is JSON syntax on purpose: the tests read it with no YAML dependency. Keep it in JSON syntax.
 - Gitleaks `generic-api-key` flags random-looking IDs in fixtures (an uppercase suffix such as `-PLACE-1` after a provider prefix). Use lowercase slugs in fixture IDs.
 - macOS has no `timeout`. Start `wrangler dev` in the background and stop it by `lsof -tiTCP:<port> -sTCP:LISTEN`.
+- iOS release build without signing: `flutter build ios --release --no-codesign --dart-define-from-file=config/dev.json` (about 1 minute of Xcode). A missing define file fails the build; it doesn't fall back.
+- Signing is untracked: copy `ios/Flutter/Signing.xcconfig.example` to `Signing.xcconfig`. Debug and Release include it with `#include?`. Entitlements follow `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST` in `ios/Flutter/Capabilities.xcconfig`. Check with `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -showBuildSettings`.
+- Xcode writes `xcshareddata/swiftpm/Package.resolved` on each build; it is git-ignored.
+- Build config: `lib/core/config/app_config.dart` reads `ACTIVITY_SOURCE` and `API_BASE_URL`; only `sample` is accepted until the API lands. `MAPS_API_KEY` is read in `map_surface.dart`. Release steps are in `docs/RELEASE.md`.
