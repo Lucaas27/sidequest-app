@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Test support only; the package is a dependency of shared_preferences.
@@ -26,6 +28,21 @@ base class _ReadOnlyStorage extends InMemorySharedPreferencesAsync {
     bool value,
     SharedPreferencesOptions options,
   ) => throw StateError('storage unavailable');
+}
+
+/// Storage whose reads return the value stored when the read started, but
+/// only once [release] completes, like a slow platform read.
+base class _SlowStorage extends InMemorySharedPreferencesAsync {
+  _SlowStorage(super.data) : super.withData();
+
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) async {
+    final value = await super.getBool(key, options);
+    await release.future;
+    return value;
+  }
 }
 
 void main() {
@@ -143,5 +160,43 @@ void main() {
     expect(prefs.weekendAlerts, isFalse);
     await prefs.reset();
     expect(prefs.locationServices, isTrue);
+  });
+
+  test('a toggle made before load finishes is kept', () async {
+    final storage = _SlowStorage({
+      PreferencesController.locationServicesKey: true,
+      PreferencesController.weekendAlertsKey: false,
+    });
+    SharedPreferencesAsyncPlatform.instance = storage;
+    final prefs = PreferencesController();
+
+    final loading = prefs.load();
+    await prefs.setLocationServices(false);
+    storage.release.complete();
+    await loading;
+
+    expect(prefs.locationServices, isFalse);
+    // The untouched preference still takes its stored value.
+    expect(prefs.weekendAlerts, isFalse);
+    final other = PreferencesController();
+    await other.load();
+    expect(other.locationServices, isFalse);
+  });
+
+  test('a reset made before load finishes is kept', () async {
+    final storage = _SlowStorage({
+      PreferencesController.locationServicesKey: false,
+      PreferencesController.weekendAlertsKey: false,
+    });
+    SharedPreferencesAsyncPlatform.instance = storage;
+    final prefs = PreferencesController();
+
+    final loading = prefs.load();
+    final resetting = prefs.reset();
+    storage.release.complete();
+    await Future.wait([loading, resetting]);
+
+    expect(prefs.locationServices, isTrue);
+    expect(prefs.weekendAlerts, isTrue);
   });
 }
