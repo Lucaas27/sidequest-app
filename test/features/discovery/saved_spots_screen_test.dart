@@ -1,4 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
@@ -31,10 +35,12 @@ Future<void> tapLabel(WidgetTester tester, String label) async {
 
 void main() {
   late SemanticsHandle semantics;
-  setUp(
-    () => semantics = TestWidgetsFlutterBinding.ensureInitialized()
-        .ensureSemantics(),
-  );
+  setUp(() {
+    // Saved spots persist, so each test starts on empty storage.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    semantics = TestWidgetsFlutterBinding.ensureInitialized().ensureSemantics();
+  });
   tearDown(() => semantics.dispose());
 
   testWidgets('empty state shows with nothing saved', (tester) async {

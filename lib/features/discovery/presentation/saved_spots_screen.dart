@@ -2,15 +2,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
 
 /// Saved tab: the activities the user saved, or an empty state.
 class SavedSpotsScreen extends StatelessWidget {
-  const SavedSpotsScreen({required this.saved, super.key});
+  const SavedSpotsScreen({required this.saved, this.repository, super.key});
 
   final SavedController saved;
+
+  /// Lets the detail screen refresh a saved activity.
+  final ActivityRepository? repository;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +68,12 @@ class SavedSpotsScreen extends StatelessWidget {
                     key: Key('saved-card-${a.id}'),
                     activity: a,
                     favourite: true,
-                    onTap: () => openActivityDetail(context, a, saved),
+                    onTap: () => openActivityDetail(
+                      context,
+                      a,
+                      saved,
+                      repository: repository,
+                    ),
                     onToggleFavourite: () => saved.remove(a.id),
                   ),
                 ),

@@ -168,6 +168,7 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                               context,
                               selected!,
                               widget.saved,
+                              repository: widget.repository,
                             ),
                           ),
                         ],

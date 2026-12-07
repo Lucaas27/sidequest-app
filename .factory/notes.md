@@ -11,3 +11,5 @@
 - Tests that tap chips in horizontal scrollers need `ensureVisible` first.
 - `Activity` optional facts are nullable (duration, groupSize, skillLevel, inclusions, hostVerified, statusLine, imageUrl...). Screens hide them; `test/features/activities/bare_activity.dart` is the all-null fixture. Prices go through `activity_format.dart` (`formatPrice`, `formatPriceLine`), never `$` by hand.
 - Any `ActivityRepository` fake must implement `search(ActivityQuery)`. `ActivityQuery.matches` is the one filter rule; `FilterState.toQuery()` converts the Filters sheet state.
+- Saved spots persist through `SavedController(storage).load()` (key `saved.activities`, snapshots via `activities/data/activity_snapshot.dart`). In-memory prefs leak between tests of one file: reset `SharedPreferencesAsyncPlatform.instance` in `setUp` for tests that save spots.
+- Browser check of a state the sample repo can't produce: use a throwaway `lib/main_check.dart` with a fake `ActivityRepository` (`flutter run -t`), delete it before committing. The web-server run has no hot reload: restart it after edits.
