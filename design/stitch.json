@@ -9,7 +9,7 @@
   "product": "Sidequest: find activities nearby",
   "screens": [
     { "title": "Discovery Feed", "stitchScreen": "node_9224476996975919075", "inBuild": true },
-    { "title": "Discovery Feed (Dark)", "stitchScreen": "node_9367086122853163387", "inBuild": false, "note": "Dark theme is an open decision" },
+    { "title": "Discovery Feed (Dark)", "stitchScreen": "node_9367086122853163387", "inBuild": true, "note": "Dark theme follows the system setting (issue #67)" },
     { "title": "Filters", "stitchScreen": "node_1410007753492000293", "inBuild": true },
     { "title": "Activity Detail", "stitchScreen": "node_11846493465124411127", "inBuild": true },
     { "title": "Map Explorer", "stitchScreen": "node_2936254840796083267", "inBuild": true, "note": "Google Maps approved 2026-12-04; key-less builds draw a fallback map" },

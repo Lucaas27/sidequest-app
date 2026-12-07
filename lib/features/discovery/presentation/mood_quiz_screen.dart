@@ -1,7 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
@@ -192,7 +191,8 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
   }
 
   Widget _header(ThemeData theme) {
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.pageMargin,
@@ -214,9 +214,9 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
                   child: Center(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLowest,
+                        color: scheme.surfaceContainerLowest,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.outlineVariant),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: const SizedBox(
                         width: 40,
@@ -285,8 +285,8 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
             key: const Key('quiz-progress'),
             value: (_step + 1) / _stepCount,
             minHeight: 6,
-            color: AppColors.primary,
-            backgroundColor: AppColors.surfaceContainer,
+            color: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
           ),
         ),
       ),
@@ -328,6 +328,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
     ThemeData theme,
     ({String title, String caption, IconData icon}) mood,
   ) {
+    final scheme = theme.colorScheme;
     final selected = _moods.contains(mood.title);
     return Semantics(
       container: true,
@@ -337,18 +338,18 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
       child: ExcludeSemantics(
         child: Material(
           color: selected
-              ? AppColors.surfaceContainerLow
-              : AppColors.surfaceContainerLowest,
+              ? scheme.surfaceContainerLow
+              : scheme.surfaceContainerLowest,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
             side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.outlineVariant,
+              color: selected ? scheme.primary : scheme.outlineVariant,
               width: selected ? 2 : 1,
             ),
           ),
           child: InkWell(
             key: Key('quiz-mood-${mood.title}'),
-            overlayColor: WidgetStatePropertyAll(AppColors.surfaceContainerLow),
+            overlayColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
             onTap: () => _toggleMood(mood.title),
             borderRadius: BorderRadius.circular(AppRadii.md),
             child: Padding(
@@ -360,7 +361,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
                     mood.icon,
                     size: 24,
                     color: selected
-                        ? AppColors.primary
+                        ? scheme.primary
                         : theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(height: AppSpacing.x2),
@@ -398,11 +399,11 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
             selected: label == selected,
             fill: label == selected
                 ? scheme.inverseSurface
-                : AppColors.surfaceContainerLowest,
+                : scheme.surfaceContainerLowest,
             foreground: label == selected
                 ? scheme.onInverseSurface
-                : AppColors.onSurface,
-            borderColor: label == selected ? null : AppColors.outlineVariant,
+                : scheme.onSurface,
+            borderColor: label == selected ? null : scheme.outlineVariant,
             onTap: () => onChanged(label == selected ? null : label),
           ),
       ],
@@ -456,9 +457,9 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
     final candidate = _candidate;
     final count = all?.where(candidate.matches).length;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
       ),
       child: SafeArea(
         top: false,
@@ -508,7 +509,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
                   label: _step == _stepCount - 1 ? 'Show spots' : 'Next',
                   child: ExcludeSemantics(
                     child: Material(
-                      color: AppColors.primary,
+                      color: scheme.primary,
                       borderRadius: BorderRadius.circular(AppRadii.full),
                       child: InkWell(
                         key: const Key('quiz-primary'),
@@ -525,7 +526,7 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
                               child: Text(
                                 _step == _stepCount - 1 ? 'Show spots' : 'Next',
                                 style: theme.textTheme.labelLarge?.copyWith(
-                                  color: AppColors.onPrimary,
+                                  color: scheme.onPrimary,
                                 ),
                               ),
                             ),

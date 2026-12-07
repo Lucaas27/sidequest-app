@@ -8,7 +8,7 @@ Status: **Approved (2026-12-04, by the user).** The visual source of truth is th
 
 Owner: the user. Changes go through Stitch first, then this file. Documentation index: `docs/README.md`.
 
-Warm, editorial, photography-led cards with tactile pill filters. Light theme first; a dark variant exists in Stitch (see Screens).
+Warm, editorial, photography-led cards with tactile pill filters. Light and dark themes; the app follows the device setting.
 
 ## Principles
 
@@ -37,7 +37,37 @@ Warm, editorial, photography-led cards with tactile pill filters. Light theme fi
 | `outline-variant` | `#E3BEB9` | 1 px hairlines |
 | `error` | `#BA1A1A` | Errors |
 
-Dark variant (from the Stitch "Discovery Feed (Dark)" screen): background `#1E100E`, surface `#2B1C1A`, primary `#FFB4AA`, secondary `#80D5CB`, text `#F9DCD8`. Not in the first build.
+## Colour (dark)
+
+From the Stitch "Discovery Feed (Dark)" screen and the `dark` tokens in `design/stitch/vibespot_design_system.md`. The app follows the device setting: dark when the system is dark, light otherwise (issue #67).
+
+| Token | Hex | Use |
+|---|---|---|
+| `primary` | `#FFB4AA` | Primary CTAs, active selections, key highlights |
+| `on-primary` | `#690003` | Text and icons on `primary` |
+| `primary-container` | `#D93B30` | Pressed states |
+| `secondary` | `#80D5CB` | Distance and location tags, "Free / under $20", spots left |
+| `secondary-container` | `#007068` | Filter chips that are on |
+| `on-secondary-container` | `#9AF0E5` | Text on `secondary-container` |
+| `tertiary` | `#77D2F9` | Informational accents |
+| `background` / `surface` | `#1E100E` | Page background |
+| `surface-container-low` | `#271816` | Activity cards, search bar, bottom bar, unselected chips |
+| `surface-container` | `#2B1C1A` | Quiz prompt card, image placeholders, quiet tiles |
+| `surface-container-high` | `#372624` | Icon buttons on cards |
+| `surface-container-highest` | `#42302E` | Highest tonal layer |
+| `on-surface` | `#F9DCD8` | Body and headline text |
+| `on-surface-variant` | `#E3BEB9` | Secondary text |
+| `outline` | `#AA8984` | Icons and secondary borders |
+| `outline-variant` | `#5B403D` | 1 px hairlines |
+| `inverse-surface` | `#F9DCD8` | Selected category chip fill |
+| `inverse-on-surface` | `#3D2C2A` | Selected category chip text |
+| `error` | `#FFB4AB` | Errors |
+
+Mapping: the light theme draws elevated cards on `surface-container-lowest` (white). In dark, Stitch's `surface-container-lowest` (`#180B09`) is darker than the page, and the dark screen draws cards on `surface-container-low`. So the app's dark `surfaceContainerLowest` role uses `#271816`.
+
+Dark rules:
+- Text on `primary` uses `on-primary` (`#690003`), never white.
+- The Loop mark keeps its brand colours in both themes.
 
 Rules:
 - Primary text on white and on `#FFF8F7` is AA. Do not put white text on `secondary-container` or on pale tints.
@@ -93,7 +123,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 | Screen | Stitch title | Notes |
 |---|---|---|
 | Discovery feed | Discovery Feed | Search, category chips, filter chips, quiz prompt, activity list |
-| Dark discovery feed | Discovery Feed (Dark) | Dark variant, deferred (issue #67) |
+| Dark discovery feed | Discovery Feed (Dark) | In build: dark theme, follows the system setting (issue #67) |
 | Filters | Filters | Sheet to refine time, budget, mood, distance |
 | Activity detail | Activity Detail | Hero, facts, host, what you'll do, time slots, "Visit host site" |
 | Map explorer | Map Explorer | Map with activity pins; Google Maps (issue #66) |
@@ -114,7 +144,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 2. **Imagery:** Unsplash replacements. Four are accepted (above), including a kayak photo without people or brands (#73).
 3. **Redirect:** approved. "Visit host site" opens the host URL externally, which needs a URL-launch dependency.
 4. **Map:** approved as Google Maps (`google_maps_flutter`) for Map Explorer. The Maps API key stays outside the repo.
-5. **Dark theme:** deferred to a later issue (#67).
+5. **Dark theme:** built in #67. It follows the system setting; there is no in-app toggle yet.
 6. **Brand:** the app is "Sidequest", with the Loop mark, the wordmark and the motto "Go Off Script."; VibeSpot text in the Stitch screens is not used.
 
 ## Open decisions
