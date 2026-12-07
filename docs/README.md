@@ -24,6 +24,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Stitch design workflow (new UI, redesigns, design approval) | [`CLAUDE.md`](../CLAUDE.md) "Design capability (Stitch)" and the personal `stitch-design` skill | Approved (2026-12-04). Stitch projects and approved screens are recorded in `design/stitch.json` |
 | Agent rules, architecture, coding and Git rules | [`CLAUDE.md`](../CLAUDE.md) | Approved. `AGENTS.md` was removed from `main` on 2026-12-04; `CLAUDE.md` now holds these rules |
 | Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
+| Secrets: where they live, rotation, secret scanning and the pre-commit hook | [`docs/SECRETS.md`](SECRETS.md) | Approved (#106, #114). Enable the hook with `git config core.hooksPath scripts/hooks` |
 | Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists. Holds on #9 and #11 are superseded for the factory on 2026-12-04 |
 
 Product decisions (including the approved product vision) stay in the decision log in `PRODUCT.md`. Design decisions go in `docs/DECISIONS.md`. Do not copy a decision into both.

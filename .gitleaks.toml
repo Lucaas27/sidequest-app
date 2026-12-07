@@ -1,0 +1,35 @@
+title = "Sidequest gitleaks config"
+
+[extend]
+# Default rules (includes gcp-api-key, private-key and many more).
+useDefault = true
+
+[[rules]]
+id = "sidequest-google-api-key"
+description = "Google API key (Maps, Firebase, Places)"
+regex = '''AIza[0-9A-Za-z_\-]{35}'''
+keywords = ["aiza"]
+
+[[rules]]
+id = "sidequest-firebase-config-file"
+description = "Firebase client config file"
+path = '''(?i)(^|/)(google-services\.json|GoogleService-Info\.plist|firebase-adminsdk[^/]*\.json)$'''
+
+[[rules]]
+id = "sidequest-cloudflare-token"
+description = "Cloudflare API token or key assigned in code or config"
+regex = '''(?i)(?:cloudflare|cf)[_\-]?(?:api[_\-]?)?(?:token|key)["'\s:=]{1,5}[A-Za-z0-9_\-]{37,40}\b'''
+keywords = ["cloudflare", "cf_", "cf-"]
+
+[[rules]]
+id = "sidequest-app-store-connect-key"
+description = "App Store Connect API key (.p8) or Apple private key"
+path = '''(?i)(^|/)AuthKey_[A-Z0-9]{10}\.p8$'''
+
+[[rules]]
+id = "sidequest-keystore-file"
+description = "Android or iOS signing material"
+path = '''(?i)\.(jks|keystore|p12|pfx|mobileprovision)$'''
+
+# No allowlist: the repo holds no example or fixture files with key-shaped values.
+# Add a [allowlist] paths entry with a comment for each one if that changes.
