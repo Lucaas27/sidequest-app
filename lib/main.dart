@@ -14,6 +14,8 @@ class SidequestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Sidequest',
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
       home: const AppShell(),
     );
   }

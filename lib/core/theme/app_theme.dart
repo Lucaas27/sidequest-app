@@ -5,10 +5,8 @@ import 'app_typography.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
-    return ThemeData(
-      useMaterial3: true,
-      fontFamily: AppTypography.bodyFamily,
-      colorScheme: const ColorScheme(
+    return _theme(
+      const ColorScheme(
         brightness: Brightness.light,
         primary: AppColors.primary,
         onPrimary: AppColors.onPrimary,
@@ -31,7 +29,51 @@ abstract final class AppTheme {
         surfaceContainerLow: AppColors.surfaceContainerLow,
         surfaceContainer: AppColors.surfaceContainer,
       ),
-      scaffoldBackgroundColor: AppColors.background,
+      AppColors.background,
+    );
+  }
+
+  /// The dark variant from the Stitch "Discovery Feed (Dark)" screen.
+  static ThemeData dark() {
+    return _theme(
+      const ColorScheme(
+        brightness: Brightness.dark,
+        primary: AppDarkColors.primary,
+        onPrimary: AppDarkColors.onPrimary,
+        primaryContainer: AppDarkColors.primaryContainer,
+        onPrimaryContainer: AppDarkColors.onPrimaryContainer,
+        secondary: AppDarkColors.secondary,
+        onSecondary: AppDarkColors.onSecondary,
+        secondaryContainer: AppDarkColors.secondaryContainer,
+        onSecondaryContainer: AppDarkColors.onSecondaryContainer,
+        tertiary: AppDarkColors.tertiary,
+        onTertiary: AppDarkColors.onTertiary,
+        error: AppDarkColors.error,
+        onError: AppDarkColors.onError,
+        surface: AppDarkColors.surface,
+        onSurface: AppDarkColors.onSurface,
+        onSurfaceVariant: AppDarkColors.onSurfaceVariant,
+        outline: AppDarkColors.outline,
+        outlineVariant: AppDarkColors.outlineVariant,
+        surfaceContainerLowest: AppDarkColors.surfaceContainerLowest,
+        surfaceContainerLow: AppDarkColors.surfaceContainerLow,
+        surfaceContainer: AppDarkColors.surfaceContainer,
+        surfaceContainerHigh: AppDarkColors.surfaceContainerHigh,
+        surfaceContainerHighest: AppDarkColors.surfaceContainerHighest,
+        inverseSurface: AppDarkColors.inverseSurface,
+        onInverseSurface: AppDarkColors.onInverseSurface,
+        inversePrimary: AppDarkColors.inversePrimary,
+      ),
+      AppDarkColors.background,
+    );
+  }
+
+  static ThemeData _theme(ColorScheme scheme, Color background) {
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: AppTypography.bodyFamily,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
       textTheme: AppTypography.textTheme,
     );
   }
