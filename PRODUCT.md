@@ -133,6 +133,7 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-02 | Golden tests compare against approved baselines only | Visual changes need explicit review |
 | 2026-12-02 | Surprise me uses time and budget filters, ignores mood, avoids repeats | Predictable, testable behaviour |
 | 2026-12-02 | Maps and native persistence need real-device verification | Emulators and mocks don't cover these |
+| 2026-12-07 | Profile preference toggles stay enabled while stored values load; a toggle or reset made before the load finishes is kept, and the load only fills in preferences the user hasn't touched (#81) | The user's tap never flips back under them, with no disabled state on start-up |
 | 2026-12-02 | Avoid unnecessary packages and architecture | Keeps the MVP small and learnable |
 | 2026-12-04 | Approved: Sidequest is a premium, playful lifestyle and experience discovery app for adults, encouraging curiosity, spontaneity and adventure; experience first, configuration second | Approved by the user. Visual expression is Proposed in `docs/DESIGN_DIRECTION.md` |
 | 2026-12-04 | Approved as an ambition only: contextual, location-aware quest recommendations. Not approval to implement or to commit to any backend architecture; each feature needs its own approved issue | Long-term direction set by the user. Current scope unchanged |
