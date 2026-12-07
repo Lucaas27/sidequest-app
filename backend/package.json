@@ -1,0 +1,22 @@
+{
+  "name": "sidequest-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sidequest API: a Cloudflare Worker that serves the v1 activity contract",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noImplicitReturns --noFallthroughCasesInSwitch --noImplicitOverride",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.1"
+  }
+}

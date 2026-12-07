@@ -1,0 +1,40 @@
+name = "sidequest-api"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Bindings are declared by name only. Resource IDs come from the account
+# (`wrangler kv namespace create ...`, `wrangler d1 create ...`) and go in a
+# local file or the deploy pipeline, never in this file.
+#
+# Top-level values are the local (`wrangler dev`) defaults.
+kv_namespaces = [
+  { binding = "CACHE" }
+]
+
+d1_databases = [
+  { binding = "DB", database_name = "sidequest-db-local" }
+]
+
+[vars]
+API_VERSION = "1.0.0"
+
+[env.staging]
+name = "sidequest-api-staging"
+vars = { API_VERSION = "1.0.0" }
+kv_namespaces = [
+  { binding = "CACHE" }
+]
+d1_databases = [
+  { binding = "DB", database_name = "sidequest-db-staging" }
+]
+
+[env.production]
+name = "sidequest-api"
+vars = { API_VERSION = "1.0.0" }
+kv_namespaces = [
+  { binding = "CACHE" }
+]
+d1_databases = [
+  { binding = "DB", database_name = "sidequest-db" }
+]
