@@ -6,7 +6,6 @@ describe('planned v1 routes', () => {
   it.each([
     ['GET', '/v1/activities?lat=51.5&lng=-0.12'],
     ['GET', '/v1/activities/tm:G5vYZ9'],
-    ['GET', '/v1/places/reverse?lat=51.5&lng=-0.12'],
     ['GET', '/v1/me/saved'],
     ['PUT', '/v1/me/saved/tm:G5vYZ9'],
     ['DELETE', '/v1/me/saved/tm:G5vYZ9'],

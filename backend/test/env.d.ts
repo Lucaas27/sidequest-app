@@ -3,3 +3,9 @@ declare module '*.yaml?raw' {
   const contents: string;
   export default contents;
 }
+
+// Lets tests import a Dart source file as text, to check the mood list against the app.
+declare module '*.dart?raw' {
+  const contents: string;
+  export default contents;
+}

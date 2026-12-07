@@ -24,12 +24,14 @@ export interface ActivitySummary {
   title: string;
   price: Price;
   coordinates: Coordinates | null;
-  bookingUrl: string;
+  bookingUrl?: string;
   imageUrl: string | null;
   imageCredit: string | null;
   startsAt: string | null;
   endsAt: string | null;
   venue: string | null;
+  category: string | null;
+  address: string | null;
   openingHours: string | null;
 }
 

@@ -14,3 +14,21 @@ export interface ActivityProvider {
   search(query: ActivityQuery, ctx: ProviderContext): Promise<ActivitySummary[]>;
   detail(id: string, ctx: ProviderContext): Promise<ActivityDetail | null>;
 }
+
+// Why a provider call failed. The message never carries the request URL,
+// because the URL holds the provider key.
+export type ProviderFailure = 'rate_limited' | 'unavailable' | 'rejected' | 'bad_response';
+
+export class ProviderError extends Error {
+  readonly provider: ProviderId;
+  readonly failure: ProviderFailure;
+  readonly status: number | null;
+
+  constructor(provider: ProviderId, failure: ProviderFailure, status: number | null) {
+    super(`${provider} call failed: ${failure}`);
+    this.name = 'ProviderError';
+    this.provider = provider;
+    this.failure = failure;
+    this.status = status;
+  }
+}
