@@ -11,6 +11,17 @@ Map<String, Object?> activityToJson(Activity a) => {
   'source': a.source,
   'startsAt': a.startsAt?.toIso8601String(),
   'endsAt': a.endsAt?.toIso8601String(),
+  'venue': a.venue,
+  'openingHours': a.openingHours == null
+      ? null
+      : [
+          for (final p in a.openingHours!.periods)
+            {
+              'weekday': p.weekday,
+              'opens': p.opensAtMinutes,
+              'closes': p.closesAtMinutes,
+            },
+        ],
   'latitude': a.latitude,
   'longitude': a.longitude,
   'distanceMiles': a.distanceMiles,
@@ -50,6 +61,18 @@ Activity activityFromJson(Map<String, Object?> j) => Activity(
   source: j['source'] as String?,
   startsAt: _date(j['startsAt']),
   endsAt: _date(j['endsAt']),
+  venue: j['venue'] as String?,
+  openingHours: switch (j['openingHours']) {
+    final List l => OpeningHours([
+      for (final p in l.cast<Map<String, Object?>>())
+        OpeningPeriod(
+          weekday: p['weekday']! as int,
+          opensAtMinutes: p['opens']! as int,
+          closesAtMinutes: p['closes']! as int,
+        ),
+    ]),
+    _ => null,
+  },
   latitude: (j['latitude']! as num).toDouble(),
   longitude: (j['longitude']! as num).toDouble(),
   distanceMiles: (j['distanceMiles']! as num).toDouble(),

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
-import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+
+import '../activities/experience_samples.dart';
+
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_query.dart';
 import 'package:sidequest/features/activities/domain/activity_repository.dart';
@@ -51,7 +53,7 @@ Activity _activity(String id, String title) => Activity(
 Future<void> pumpFeed(
   WidgetTester tester, {
   double width = 390,
-  ActivityRepository repository = const SampleActivityRepository(),
+  ActivityRepository repository = const ExperienceSampleRepository(),
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;

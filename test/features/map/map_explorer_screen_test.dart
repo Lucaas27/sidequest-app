@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
-import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+
+import '../activities/experience_samples.dart';
+
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
 import 'package:sidequest/features/discovery/application/saved_controller.dart';
 import 'package:sidequest/features/map/presentation/map_explorer_screen.dart';
@@ -20,7 +22,7 @@ Future<FilterController> pumpMap(
     MaterialApp(
       theme: AppTheme.light(),
       home: MapExplorerScreen(
-        repository: const SampleActivityRepository(),
+        repository: const ExperienceSampleRepository(),
         filters: f,
         saved: SavedController(),
       ),
@@ -90,7 +92,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        home: const AppShell(repository: SampleActivityRepository()),
+        home: const AppShell(repository: ExperienceSampleRepository()),
       ),
     );
     await tester.pumpAndSettle();

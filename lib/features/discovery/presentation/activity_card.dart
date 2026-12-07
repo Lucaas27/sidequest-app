@@ -16,6 +16,7 @@ class ActivityCard extends StatelessWidget {
     required this.favourite,
     required this.onTap,
     required this.onToggleFavourite,
+    this.now,
     super.key,
   });
 
@@ -24,13 +25,15 @@ class ActivityCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleFavourite;
 
+  /// The moment used to tell if a place is open. Defaults to now.
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final price = formatPriceLine(activity);
     final status = activity.statusLine;
-    final groupSize = activity.groupSize;
     final credit = activity.imageUrl == null ? null : activity.imageCredit;
     return Material(
       color: scheme.surfaceContainerLowest,
@@ -73,7 +76,7 @@ class ActivityCard extends StatelessWidget {
                         vertical: AppSpacing.x1,
                       ),
                       child: Text(
-                        activity.category,
+                        categoryLabel(activity),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scheme.onSurface,
                         ),
@@ -117,8 +120,7 @@ class ActivityCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.x1),
                   Text(
-                    '${activity.distanceMiles} mi · ${activity.neighbourhood}'
-                    '${groupSize == null ? '' : ' · Up to $groupSize'}',
+                    cardMetaLine(context, activity, now ?? DateTime.now()),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

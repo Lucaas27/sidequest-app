@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+
+import 'experience_samples.dart';
+
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_query.dart';
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
@@ -7,7 +9,7 @@ import 'package:sidequest/features/discovery/application/filter_controller.dart'
 import 'bare_activity.dart';
 
 void main() {
-  const repository = SampleActivityRepository();
+  const repository = ExperienceSampleRepository();
 
   test(
     'search matches FilterState.matches for every filter combination',

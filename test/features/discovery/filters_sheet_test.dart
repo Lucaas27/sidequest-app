@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
-import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+
+import '../activities/experience_samples.dart';
+
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
 import 'package:sidequest/features/discovery/presentation/discovery_feed.dart';
 
@@ -18,7 +20,7 @@ Future<void> pumpFeed(
       theme: AppTheme.light(),
       home: Scaffold(
         body: DiscoveryFeed(
-          repository: const SampleActivityRepository(),
+          repository: const ExperienceSampleRepository(),
           filters: filters,
         ),
       ),
