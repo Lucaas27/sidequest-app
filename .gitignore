@@ -15,8 +15,12 @@ android/build/
 
 # iOS (generated per machine; Debug/Release.xcconfig stay tracked)
 ios/Flutter/Generated.xcconfig
+# Personal-team signing (team ID): local only, see docs/RELEASE.md
+ios/Flutter/Signing.xcconfig
 ios/Flutter/flutter_export_environment.sh
 ios/Flutter/ephemeral/
+# Package.resolved written by the Xcode build (Swift Package Manager plugin deps)
+ios/**/xcshareddata/swiftpm/
 ios/Pods/
 ios/.symlinks/
 ios/build/
@@ -25,6 +29,10 @@ ios/build/
 *.iml
 .idea/
 .DS_Store
+
+# Build config with real keys (MAPS_API_KEY etc.): local only. The .example copies are tracked.
+/config/staging.json
+/config/production.json
 
 # Machine-specific Claude Code settings (.claude/settings.json is tracked on purpose)
 .claude/settings.local.json
