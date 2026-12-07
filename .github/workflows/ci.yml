@@ -30,6 +30,20 @@ jobs:
       - name: Checks (Flutter, factory policy, non-mutating)
         run: bash factory/checks.sh
 
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      # Typecheck, lint and the Worker tests (offline; no provider keys).
+      - name: Backend checks (Worker, contract, tests)
+        run: bash backend/checks.sh
+
   secret-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10

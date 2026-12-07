@@ -43,3 +43,12 @@ ios/build/
 # Software factory runtime state and per-job worktrees (local to the machine running the factory)
 /factory/jobs/
 /.worktrees/
+
+# Backend (Cloudflare Worker): dependencies, build output, local Wrangler state
+backend/node_modules/
+backend/.wrangler/
+backend/dist/
+
+# Local secrets for `wrangler dev` (never commit; see backend/README.md)
+.dev.vars
+.dev.vars.*

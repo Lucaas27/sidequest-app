@@ -1,0 +1,67 @@
+// Types that mirror the schemas in openapi.yaml. Keep the two in step.
+
+export type ProviderId = 'viator' | 'ticketmaster' | 'skiddle' | 'geoapify';
+export type ActivityKind = 'experience' | 'event' | 'place';
+export type SourceStatus = 'ok' | 'cached' | 'degraded' | 'off';
+export type When = 'tonight' | 'tomorrow' | 'weekend';
+
+export interface Coordinates {
+  lat: number;
+  lng: number;
+}
+
+export interface Price {
+  kind: 'range' | 'free' | 'unknown';
+  from: number | null;
+  to: number | null;
+  currency: string | null;
+}
+
+export interface ActivitySummary {
+  id: string;
+  kind: ActivityKind;
+  source: ProviderId;
+  title: string;
+  price: Price;
+  coordinates: Coordinates | null;
+  bookingUrl: string;
+  imageUrl: string | null;
+  imageCredit: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  venue: string | null;
+  openingHours: string | null;
+}
+
+export interface TimeSlot {
+  startsAt: string;
+  available: boolean | null;
+  priceFrom: number | null;
+}
+
+export interface ActivityDetail extends ActivitySummary {
+  description: string | null;
+  durationMinutes: number | null;
+  groupSize: number | null;
+  skillLevel: string | null;
+  inclusions: string[];
+  rating: number | null;
+  reviewCount: number | null;
+  hostName: string | null;
+  timeSlots: TimeSlot[];
+  photos: string[];
+}
+
+export interface ActivityQuery {
+  lat: number;
+  lng: number;
+  radiusMi?: number;
+  when?: When;
+  maxPrice?: number;
+  moods: string[];
+  q?: string;
+}
+
+export interface ErrorBody {
+  error: { code: 'bad_request' | 'unauthorized' | 'not_found' | 'method_not_allowed' | 'not_implemented' | 'internal'; message: string };
+}
