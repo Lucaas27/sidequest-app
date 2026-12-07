@@ -13,29 +13,42 @@ class LoopMark extends StatelessWidget {
       label: 'Sidequest logo',
       image: true,
       child: ExcludeSemantics(
-        child: CustomPaint(size: Size.square(size), painter: _LoopPainter()),
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: const LoopMarkPainter(),
+        ),
       ),
     );
   }
 }
 
-class _LoopPainter extends CustomPainter {
-  static const Color _tile = Color(0xFF3548EB);
-  static const Color _sun = Color(0xFFFF7846);
-  static const Color _route = Color(0xFFFFF9EF);
+/// Paints the Loop mark into a square of any size. Set [tile] to false to draw
+/// only the sun and the route, for use on a background that already has the
+/// cobalt tile colour (the app icon).
+class LoopMarkPainter extends CustomPainter {
+  const LoopMarkPainter({this.tile = true});
+
+  /// Brand colours from design/brand/sidequest-loop.svg.
+  static const Color tileColor = Color(0xFF3548EB);
+  static const Color sunColor = Color(0xFFFF7846);
+  static const Color routeColor = Color(0xFFFFF9EF);
+
+  final bool tile;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 40, size.height / 40);
 
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(0, 0, 40, 40),
-        const Radius.circular(14),
-      ),
-      Paint()..color = _tile,
-    );
-    canvas.drawCircle(const Offset(29, 11), 7, Paint()..color = _sun);
+    if (tile) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 0, 40, 40),
+          const Radius.circular(14),
+        ),
+        Paint()..color = tileColor,
+      );
+    }
+    canvas.drawCircle(const Offset(29, 11), 7, Paint()..color = sunColor);
 
     final path = Path()
       ..moveTo(8, 30)
@@ -46,15 +59,15 @@ class _LoopPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = _route
+        ..color = routeColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.4
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawCircle(const Offset(8, 30), 2.6, Paint()..color = _route);
+    canvas.drawCircle(const Offset(8, 30), 2.6, Paint()..color = routeColor);
   }
 
   @override
-  bool shouldRepaint(_LoopPainter oldDelegate) => false;
+  bool shouldRepaint(LoopMarkPainter oldDelegate) => tile != oldDelegate.tile;
 }
