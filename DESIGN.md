@@ -104,14 +104,14 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 ## Imagery and assets
 
 - Stitch screens use photos hosted on Google's image CDN with no licence on record. They are **not used** in the app.
-- Replacement photos from Unsplash are bundled in `assets/images/`: pottery wheel, listening bar, pour-over, and a lake scene for the kayak card. Credits and checks are in `docs/design/ASSET_RIGHTS.md`. Until more are checked, activity cards use these four and placeholder blocks.
+- Replacement photos from Unsplash are bundled in `assets/images/`: pottery wheel, listening bar, pour-over, and two kayaks on a lake shore for the kayak card. Credits and checks are in `docs/design/ASSET_RIGHTS.md`. Until more are checked, activity cards use these four and placeholder blocks.
 - Host avatars are initials, not portraits.
 - Icons: one outline set, Lucide (`lucide_icons_flutter`, MIT, already a dependency). No `Icons.*` from Material.
 
 ## Decisions (2026-12-04, by the user)
 
 1. **Fonts:** bundled (above).
-2. **Imagery:** Unsplash replacements. Four are accepted (above). No kayak photo without people or brands has been found yet.
+2. **Imagery:** Unsplash replacements. Four are accepted (above), including a kayak photo without people or brands (#73).
 3. **Redirect:** approved. "Visit host site" opens the host URL externally, which needs a URL-launch dependency.
 4. **Map:** approved as Google Maps (`google_maps_flutter`) for Map Explorer. The Maps API key stays outside the repo.
 5. **Dark theme:** deferred to a later issue (#67).
@@ -120,5 +120,4 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 ## Open decisions
 
 - Trademark clearance for the name "Sidequest" and the Loop mark.
-- A kayak photo without people or brands, or a decision to keep the lake scene.
 - Backend and API choice (later phase, issue #68).
