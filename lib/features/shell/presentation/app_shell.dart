@@ -7,8 +7,12 @@ import '../../activities/domain/activity_repository.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
 import '../../discovery/presentation/discovery_feed.dart';
+import '../../discovery/presentation/filters_sheet.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
+import '../../discovery/presentation/discovery_destinations.dart';
 import '../../profile/application/preferences_controller.dart';
+import '../../profile/application/recently_viewed_controller.dart';
+import '../../profile/application/vibe_defaults_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
@@ -45,6 +49,8 @@ class _AppShellState extends State<AppShell> {
   final SavedController _saved = SavedController();
   late final PreferencesController _preferences =
       widget.preferences ?? PreferencesController();
+  final RecentlyViewedController _recent = RecentlyViewedController();
+  final VibeDefaultsController _defaults = VibeDefaultsController();
   int _selectedIndex = 0;
 
   @override
@@ -52,6 +58,16 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _preferences.load();
     _saved.load();
+    _recent.load();
+    _loadDefaults();
+  }
+
+  /// Applies the stored defaults to the feed, unless the user already changed
+  /// the filters while the read was running.
+  Future<void> _loadDefaults() async {
+    if (await _defaults.load() && _filters.state.isDefault) {
+      _filters.apply(_defaults.state);
+    }
   }
 
   @override
@@ -59,6 +75,8 @@ class _AppShellState extends State<AppShell> {
     _preferences.dispose();
     _filters.dispose();
     _saved.dispose();
+    _recent.dispose();
+    _defaults.dispose();
     super.dispose();
   }
 
@@ -86,15 +104,31 @@ class _AppShellState extends State<AppShell> {
                         repository: widget.repository,
                         filters: _filters,
                         saved: _saved,
+                        recent: _recent,
                       ),
                       TabPlaceholder(title: _tabs[1].label),
                       SavedSpotsScreen(
                         saved: _saved,
                         repository: widget.repository,
+                        recent: _recent,
                       ),
                       ProfileScreen(
                         preferences: _preferences,
-                        onEditQuiz: () => setState(() => _selectedIndex = 1),
+                        saved: _saved,
+                        recent: _recent,
+                        defaults: _defaults,
+                        onOpenActivity: (a) => openActivityDetail(
+                          context,
+                          a,
+                          _saved,
+                          repository: widget.repository,
+                          recent: _recent,
+                        ),
+                        onEditDefaults: () => showDefaultsSheet(
+                          context,
+                          initial: _defaults.state,
+                          onSave: _defaults.save,
+                        ),
                       ),
                     ],
                   ),

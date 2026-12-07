@@ -7,6 +7,24 @@ import '../../../core/theme/app_typography.dart';
 import '../application/filter_controller.dart';
 import 'feed_chip.dart';
 
+/// Opens the Filters sheet in defaults mode. It edits [initial] (moods,
+/// budget and distance only) and hands the result to [onSave] on Save.
+Future<void> showDefaultsSheet(
+  BuildContext context, {
+  required FilterState initial,
+  required void Function(FilterState defaults) onSave,
+}) {
+  return _showSheet(
+    context,
+    (_) => FiltersSheet(
+      controller: FilterController(),
+      countFor: (_) => 0,
+      initial: initial,
+      onSave: onSave,
+    ),
+  );
+}
+
 /// Opens the Filters sheet. [countFor] gives the number of spots a draft
 /// would show, so the dock button stays live while the user edits.
 Future<void> showFiltersSheet(
@@ -14,6 +32,13 @@ Future<void> showFiltersSheet(
   required FilterController controller,
   required int Function(FilterState draft) countFor,
 }) {
+  return _showSheet(
+    context,
+    (_) => FiltersSheet(controller: controller, countFor: countFor),
+  );
+}
+
+Future<void> _showSheet(BuildContext context, WidgetBuilder builder) {
   final scheme = Theme.of(context).colorScheme;
   return showModalBottomSheet<void>(
     context: context,
@@ -24,7 +49,7 @@ Future<void> showFiltersSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
     ),
-    builder: (_) => FiltersSheet(controller: controller, countFor: countFor),
+    builder: builder,
   );
 }
 
@@ -34,8 +59,16 @@ class FiltersSheet extends StatefulWidget {
   const FiltersSheet({
     required this.controller,
     required this.countFor,
+    this.initial,
+    this.onSave,
     super.key,
   });
+
+  /// Defaults mode: the state to start from. Null uses the controller's.
+  final FilterState? initial;
+
+  /// Defaults mode: called with the draft on Save. Null is the normal mode.
+  final void Function(FilterState draft)? onSave;
 
   final FilterController controller;
   final int Function(FilterState draft) countFor;
@@ -52,17 +85,24 @@ class _FiltersSheetState extends State<FiltersSheet> {
     ('\$\$\$', 100),
   ];
 
-  late FilterState _draft = widget.controller.state;
+  late FilterState _draft = widget.initial ?? widget.controller.state;
+
+  bool get _defaultsMode => widget.onSave != null;
 
   void _edit(FilterState next) => setState(() => _draft = next);
 
   void _clear() {
-    widget.controller.reset();
+    if (!_defaultsMode) widget.controller.reset();
     setState(() => _draft = const FilterState());
   }
 
   void _apply() {
-    widget.controller.apply(_draft);
+    final onSave = widget.onSave;
+    if (onSave != null) {
+      onSave(_draft);
+    } else {
+      widget.controller.apply(_draft);
+    }
     Navigator.of(context).pop();
   }
 
@@ -102,16 +142,18 @@ class _FiltersSheetState extends State<FiltersSheet> {
                   onTap: (l) =>
                       _edit(_draft.copyWith(moods: _toggled(_draft.moods, l))),
                 ),
-                Divider(height: 1, color: scheme.outlineVariant),
-                _chipSection(
-                  context,
-                  title: 'When',
-                  labels: FilterOptions.whens,
-                  isOn: (l) => _draft.when == l,
-                  onTap: (l) => _edit(
-                    _draft.copyWith(when: () => _draft.when == l ? null : l),
+                if (!_defaultsMode) ...[
+                  Divider(height: 1, color: scheme.outlineVariant),
+                  _chipSection(
+                    context,
+                    title: 'When',
+                    labels: FilterOptions.whens,
+                    isOn: (l) => _draft.when == l,
+                    onTap: (l) => _edit(
+                      _draft.copyWith(when: () => _draft.when == l ? null : l),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -168,7 +210,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
           ),
           Expanded(
             child: Text(
-              'Filters',
+              _defaultsMode ? 'Your vibe defaults' : 'Filters',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge,
             ),
@@ -297,24 +339,26 @@ class _FiltersSheetState extends State<FiltersSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.x4),
-          Wrap(
-            spacing: AppSpacing.x2,
-            runSpacing: AppSpacing.x2,
-            children: [
-              for (final n in FilterOptions.neighbourhoods)
-                _chip(
-                  context,
-                  n,
-                  on: _draft.neighbourhoods.contains(n),
-                  onTap: () => _edit(
-                    _draft.copyWith(
-                      neighbourhoods: _toggled(_draft.neighbourhoods, n),
+          if (!_defaultsMode) ...[
+            Wrap(
+              spacing: AppSpacing.x2,
+              runSpacing: AppSpacing.x2,
+              children: [
+                for (final n in FilterOptions.neighbourhoods)
+                  _chip(
+                    context,
+                    n,
+                    on: _draft.neighbourhoods.contains(n),
+                    onTap: () => _edit(
+                      _draft.copyWith(
+                        neighbourhoods: _toggled(_draft.neighbourhoods, n),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.x4),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.x4),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -424,7 +468,11 @@ class _FiltersSheetState extends State<FiltersSheet> {
               Expanded(
                 child: FeedChip(
                   key: const Key('sheet-apply'),
-                  label: count == 1 ? 'Show 1 spot' : 'Show $count spots',
+                  label: _defaultsMode
+                      ? 'Save defaults'
+                      : count == 1
+                      ? 'Show 1 spot'
+                      : 'Show $count spots',
                   fill: scheme.primary,
                   foreground: scheme.onPrimary,
                   onTap: _apply,

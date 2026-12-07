@@ -7,7 +7,9 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
+import 'package:sidequest/features/discovery/application/filter_controller.dart';
 import 'package:sidequest/features/profile/application/preferences_controller.dart';
+import 'package:sidequest/features/profile/application/vibe_defaults_controller.dart';
 import 'package:sidequest/features/profile/presentation/profile_screen.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
 
@@ -46,22 +48,19 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  testWidgets('shows the Stitch content and no images', (tester) async {
+  testWidgets('shows Guest with empty states and no sample content', (
+    tester,
+  ) async {
     await pumpShell(tester);
     await openTab(tester, 'Profile');
 
     for (final t in [
-      'Alex Rivera',
-      'Mission District · San Francisco',
-      '12 spots visited · 3 saved',
+      'Guest',
+      '0 viewed · 0 saved',
       'Recently viewed',
-      'Wheel-Throwing & Wine',
+      'Spots you open show up here.',
       'Your vibe defaults',
-      'Edit quiz',
-      'Creative',
-      'Outdoors',
-      'Under \$50',
-      'Within 3 mi',
+      'Edit',
       'Preferences',
       'Location services',
       'Active',
@@ -70,14 +69,10 @@ void main() {
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
-    expect(find.text('Profile placeholder'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(ProfileScreen),
-        matching: find.byType(Image),
-      ),
-      findsNothing,
-    );
+    expect(find.textContaining('No defaults yet'), findsOneWidget);
+    for (final t in ['Alex Rivera', 'Wheel-Throwing & Wine', 'Within 3 mi']) {
+      expect(find.text(t), findsNothing, reason: t);
+    }
   });
 
   testWidgets('tapping a preference toggles and stores it', (tester) async {
@@ -133,14 +128,65 @@ void main() {
     expect(find.text('On'), findsOneWidget);
   });
 
-  testWidgets('Edit quiz opens the Mood Quiz tab', (tester) async {
+  testWidgets('stored defaults are applied to the feed on start', (
+    tester,
+  ) async {
+    await VibeDefaultsController().save(
+      const FilterState(moods: {'Outdoors'}, maxPriceDollars: 50),
+    );
+    await pumpShell(tester);
+
+    expect(find.byKey(const Key('summary-Outdoors')), findsOneWidget);
+    expect(find.byKey(const Key('summary-Under \$50')), findsOneWidget);
+    await openTab(tester, 'Profile');
+    expect(find.text('Outdoors'), findsOneWidget);
+    expect(find.text('Under \$50'), findsOneWidget);
+  });
+
+  testWidgets('Edit opens the Filters sheet in defaults mode and saves', (
+    tester,
+  ) async {
     await pumpShell(tester);
     await openTab(tester, 'Profile');
 
-    await tester.tap(find.text('Edit quiz'));
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save defaults'), findsOneWidget);
+    expect(find.text('When'), findsNothing);
+    await tester.tap(find.byKey(const Key('sheet-Creative')));
+    await tester.tap(find.byKey(const Key('price-\$\$')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save defaults'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mood Quiz placeholder'), findsOneWidget);
+    expect(find.text('Creative'), findsOneWidget);
+    expect(find.text('Under \$50'), findsOneWidget);
+    expect(find.textContaining('No defaults yet'), findsNothing);
+  });
+
+  testWidgets('opening a spot lists it in Recently viewed; tap reopens it', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    final card = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey &&
+          (w.key! as ValueKey).value.toString().startsWith('card-'),
+    );
+    final id = (card.first.evaluate().single.widget.key! as ValueKey).value
+        .toString()
+        .substring(5);
+    await tester.tap(card.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Profile');
+
+    expect(find.text('1 viewed · 0 saved'), findsOneWidget);
+    expect(find.byKey(Key('recent-$id')), findsOneWidget);
+    await tester.tap(find.byKey(Key('recent-$id')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsNothing);
   });
 
   for (final width in [375.0, 390.0, 430.0]) {
