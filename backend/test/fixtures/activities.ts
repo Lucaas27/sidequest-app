@@ -1,0 +1,85 @@
+import type { ActivityDetail } from '../../src/types';
+
+// Hand-written fixtures in the shape of each provider's public response, after
+// normalization. No real provider is called and no key is needed. Titles and
+// venues are invented; IDs use each provider's namespace.
+
+export const eventFixture: ActivityDetail = {
+  id: 'tm:FIXTURE-EVENT-1',
+  kind: 'event',
+  source: 'ticketmaster',
+  title: 'Fixture Jazz Night',
+  price: { kind: 'range', from: 18, to: 45, currency: 'GBP' },
+  coordinates: { lat: 51.5074, lng: -0.1278 },
+  bookingUrl: 'https://www.ticketmaster.example/fixture-jazz-night',
+  imageUrl: 'https://images.example/fixture-jazz-night.jpg',
+  imageCredit: 'Fixture photo',
+  startsAt: '2026-12-12T19:30:00+00:00',
+  endsAt: '2026-12-12T22:00:00+00:00',
+  venue: 'Fixture Hall',
+  openingHours: null,
+  description: null,
+  durationMinutes: null,
+  groupSize: null,
+  skillLevel: null,
+  inclusions: [],
+  rating: null,
+  reviewCount: null,
+  hostName: null,
+  timeSlots: [],
+  photos: [],
+};
+
+export const experienceFixture: ActivityDetail = {
+  id: 'viator:FIXTURE-EXP-1',
+  kind: 'experience',
+  source: 'viator',
+  title: 'Fixture Pottery Workshop',
+  price: { kind: 'range', from: 55, to: 55, currency: 'GBP' },
+  coordinates: null,
+  bookingUrl: 'https://www.viator.example/fixture-pottery',
+  imageUrl: null,
+  imageCredit: null,
+  startsAt: null,
+  endsAt: null,
+  venue: null,
+  openingHours: null,
+  description: 'A two-hour beginner session. Fixture text.',
+  durationMinutes: 120,
+  groupSize: 8,
+  skillLevel: 'Beginner',
+  inclusions: ['Clay', 'Glazing'],
+  rating: 4.5,
+  reviewCount: 120,
+  hostName: 'Fixture Studio',
+  timeSlots: [{ startsAt: '2026-12-13T10:00:00+00:00', available: true, priceFrom: 55 }],
+  photos: [],
+};
+
+export const placeFixture: ActivityDetail = {
+  id: 'place:geoapify:riverside-park',
+  kind: 'place',
+  source: 'geoapify',
+  title: 'Fixture Riverside Park',
+  price: { kind: 'free', from: null, to: null, currency: null },
+  coordinates: { lat: 51.5, lng: -0.12 },
+  bookingUrl: 'https://park.example/fixture',
+  imageUrl: null,
+  imageCredit: null,
+  startsAt: null,
+  endsAt: null,
+  venue: null,
+  openingHours: '24/7',
+  description: null,
+  durationMinutes: null,
+  groupSize: null,
+  skillLevel: null,
+  inclusions: [],
+  rating: null,
+  reviewCount: null,
+  hostName: null,
+  timeSlots: [],
+  photos: [],
+};
+
+export const fixtures: readonly ActivityDetail[] = [eventFixture, experienceFixture, placeFixture];
