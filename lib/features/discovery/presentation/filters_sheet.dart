@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market.dart';
+import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -78,11 +80,8 @@ class FiltersSheet extends StatefulWidget {
 }
 
 class _FiltersSheetState extends State<FiltersSheet> {
-  static const List<(String, double)> _presets = [
-    ('Free', 0),
-    ('\$', 25),
-    ('\$\$', 50),
-    ('\$\$\$', 100),
+  static final List<(String, double)> _presets = [
+    for (final p in launchMarket.pricePresets) (p.label, p.max),
   ];
 
   late FilterState _draft = widget.initial ?? widget.controller.state;
@@ -322,7 +321,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
   Widget _location(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final miles = _draft.maxDistanceMiles.round();
+    final distance = _draft.maxDistance.roundToDouble();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.x5),
       child: Column(
@@ -332,7 +331,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
             context,
             'Location',
             Text(
-              'San Francisco, CA',
+              '${launchMarket.city}, UK',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -363,7 +362,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Max distance', style: theme.textTheme.labelLarge),
-              _value(context, '$miles mi'),
+              _value(context, formatDistanceValue(distance)),
             ],
           ),
           Semantics(
@@ -371,12 +370,13 @@ class _FiltersSheetState extends State<FiltersSheet> {
             label: 'Max distance',
             child: Slider(
               key: const Key('sheet-distance'),
-              value: _draft.maxDistanceMiles,
-              min: 1,
-              max: 15,
-              divisions: 14,
-              semanticFormatterCallback: (v) => '${v.round()} miles',
-              onChanged: (v) => _edit(_draft.copyWith(maxDistanceMiles: v)),
+              value: _draft.maxDistance,
+              min: launchMarket.minDistance,
+              max: launchMarket.maxDistance,
+              divisions: launchMarket.distanceDivisions,
+              semanticFormatterCallback: (v) =>
+                  spokenDistanceValue(v.roundToDouble()),
+              onChanged: (v) => _edit(_draft.copyWith(maxDistance: v)),
             ),
           ),
         ],
@@ -387,11 +387,12 @@ class _FiltersSheetState extends State<FiltersSheet> {
   String _priceLabel(double v) {
     if (v == 0) return 'Free only';
     if (v == FilterOptions.defaultPrice) return 'Any price';
-    return 'Up to \$${v.round()}';
+    return 'Up to '
+        '${formatMoney(v.roundToDouble(), currency: _draft.currency)}';
   }
 
   Widget _price(BuildContext context) {
-    final price = _draft.maxPriceDollars;
+    final price = _draft.maxPrice;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.x5),
       child: Column(
@@ -409,10 +410,10 @@ class _FiltersSheetState extends State<FiltersSheet> {
               key: const Key('sheet-price'),
               value: price,
               min: 0,
-              max: 120,
-              divisions: 24,
+              max: launchMarket.maxPrice,
+              divisions: launchMarket.priceDivisions,
               semanticFormatterCallback: _priceLabel,
-              onChanged: (v) => _edit(_draft.copyWith(maxPriceDollars: v)),
+              onChanged: (v) => _edit(_draft.copyWith(maxPrice: v)),
             ),
           ),
           Row(
@@ -428,7 +429,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                     on: price == _presets[i].$2,
                     onTap: () => _edit(
                       _draft.copyWith(
-                        maxPriceDollars: price == _presets[i].$2
+                        maxPrice: price == _presets[i].$2
                             ? FilterOptions.defaultPrice
                             : _presets[i].$2,
                       ),

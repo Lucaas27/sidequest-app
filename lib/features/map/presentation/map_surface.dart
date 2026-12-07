@@ -2,22 +2,24 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market.dart';
+import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
-import '../../discovery/presentation/activity_format.dart';
 
 /// Google Maps key, supplied at build time with
 /// `--dart-define=MAPS_API_KEY=...`. It is never committed. Empty means the
 /// app draws [FallbackMapSurface] instead of loading Google tiles.
 const String mapsApiKey = String.fromEnvironment('MAPS_API_KEY');
 
-/// Price label on a pin: "Free" or "$42", or null when the price is unknown.
+/// Price label on a pin: "Free" or "£42", or null when the price is unknown.
+/// Same format as the price line, so a pin and its card agree.
 String? pinLabel(Activity a) {
   final from = a.price.from;
   if (a.price.isFree) return 'Free';
   if (from == null) return null;
-  return formatAmount(from.roundToDouble(), a.price.currency);
+  return formatMoney(from, currency: a.price.currency);
 }
 
 /// Builds the map behind the pins. Tests and the key-less app use the
@@ -104,7 +106,7 @@ class FallbackMapSurface extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Semantics(
-                label: 'Map of San Francisco neighbourhoods',
+                label: 'Map of ${launchMarket.city} neighbourhoods',
                 child: CustomPaint(
                   painter: _GridPainter(
                     background: scheme.surfaceContainer,

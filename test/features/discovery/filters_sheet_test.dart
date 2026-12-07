@@ -44,6 +44,16 @@ Future<void> setSlider(WidgetTester tester, String key, double v) async {
   await tester.pumpAndSettle();
 }
 
+/// What a screen reader announces for a slider: the value on its child node.
+String? speechOf(WidgetTester tester, String key) {
+  String? speech;
+  tester.getSemantics(find.byKey(Key(key))).visitChildren((node) {
+    speech ??= node.value.isEmpty ? null : node.value;
+    return true;
+  });
+  return speech;
+}
+
 Future<void> apply(WidgetTester tester) => tapKey(tester, 'sheet-apply');
 
 const pottery = 'Wheel-throwing pottery class';
@@ -72,7 +82,7 @@ void main() {
     await pumpFeed(tester);
     await openSheet(tester);
     expect(find.text('Any price'), findsOneWidget);
-    expect(find.text('Up to \$120'), findsNothing);
+    expect(find.text('Up to £120'), findsNothing);
     final handle = tester.ensureSemantics();
     expect(find.bySemanticsLabel(RegExp('Any price')), findsWidgets);
     handle.dispose();
@@ -88,7 +98,7 @@ void main() {
     await setSlider(tester, 'sheet-distance', 2);
     expect(find.text('Show 2 spots'), findsOneWidget);
     await setSlider(tester, 'sheet-distance', 1);
-    expect(find.text('Show 1 spot'), findsOneWidget);
+    expect(find.text('Show 0 spots'), findsOneWidget);
   });
 
   testWidgets('apply updates chips, count and cards', (tester) async {
@@ -96,22 +106,22 @@ void main() {
     await openSheet(tester);
     await tapKey(tester, 'sheet-Creative');
     await setSlider(tester, 'sheet-price', 45);
-    expect(find.text('Up to \$45'), findsOneWidget);
+    expect(find.text('Up to £45'), findsOneWidget);
     await apply(tester);
 
     expect(find.text('Filters'), findsNothing);
-    expect(find.byKey(const Key('summary-Under \$45')), findsOneWidget);
+    expect(find.byKey(const Key('summary-Under £45')), findsOneWidget);
     expect(find.byKey(const Key('summary-Creative')), findsOneWidget);
     expect(find.text('2 spots'), findsOneWidget);
     expect(find.text(pottery), findsOneWidget);
     expect(find.text(bar), findsOneWidget);
     expect(find.text('Sunrise lake kayak paddle'), findsNothing);
-    expect(find.text('San Francisco · Under \$45 · Creative'), findsOneWidget);
+    expect(find.text('London · Under £45 · Creative'), findsOneWidget);
   });
 
   testWidgets('default search text is unchanged', (tester) async {
     await pumpFeed(tester);
-    expect(find.text('San Francisco · Under \$50 · Any mood'), findsOneWidget);
+    expect(find.text('London · Under £50 · Any mood'), findsOneWidget);
   });
 
   testWidgets('close and swipe discard edits', (tester) async {
@@ -161,12 +171,12 @@ void main() {
 
   testWidgets('summary chip removes only its filter', (tester) async {
     final filters = FilterController()
-      ..apply(const FilterState(maxDistanceMiles: 2, moods: {'Creative'}));
+      ..apply(const FilterState(maxDistance: 2, moods: {'Creative'}));
     await pumpFeed(tester, filters: filters);
     expect(find.text('2 spots'), findsOneWidget);
 
-    await tapKey(tester, 'summary-Within 2 mi');
-    expect(find.byKey(const Key('summary-Within 2 mi')), findsNothing);
+    await tapKey(tester, 'summary-Within 2 km');
+    expect(find.byKey(const Key('summary-Within 2 km')), findsNothing);
     expect(find.byKey(const Key('summary-Creative')), findsOneWidget);
     expect(filters.state.moods, {'Creative'});
     expect(find.text('2 spots'), findsOneWidget);
@@ -191,7 +201,7 @@ void main() {
       expect(find.byKey(Key('summary-$l')), findsOneWidget);
     }
     expect(
-      find.text('San Francisco · Under \$50 · Cozy night, Solo friendly'),
+      find.text('London · Under £50 · Cozy night, Solo friendly'),
       findsOneWidget,
     );
 
@@ -208,10 +218,10 @@ void main() {
     await openSheet(tester);
     await setSlider(tester, 'sheet-distance', 3);
     await apply(tester);
-    expect(find.byKey(const Key('summary-Within 3 mi')), findsOneWidget);
+    expect(find.byKey(const Key('summary-Within 3 km')), findsOneWidget);
 
     await openSheet(tester);
-    expect(find.text('3 mi'), findsOneWidget);
+    expect(find.text('3 km'), findsOneWidget);
     expect(
       tester.widget<Slider>(find.byKey(const Key('sheet-distance'))).value,
       3,
@@ -236,16 +246,16 @@ void main() {
                 as BoxDecoration)
             .color;
 
-    await tapKey(tester, 'price-\$\$');
-    expect(find.text('Up to \$50'), findsOneWidget);
-    expect(fill('price-\$\$'), scheme.onSurface);
-    expect(fill('price-\$'), scheme.surfaceContainerLowest);
+    await tapKey(tester, 'price-££');
+    expect(find.text('Up to £50'), findsOneWidget);
+    expect(fill('price-££'), scheme.onSurface);
+    expect(fill('price-£'), scheme.surfaceContainerLowest);
     await tapKey(tester, 'price-Free');
     expect(find.text('Free only'), findsOneWidget);
     expect(find.text('Show 0 spots'), findsOneWidget);
     await apply(tester);
     expect(find.byKey(const Key('summary-Free only')), findsOneWidget);
-    expect(find.text('San Francisco · Free only · Any mood'), findsOneWidget);
+    expect(find.text('London · Free only · Any mood'), findsOneWidget);
 
     await openSheet(tester);
     await tapKey(tester, 'price-Free');
@@ -267,7 +277,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4 spots'), findsOneWidget);
     expect(find.byKey(const Key('summary-Outdoors')), findsNothing);
-    expect(find.byKey(const Key('summary-Within 1 mi')), findsNothing);
+    expect(find.byKey(const Key('summary-Within 1 km')), findsNothing);
   });
 
   testWidgets('controls expose semantics labels', (tester) async {
@@ -287,6 +297,21 @@ void main() {
     ]) {
       expect(find.bySemanticsLabel(l), findsWidgets, reason: l);
     }
+    semantics.dispose();
+  });
+
+  testWidgets('distance and price sliders speak the units they show', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpFeed(tester);
+    await openSheet(tester);
+    await setSlider(tester, 'sheet-distance', 7);
+    expect(find.text('7 km'), findsOneWidget);
+    expect(speechOf(tester, 'sheet-distance'), '7 kilometres');
+    await setSlider(tester, 'sheet-price', 45);
+    expect(find.text('Up to £45'), findsOneWidget);
+    expect(speechOf(tester, 'sheet-price'), 'Up to £45');
     semantics.dispose();
   });
 

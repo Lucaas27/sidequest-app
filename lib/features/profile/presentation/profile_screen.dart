@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
@@ -213,15 +214,10 @@ class ProfileScreen extends StatelessWidget {
 List<(String, bool)> _defaultPills(FilterState f) => [
   for (final m in FilterOptions.moods)
     if (f.moods.contains(m)) (m, true),
-  if (f.maxPriceDollars < FilterOptions.defaultPrice)
-    (
-      f.maxPriceDollars == 0
-          ? 'Free only'
-          : 'Under \$${f.maxPriceDollars.round()}',
-      false,
-    ),
-  if (f.maxDistanceMiles < FilterOptions.defaultDistance)
-    ('Within ${f.maxDistanceMiles.round()} mi', false),
+  if (f.maxPrice < FilterOptions.defaultPrice)
+    (budgetLabel(f.maxPrice, currency: f.currency), false),
+  if (f.maxDistance < FilterOptions.defaultDistance)
+    ('Within ${formatDistanceValue(f.maxDistance.roundToDouble())}', false),
 ];
 
 class _EmptyNote extends StatelessWidget {

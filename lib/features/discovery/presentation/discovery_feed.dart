@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
+import '../../../core/market/market.dart';
+import '../../../core/market/market_format.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
@@ -101,13 +103,13 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 
   /// One summary chip per active dimension: label and the state without it.
   List<(String, FilterState)> _summary(FilterState f) => [
-    if (f.maxDistanceMiles < FilterOptions.defaultDistance)
+    if (f.maxDistance < FilterOptions.defaultDistance)
       (
-        'Within ${f.maxDistanceMiles.round()} mi',
-        f.copyWith(maxDistanceMiles: FilterOptions.defaultDistance),
+        'Within ${formatDistanceValue(f.maxDistance.roundToDouble())}',
+        f.copyWith(maxDistance: FilterOptions.defaultDistance),
       ),
-    if (f.maxPriceDollars < FilterOptions.defaultPrice)
-      (_budget(f), f.copyWith(maxPriceDollars: FilterOptions.defaultPrice)),
+    if (f.maxPrice < FilterOptions.defaultPrice)
+      (_budget(f), f.copyWith(maxPrice: FilterOptions.defaultPrice)),
     for (final m in FilterOptions.moods)
       if (f.moods.contains(m)) (m, f.copyWith(moods: {...f.moods}..remove(m))),
     for (final n in FilterOptions.neighbourhoods)
@@ -116,20 +118,20 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     if (f.when != null) (f.when!, f.copyWith(when: () => null)),
   ];
 
-  String _budget(FilterState f) => f.maxPriceDollars == 0
-      ? 'Free only'
-      : 'Under \$${f.maxPriceDollars.round()}';
+  String _budget(FilterState f) =>
+      budgetLabel(f.maxPrice, currency: f.currency);
 
   String _searchText(FilterState f) {
-    // Unfiltered text keeps "Under $50" although the price limit is open.
-    final budget = f.maxPriceDollars < FilterOptions.defaultPrice
+    // Unfiltered text keeps a "Under £50" budget although the price limit is
+    // open.
+    final budget = f.maxPrice < FilterOptions.defaultPrice
         ? _budget(f)
-        : 'Under \$50';
+        : budgetLabel(50, currency: f.currency);
     final moods = [
       for (final m in FilterOptions.moods)
         if (f.moods.contains(m)) m,
     ];
-    return 'San Francisco · $budget · '
+    return '${launchMarket.city} · $budget · '
         '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
   }
 

@@ -70,7 +70,7 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.textContaining('No defaults yet'), findsOneWidget);
-    for (final t in ['Alex Rivera', 'Wheel-Throwing & Wine', 'Within 3 mi']) {
+    for (final t in ['Alex Rivera', 'Wheel-Throwing & Wine', 'Within 3 km']) {
       expect(find.text(t), findsNothing, reason: t);
     }
   });
@@ -132,15 +132,15 @@ void main() {
     tester,
   ) async {
     await VibeDefaultsController().save(
-      const FilterState(moods: {'Outdoors'}, maxPriceDollars: 50),
+      const FilterState(moods: {'Outdoors'}, maxPrice: 50),
     );
     await pumpShell(tester);
 
     expect(find.byKey(const Key('summary-Outdoors')), findsOneWidget);
-    expect(find.byKey(const Key('summary-Under \$50')), findsOneWidget);
+    expect(find.byKey(const Key('summary-Under £50')), findsOneWidget);
     await openTab(tester, 'Profile');
     expect(find.text('Outdoors'), findsOneWidget);
-    expect(find.text('Under \$50'), findsOneWidget);
+    expect(find.text('Under £50'), findsOneWidget);
   });
 
   testWidgets('Edit opens the Filters sheet in defaults mode and saves', (
@@ -154,13 +154,13 @@ void main() {
     expect(find.text('Save defaults'), findsOneWidget);
     expect(find.text('When'), findsNothing);
     await tester.tap(find.byKey(const Key('sheet-Creative')));
-    await tester.tap(find.byKey(const Key('price-\$\$')));
+    await tester.tap(find.byKey(const Key('price-££')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save defaults'));
     await tester.pumpAndSettle();
 
     expect(find.text('Creative'), findsOneWidget);
-    expect(find.text('Under \$50'), findsOneWidget);
+    expect(find.text('Under £50'), findsOneWidget);
     expect(find.textContaining('No defaults yet'), findsNothing);
   });
 
@@ -176,7 +176,9 @@ void main() {
     final id = (card.first.evaluate().single.widget.key! as ValueKey).value
         .toString()
         .substring(5);
-    await tester.tap(card.first);
+    // The Map pill covers the middle of the first card at this size, so tap
+    // the photo near its top edge.
+    await tester.tapAt(tester.getTopLeft(card.first) + const Offset(100, 80));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();

@@ -51,9 +51,9 @@ void main() {
     );
 
     expect(find.text('Bare minimum walk'), findsOneWidget);
-    expect(find.text('1.5 mi · Old Town'), findsOneWidget);
+    expect(find.text('1.5 km · Old Town'), findsOneWidget);
     expect(find.textContaining('Up to'), findsNothing);
-    expect(find.textContaining(r'$'), findsNothing);
+    expect(find.textContaining(r'£'), findsNothing);
     _expectNoEmptyFacts(tester);
   });
 
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Hosted by Town Walks'), findsOneWidget);
     expect(find.textContaining('Included'), findsNothing);
     expect(find.textContaining("What's included"), findsNothing);
-    expect(find.textContaining(r'$'), findsNothing);
+    expect(find.textContaining(r'£'), findsNothing);
     _expectNoEmptyFacts(tester);
   });
 
@@ -73,7 +73,7 @@ void main() {
     await _pump(tester, Scaffold(body: SavedSpotsScreen(saved: saved)));
 
     expect(find.byKey(const Key('saved-card-bare')), findsOneWidget);
-    expect(find.textContaining(r'$'), findsNothing);
+    expect(find.textContaining(r'£'), findsNothing);
     _expectNoEmptyFacts(tester);
   });
 
@@ -92,7 +92,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('selectedCard')),
-        matching: find.textContaining(r'$'),
+        matching: find.textContaining(r'£'),
       ),
       findsNothing,
     );

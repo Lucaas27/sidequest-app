@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -448,7 +449,8 @@ class _Body extends StatelessWidget {
         Text(activity.title, style: textTheme.displayMedium),
         const SizedBox(height: AppSpacing.x1),
         Text(
-          '${activity.neighbourhood} · ${activity.distanceMiles} mi away',
+          '${activity.neighbourhood} · '
+          '${formatDistance(activity.distanceKm)} away',
           style: muted,
         ),
         const SizedBox(height: AppSpacing.x6),

@@ -28,12 +28,12 @@ void main() {
           ]) {
             for (final hoods in [
               <String>{},
-              {'Mission District'},
-              {'Hayes Valley', 'Crissy Field'},
+              {'Shoreditch'},
+              {'Soho', 'Hackney'},
             ]) {
               final filter = FilterState(
-                maxDistanceMiles: distance.toDouble(),
-                maxPriceDollars: price.toDouble(),
+                maxDistance: distance.toDouble(),
+                maxPrice: price.toDouble(),
                 moods: moods,
                 neighbourhoods: hoods,
               );
@@ -65,7 +65,7 @@ void main() {
           a.id,
       ];
       expect(await ids('POTTERY'), ['pottery-wheel']);
-      expect(await ids('  hayes  '), ['listening-bar']);
+      expect(await ids('  soho  '), ['listening-bar']);
       expect(await ids('outdoors'), ['lake-kayak']);
       expect(await ids('zzz'), isEmpty);
       expect(await ids('   '), hasLength(4));
@@ -81,7 +81,7 @@ void main() {
       neighbourhood: 'Soho',
       latitude: 51.5,
       longitude: -0.13,
-      distanceMiles: 1,
+      distanceKm: 1,
       rating: 4,
       hostName: 'Venue',
       hostUrl: 'https://example.com',
@@ -124,7 +124,7 @@ void main() {
         neighbourhood: 'X',
         latitude: 0,
         longitude: 0,
-        distanceMiles: 1,
+        distanceKm: 1,
         rating: 4,
         hostName: 'H',
         hostUrl: 'https://example.com',
@@ -145,9 +145,15 @@ void main() {
   });
 
   test('price rules: free and unknown fit any budget, ranges use from', () {
-    expect(const ActivityPrice.free().withinBudget(0), isTrue);
-    expect(const ActivityPrice.unknown().withinBudget(0), isTrue);
-    expect(const ActivityPrice(from: 20, to: 90).withinBudget(20), isTrue);
-    expect(const ActivityPrice(from: 20, to: 90).withinBudget(19), isFalse);
+    expect(const ActivityPrice.free().withinBudget(0, 'GBP'), isTrue);
+    expect(const ActivityPrice.unknown().withinBudget(0, 'GBP'), isTrue);
+    expect(
+      const ActivityPrice(from: 20, to: 90).withinBudget(20, 'GBP'),
+      isTrue,
+    );
+    expect(
+      const ActivityPrice(from: 20, to: 90).withinBudget(19, 'GBP'),
+      isFalse,
+    );
   });
 }

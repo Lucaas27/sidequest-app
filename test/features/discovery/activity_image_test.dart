@@ -13,7 +13,7 @@ Activity _with({String? url, String? asset}) => Activity(
   neighbourhood: 'N',
   latitude: 0,
   longitude: 0,
-  distanceMiles: 1,
+  distanceKm: 1,
   rating: 4,
   hostName: 'H',
   hostUrl: 'https://example.com',
@@ -54,12 +54,12 @@ void main() {
 
   test('price formatting', () {
     String? line(ActivityPrice p) => formatPriceLine(_withPrice(p));
-    expect(line(const ActivityPrice(from: 42)), r'$42 / person');
+    expect(line(const ActivityPrice(from: 42)), r'£42 / person');
     expect(
       line(const ActivityPrice(from: 12.5, currency: 'GBP')),
       '£12.50 / person',
     );
-    expect(line(const ActivityPrice(from: 20, to: 60)), r'$20-$60 / person');
+    expect(line(const ActivityPrice(from: 20, to: 60)), r'£20-£60 / person');
     expect(line(const ActivityPrice.free()), 'Free');
     expect(line(const ActivityPrice.unknown()), isNull);
   });
@@ -72,7 +72,7 @@ Activity _withPrice(ActivityPrice p) => Activity(
   neighbourhood: 'N',
   latitude: 0,
   longitude: 0,
-  distanceMiles: 1,
+  distanceKm: 1,
   rating: 4,
   hostName: 'H',
   hostUrl: 'https://example.com',

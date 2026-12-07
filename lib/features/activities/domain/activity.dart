@@ -1,3 +1,5 @@
+import '../../../core/market/market.dart';
+
 /// What kind of listing an [Activity] is.
 enum ActivityKind { experience, event, place }
 
@@ -17,10 +19,10 @@ class ActivityPrice {
   const ActivityPrice({
     required double this.from,
     this.to,
-    this.currency = 'USD',
+    this.currency = launchCurrency,
   }) : _kind = _PriceKind.range;
 
-  const ActivityPrice.free({this.currency = 'USD'})
+  const ActivityPrice.free({this.currency = launchCurrency})
     : _kind = _PriceKind.free,
       from = null,
       to = null;
@@ -29,7 +31,7 @@ class ActivityPrice {
     : _kind = _PriceKind.unknown,
       from = null,
       to = null,
-      currency = 'USD';
+      currency = launchCurrency;
 
   final _PriceKind _kind;
 
@@ -45,10 +47,12 @@ class ActivityPrice {
   bool get isFree => _kind == _PriceKind.free;
   bool get isUnknown => _kind == _PriceKind.unknown;
 
-  /// Whether the activity fits [maxPrice]. An unknown price is never ruled
-  /// out, as nothing says it costs too much.
-  bool withinBudget(double maxPrice) => switch (_kind) {
-    _PriceKind.range => from! <= maxPrice,
+  /// Whether the activity fits a budget of [maxPrice] in [budgetCurrency].
+  /// An unknown price is never ruled out, as nothing says it costs too much.
+  /// A price in another currency is not ruled out either: no exchange rate
+  /// is known, so the two amounts cannot be compared.
+  bool withinBudget(double maxPrice, String budgetCurrency) => switch (_kind) {
+    _PriceKind.range => currency != budgetCurrency || from! <= maxPrice,
     _PriceKind.free || _PriceKind.unknown => true,
   };
 }
@@ -126,7 +130,7 @@ class Activity {
     required this.neighbourhood,
     required this.latitude,
     required this.longitude,
-    required this.distanceMiles,
+    required this.distanceKm,
     required this.rating,
     required this.hostName,
     required this.hostUrl,
@@ -175,7 +179,9 @@ class Activity {
   /// gives one.
   final double latitude;
   final double longitude;
-  final double distanceMiles;
+
+  /// Distance from the search point, in kilometres.
+  final double distanceKm;
   final ActivityPrice price;
   final Duration? duration;
   final int? groupSize;

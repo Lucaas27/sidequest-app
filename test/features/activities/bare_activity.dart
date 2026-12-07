@@ -10,7 +10,7 @@ const bareActivity = Activity(
   neighbourhood: 'Old Town',
   latitude: 37.77,
   longitude: -122.42,
-  distanceMiles: 1.5,
+  distanceKm: 1.5,
   rating: 4.2,
   hostName: 'Town Walks',
   hostUrl: 'https://example.com/walks',
