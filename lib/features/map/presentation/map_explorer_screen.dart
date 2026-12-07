@@ -8,6 +8,7 @@ import '../../activities/domain/activity.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
+import '../../profile/application/recently_viewed_controller.dart';
 import '../../discovery/presentation/activity_format.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../discovery/presentation/feed_chip.dart';
@@ -35,6 +36,7 @@ class MapExplorerScreen extends StatefulWidget {
     required this.repository,
     required this.filters,
     required this.saved,
+    this.recent,
     this.surfaceBuilder = defaultMapSurface,
     super.key,
   });
@@ -42,6 +44,7 @@ class MapExplorerScreen extends StatefulWidget {
   final ActivityRepository repository;
   final FilterController filters;
   final SavedController saved;
+  final RecentlyViewedController? recent;
   final MapSurfaceBuilder surfaceBuilder;
 
   @override
@@ -169,6 +172,7 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                               selected!,
                               widget.saved,
                               repository: widget.repository,
+                              recent: widget.recent,
                             ),
                           ),
                         ],

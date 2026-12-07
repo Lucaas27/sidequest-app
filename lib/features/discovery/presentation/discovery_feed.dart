@@ -11,6 +11,7 @@ import '../application/saved_controller.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
 import 'feed_chip.dart';
+import '../../profile/application/recently_viewed_controller.dart';
 import 'filters_sheet.dart';
 
 class _Category {
@@ -43,6 +44,7 @@ class DiscoveryFeed extends StatefulWidget {
     this.repository = const SampleActivityRepository(),
     this.filters,
     this.saved,
+    this.recent,
     super.key,
   });
 
@@ -53,6 +55,9 @@ class DiscoveryFeed extends StatefulWidget {
 
   /// Shared saved activities. The feed owns its own when none is given.
   final SavedController? saved;
+
+  /// Records the activities opened from the feed.
+  final RecentlyViewedController? recent;
 
   @override
   State<DiscoveryFeed> createState() => _DiscoveryFeedState();
@@ -153,8 +158,13 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
           bottom: AppSpacing.pageMargin,
           child: Center(
             child: _MapPill(
-              onTap: () =>
-                  openMap(context, _filters, widget.repository, _saved),
+              onTap: () => openMap(
+                context,
+                _filters,
+                widget.repository,
+                _saved,
+                recent: widget.recent,
+              ),
             ),
           ),
         ),
@@ -270,6 +280,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                     a,
                     _saved,
                     repository: widget.repository,
+                    recent: widget.recent,
                   ),
                   onToggleFavourite: () => _saved.toggle(a),
                 ),
