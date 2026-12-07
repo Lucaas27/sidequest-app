@@ -37,6 +37,7 @@ class ActivityDetailScreen extends StatefulWidget {
 
 class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   int _selectedSlot = 0;
+  DateTime? _selectedDay;
   SavedController? _ownSaved;
   late Activity _activity = widget.activity;
   bool _noLongerListed = false;
@@ -57,6 +58,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
       _activity = widget.activity;
       _noLongerListed = false;
       _selectedSlot = 0;
+      _selectedDay = null;
       _refresh();
     }
   }
@@ -117,10 +119,15 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     final activity = _activity;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final slots = activity.timeSlots;
-    final barLine = slots.isEmpty
+    final days = slotDays(activity.timeSlots);
+    final day = days.contains(_selectedDay) ? _selectedDay : days.firstOrNull;
+    final visible = visibleSlotIndices(activity.timeSlots, day);
+    final slot = visible.contains(_selectedSlot)
+        ? _selectedSlot
+        : visible.firstOrNull;
+    final barLine = slot == null
         ? activity.hostName
-        : slots[_selectedSlot].timeLabel;
+        : slotLabel(context, activity.timeSlots[slot], withDate: true);
     return Scaffold(
       body: Align(
         alignment: Alignment.topCenter,
@@ -154,7 +161,14 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                         padding: const EdgeInsets.all(AppSpacing.pageMargin),
                         child: _Body(
                           activity: activity,
-                          selectedSlot: _selectedSlot,
+                          days: days,
+                          selectedDay: day,
+                          visibleSlots: visible,
+                          selectedSlot: slot,
+                          onSelectDay: (d) => setState(() {
+                            _selectedDay = d;
+                            _selectedSlot = -1;
+                          }),
                           onSelectSlot: (i) =>
                               setState(() => _selectedSlot = i),
                         ),
@@ -371,12 +385,25 @@ class _CircleButton extends StatelessWidget {
 class _Body extends StatelessWidget {
   const _Body({
     required this.activity,
+    required this.days,
+    required this.selectedDay,
+    required this.visibleSlots,
     required this.selectedSlot,
+    required this.onSelectDay,
     required this.onSelectSlot,
   });
 
   final Activity activity;
-  final int selectedSlot;
+
+  /// The dates that have time slots, earliest first. Empty when no slot has a
+  /// date.
+  final List<DateTime> days;
+  final DateTime? selectedDay;
+
+  /// Indexes into [Activity.timeSlots] of the slots to show.
+  final List<int> visibleSlots;
+  final int? selectedSlot;
+  final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<int> onSelectSlot;
 
   @override
@@ -407,7 +434,7 @@ class _Body extends StatelessWidget {
                   vertical: AppSpacing.x1,
                 ),
                 child: Text(
-                  activity.category,
+                  categoryLabel(activity),
                   style: textTheme.labelMedium?.copyWith(
                     color: scheme.onSecondaryContainer,
                   ),
@@ -461,9 +488,48 @@ class _Body extends StatelessWidget {
               ),
             ),
         ],
+        if (activity.kind == ActivityKind.place &&
+            (activity.openingHours?.periods.isNotEmpty ?? false)) ...[
+          const SizedBox(height: AppSpacing.x6),
+          Text('Opening hours', style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.x2),
+          for (var d = 1; d <= 7; d++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 56,
+                    child: Text(_weekdayName(context, d), style: muted),
+                  ),
+                  Expanded(
+                    child: Text(
+                      formatDayHours(context, activity.openingHours!, d),
+                      style: textTheme.bodyLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
         if (activity.timeSlots.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.x6),
           Text('Pick a time', style: textTheme.headlineMedium),
+          if (days.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.x4),
+            Wrap(
+              spacing: AppSpacing.x2,
+              runSpacing: AppSpacing.x2,
+              children: [
+                for (final d in days)
+                  _DateChip(
+                    label: formatDate(context, d),
+                    selected: d == selectedDay,
+                    onTap: () => onSelectDay(d),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.x4),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -472,7 +538,7 @@ class _Body extends StatelessWidget {
                 spacing: AppSpacing.x2,
                 runSpacing: AppSpacing.x2,
                 children: [
-                  for (var i = 0; i < activity.timeSlots.length; i++)
+                  for (final i in visibleSlots)
                     SizedBox(
                       width: tileWidth,
                       child: _SlotTile(
@@ -491,8 +557,52 @@ class _Body extends StatelessWidget {
   }
 }
 
-bool _hasFacts(Activity a) =>
-    a.duration != null || a.groupSize != null || a.skillLevel != null;
+bool _hasFacts(Activity a) => switch (a.kind) {
+  ActivityKind.event => a.startsAt != null || a.venue != null,
+  ActivityKind.place => a.openingHours != null,
+  ActivityKind.experience =>
+    a.duration != null || a.groupSize != null || a.skillLevel != null,
+};
+
+String _weekdayName(BuildContext context, int weekday) {
+  // 2024-01-01 was a Monday.
+  final date = DateTime(2024, 1, weekday);
+  return MaterialLocalizations.of(context)
+      .formatMediumDate(date)
+      .split(RegExp(r'[ ,]'))
+      .first;
+}
+
+/// The distinct local dates among [slots], earliest first.
+List<DateTime> slotDays(List<TimeSlot> slots) {
+  final days = <DateTime>{
+    for (final s in slots)
+      if (s.startsAt != null)
+        DateTime(
+          s.startsAt!.toLocal().year,
+          s.startsAt!.toLocal().month,
+          s.startsAt!.toLocal().day,
+        ),
+  };
+  return days.toList()..sort();
+}
+
+/// Indexes of the slots to show for [day]: those on it, and undated ones.
+List<int> visibleSlotIndices(List<TimeSlot> slots, DateTime? day) => [
+  for (var i = 0; i < slots.length; i++)
+    if (day == null ||
+        slots[i].startsAt == null ||
+        DateUtils.isSameDay(slots[i].startsAt!.toLocal(), day))
+      i,
+];
+
+/// The slot time in the device locale, or the provider's label when the slot
+/// has no date. [withDate] adds the date of a dated slot.
+String slotLabel(BuildContext context, TimeSlot slot, {bool withDate = false}) {
+  final at = slot.startsAt;
+  if (at == null) return slot.timeLabel;
+  return withDate ? formatDateTime(context, at) : formatTime(context, at);
+}
 
 class _FactsCard extends StatelessWidget {
   const _FactsCard({required this.activity});
@@ -506,6 +616,10 @@ class _FactsCard extends StatelessWidget {
     final duration = activity.duration;
     final groupSize = activity.groupSize;
     final skillLevel = activity.skillLevel;
+    final startsAt = activity.startsAt;
+    final endsAt = activity.endsAt;
+    final venue = activity.venue;
+    final openStatus = formatOpenStatus(context, activity, DateTime.now());
     Widget fact(IconData icon, String label, String value) => Expanded(
       child: Column(
         children: [
@@ -539,12 +653,34 @@ class _FactsCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (duration != null)
-              fact(LucideIcons.clock, 'Duration', formatDuration(duration)),
-            if (groupSize != null)
-              fact(LucideIcons.users, 'Group size', '$groupSize max'),
-            if (skillLevel != null)
-              fact(LucideIcons.chartNoAxesColumn, 'Skill level', skillLevel),
+            if (activity.kind == ActivityKind.event) ...[
+              if (startsAt != null) ...[
+                fact(
+                  LucideIcons.calendar,
+                  'Date',
+                  formatDate(context, startsAt),
+                ),
+                fact(
+                  LucideIcons.clock,
+                  'Time',
+                  endsAt == null
+                      ? formatTime(context, startsAt)
+                      : '${formatTime(context, startsAt)} - '
+                            '${formatTime(context, endsAt)}',
+                ),
+              ],
+              if (venue != null) fact(LucideIcons.mapPin, 'Venue', venue),
+            ] else if (activity.kind == ActivityKind.place) ...[
+              if (openStatus != null)
+                fact(LucideIcons.clock, 'Hours', openStatus),
+            ] else ...[
+              if (duration != null)
+                fact(LucideIcons.clock, 'Duration', formatDuration(duration)),
+              if (groupSize != null)
+                fact(LucideIcons.users, 'Group size', '$groupSize max'),
+              if (skillLevel != null)
+                fact(LucideIcons.chartNoAxesColumn, 'Skill level', skillLevel),
+            ],
           ],
         ),
       ),
@@ -661,14 +797,10 @@ class _SlotTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(slot.timeLabel, style: theme.textTheme.titleMedium),
-                  if (slot.startsAt != null)
-                    Text(
-                      formatDate(slot.startsAt!),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
+                  Text(
+                    slotLabel(context, slot),
+                    style: theme.textTheme.titleMedium,
+                  ),
                   if (slot.spotsLeft != null)
                     Text(
                       '${slot.spotsLeft} spots left',
@@ -677,6 +809,63 @@ class _SlotTile extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DateChip extends StatelessWidget {
+  const _DateChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: label,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? scheme.primary : scheme.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(AppRadii.full),
+              border: Border.all(
+                color: selected ? scheme.primary : scheme.outlineVariant,
+              ),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.x4,
+                  vertical: AppSpacing.x2,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: selected ? scheme.onPrimary : scheme.onSurface,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

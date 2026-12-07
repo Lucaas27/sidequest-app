@@ -64,6 +64,58 @@ class TimeSlot {
   final DateTime? startsAt;
 }
 
+/// One opening interval of a place on a weekday. Minutes count from midnight
+/// of that weekday; [closesAtMinutes] above 1440 means it closes after midnight.
+class OpeningPeriod {
+  const OpeningPeriod({
+    required this.weekday,
+    required this.opensAtMinutes,
+    required this.closesAtMinutes,
+  });
+
+  /// 1 for Monday to 7 for Sunday, as [DateTime.weekday].
+  final int weekday;
+  final int opensAtMinutes;
+  final int closesAtMinutes;
+}
+
+/// Whether a place is open at a moment, and when it closes if it is.
+class OpenStatus {
+  const OpenStatus.open({required int this.closesAtMinutes}) : isOpen = true;
+  const OpenStatus.closed() : isOpen = false, closesAtMinutes = null;
+
+  final bool isOpen;
+
+  /// Minutes from midnight (0-1439) at which an open place closes.
+  final int? closesAtMinutes;
+}
+
+/// The weekly opening hours of a place.
+class OpeningHours {
+  const OpeningHours(this.periods);
+
+  final List<OpeningPeriod> periods;
+
+  /// The status at [now], in the device time zone.
+  OpenStatus statusAt(DateTime now) {
+    final minute = now.hour * 60 + now.minute;
+    final yesterday = now.weekday == 1 ? 7 : now.weekday - 1;
+    for (final p in periods) {
+      if (p.weekday == now.weekday &&
+          minute >= p.opensAtMinutes &&
+          minute < p.closesAtMinutes) {
+        return OpenStatus.open(closesAtMinutes: p.closesAtMinutes % 1440);
+      }
+      if (p.weekday == yesterday &&
+          p.closesAtMinutes > 1440 &&
+          minute < p.closesAtMinutes - 1440) {
+        return OpenStatus.open(closesAtMinutes: p.closesAtMinutes - 1440);
+      }
+    }
+    return const OpenStatus.closed();
+  }
+}
+
 /// An activity listed in Sidequest, from any provider. Facts a provider does
 /// not supply are null, and the screens hide them.
 class Activity {
@@ -83,6 +135,8 @@ class Activity {
     this.source,
     this.startsAt,
     this.endsAt,
+    this.venue,
+    this.openingHours,
     this.price = const ActivityPrice.unknown(),
     this.duration,
     this.groupSize,
@@ -109,6 +163,13 @@ class Activity {
   /// Start and end of an event, or null.
   final DateTime? startsAt;
   final DateTime? endsAt;
+
+  /// Where an event happens, for example "Fort Mason Center". Null when not
+  /// known.
+  final String? venue;
+
+  /// Weekly hours of a place. Null when the provider gives none.
+  final OpeningHours? openingHours;
 
   /// Approximate centre of the neighbourhood, or the venue when a provider
   /// gives one.

@@ -2,12 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+import 'package:sidequest/features/activities/domain/activity.dart';
 
 void main() {
   const repository = SampleActivityRepository();
 
-  test('returns at least four valid activities', () async {
-    final activities = await repository.getActivities();
+  test('returns at least four valid experiences', () async {
+    final activities = [
+      for (final a in await repository.getActivities())
+        if (a.kind == ActivityKind.experience) a,
+    ];
 
     expect(activities.length, greaterThanOrEqualTo(4));
     expect(activities.map((a) => a.id).toSet().length, activities.length);
@@ -39,5 +43,16 @@ void main() {
 
     expect((await repository.getActivity(first.id))?.id, first.id);
     expect(await repository.getActivity('nope'), isNull);
+  });
+
+  test('has one event and one place, so every kind is visible', () async {
+    final all = await repository.getActivities();
+    final event = all.singleWhere((a) => a.kind == ActivityKind.event);
+    final place = all.singleWhere((a) => a.kind == ActivityKind.place);
+
+    expect(event.startsAt, isNotNull);
+    expect(event.venue, isNotNull);
+    expect(event.startsAt!.isAfter(DateTime.now()), isTrue);
+    expect(place.openingHours, isNotNull);
   });
 }

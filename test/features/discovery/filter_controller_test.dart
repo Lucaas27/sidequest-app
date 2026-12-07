@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
+
+import '../activities/experience_samples.dart';
+
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
 
@@ -7,7 +9,7 @@ void main() {
   late List<Activity> all;
 
   setUp(() async {
-    all = await const SampleActivityRepository().getActivities();
+    all = await const ExperienceSampleRepository().getActivities();
   });
 
   List<String> ids(FilterState f) => [
