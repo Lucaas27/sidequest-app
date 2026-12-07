@@ -108,19 +108,17 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
     }
     selected ??= visible.isEmpty ? null : visible.first;
     final selectedId = selected?.id;
-    return Column(
-      children: [
-        _Header(
-          text: _searchText(widget.filters.state),
-          mood: _mood,
-          onMood: (i) => setState(() => _mood = i),
-        ),
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.maxColumnWidth,
-              ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSpacing.maxColumnWidth),
+        child: Column(
+          children: [
+            _Header(
+              text: _searchText(widget.filters.state),
+              mood: _mood,
+              onMood: (i) => setState(() => _mood = i),
+            ),
+            Expanded(
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -178,9 +176,9 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                 ],
               ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
