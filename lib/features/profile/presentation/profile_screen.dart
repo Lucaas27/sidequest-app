@@ -3,21 +3,33 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../activities/domain/activity.dart';
+import '../../discovery/application/filter_controller.dart';
+import '../../discovery/application/saved_controller.dart';
+import '../../discovery/presentation/activity_format.dart';
 import '../application/preferences_controller.dart';
+import '../application/recently_viewed_controller.dart';
+import '../application/vibe_defaults_controller.dart';
 
-/// Profile tab: identity header, recent spot, vibe defaults and preferences.
-///
-/// The identity, Recently viewed card and vibe pills are sample content.
-/// Only the two preference rows react to taps.
+/// Profile tab: identity, recently viewed spots, vibe defaults and
+/// preferences, all from data stored on the device.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     required this.preferences,
-    required this.onEditQuiz,
+    required this.saved,
+    required this.recent,
+    required this.defaults,
+    required this.onOpenActivity,
+    required this.onEditDefaults,
     super.key,
   });
 
   final PreferencesController preferences;
-  final VoidCallback onEditQuiz;
+  final SavedController saved;
+  final RecentlyViewedController recent;
+  final VibeDefaultsController defaults;
+  final void Function(Activity activity) onOpenActivity;
+  final VoidCallback onEditDefaults;
 
   @override
   Widget build(BuildContext context) {
@@ -53,20 +65,24 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Alex Rivera', style: text.headlineLarge),
+                  Text('Guest', style: text.headlineLarge),
                   const SizedBox(height: 2),
                   Text(
-                    'Mission District · San Francisco',
+                    'Your spots stay on this device',
                     style: text.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    '12 spots visited · 3 saved',
-                    style: text.labelMedium?.copyWith(
-                      color: scheme.secondary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  ListenableBuilder(
+                    listenable: Listenable.merge([saved, recent]),
+                    builder: (context, _) => Text(
+                      '${recent.items.length} viewed · '
+                      '${saved.saved.length} saved',
+                      style: text.labelMedium?.copyWith(
+                        color: scheme.secondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ],
@@ -77,13 +93,37 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.x6),
         Text('Recently viewed', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),
-        const _RecentlyViewedCard(),
+        ListenableBuilder(
+          listenable: recent,
+          builder: (context, _) {
+            final items = recent.items;
+            if (items.isEmpty) {
+              return _EmptyNote(
+                'Spots you open show up here.',
+                color: scheme.onSurfaceVariant,
+              );
+            }
+            return Column(
+              children: [
+                for (final a in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.x2),
+                    child: _RecentlyViewedCard(
+                      key: Key('recent-${a.id}'),
+                      activity: a,
+                      onTap: () => onOpenActivity(a),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: AppSpacing.x6),
         Row(
           children: [
             Expanded(child: Text('Your vibe defaults', style: text.titleLarge)),
             InkWell(
-              onTap: onEditQuiz,
+              onTap: onEditDefaults,
               borderRadius: BorderRadius.circular(AppRadii.sm),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
@@ -91,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(left: AppSpacing.x2),
                   child: Center(
                     child: Text(
-                      'Edit quiz',
+                      'Edit',
                       style: text.labelLarge?.copyWith(color: scheme.primary),
                     ),
                   ),
@@ -101,15 +141,26 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.x2),
-        Wrap(
-          spacing: AppSpacing.x2,
-          runSpacing: AppSpacing.x2,
-          children: [
-            _Pill(label: 'Creative', selected: true),
-            _Pill(label: 'Outdoors', selected: true),
-            _Pill(label: 'Under \$50'),
-            _Pill(label: 'Within 3 mi'),
-          ],
+        ListenableBuilder(
+          listenable: defaults,
+          builder: (context, _) {
+            final pills = _defaultPills(defaults.state);
+            if (pills.isEmpty) {
+              return _EmptyNote(
+                'No defaults yet. Tap Edit to pick moods, budget and '
+                'distance.',
+                color: scheme.onSurfaceVariant,
+              );
+            }
+            return Wrap(
+              spacing: AppSpacing.x2,
+              runSpacing: AppSpacing.x2,
+              children: [
+                for (final (label, mood) in pills)
+                  _Pill(label: label, selected: mood),
+              ],
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.x6),
         Text('Preferences', style: text.titleLarge),
@@ -157,58 +208,97 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+/// The pills for the defaults that differ from "no limit", as (label,
+/// isMood).
+List<(String, bool)> _defaultPills(FilterState f) => [
+  for (final m in FilterOptions.moods)
+    if (f.moods.contains(m)) (m, true),
+  if (f.maxPriceDollars < FilterOptions.defaultPrice)
+    (
+      f.maxPriceDollars == 0
+          ? 'Free only'
+          : 'Under \$${f.maxPriceDollars.round()}',
+      false,
+    ),
+  if (f.maxDistanceMiles < FilterOptions.defaultDistance)
+    ('Within ${f.maxDistanceMiles.round()} mi', false),
+];
+
+class _EmptyNote extends StatelessWidget {
+  const _EmptyNote(this.message, {required this.color});
+
+  final String message;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
+    child: Text(
+      message,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+    ),
+  );
+}
+
 class _RecentlyViewedCard extends StatelessWidget {
-  const _RecentlyViewedCard();
+  const _RecentlyViewedCard({
+    required this.activity,
+    required this.onTap,
+    super.key,
+  });
+
+  final Activity activity;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final text = theme.textTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
-        border: Border.all(color: scheme.outlineVariant),
+    final price = formatPrice(activity);
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.x4),
-        child: Row(
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-              ),
-              child: const SizedBox.square(dimension: 64),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Creative · \$42',
-                    style: text.labelSmall?.copyWith(color: scheme.primary),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        [categoryLabel(activity), ?price].join(' · '),
+                        style: text.labelSmall?.copyWith(color: scheme.primary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(activity.title, style: text.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        cardMetaLine(context, activity, DateTime.now()),
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text('Wheel-Throwing & Wine', style: text.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Mission District · 0.6 mi',
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
             ),
-            Icon(
-              LucideIcons.chevronRight,
-              size: 20,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
+          ),
         ),
       ),
     );
