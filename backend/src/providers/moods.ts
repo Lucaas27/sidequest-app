@@ -6,16 +6,20 @@
 export interface MoodCategories {
   // Geoapify Places category ids (https://apidocs.geoapify.com/docs/places/#categories).
   geoapify: readonly string[];
+  // Viator tag ids (numeric, from Viator's tag taxonomy). Empty until those ids
+  // are confirmed on a live key run: the tag taxonomy is not in the public docs
+  // this repo was built from. A mood with no ids narrows nothing on Viator.
+  viator: readonly number[];
 }
 
 // An empty list means the mood does not narrow the category. "Solo friendly"
 // works like that, as it does in the app.
 export const MOOD_TABLE: Readonly<Record<string, MoodCategories>> = {
-  Creative: { geoapify: ['entertainment.culture'] },
-  Outdoors: { geoapify: ['leisure.park', 'natural', 'sport.climbing'] },
-  'Cozy night': { geoapify: ['catering.bar', 'catering.pub'] },
-  'Food & coffee': { geoapify: ['catering.cafe', 'catering.restaurant'] },
-  'Solo friendly': { geoapify: [] },
+  Creative: { geoapify: ['entertainment.culture'], viator: [] },
+  Outdoors: { geoapify: ['leisure.park', 'natural', 'sport.climbing'], viator: [] },
+  'Cozy night': { geoapify: ['catering.bar', 'catering.pub'], viator: [] },
+  'Food & coffee': { geoapify: ['catering.cafe', 'catering.restaurant'], viator: [] },
+  'Solo friendly': { geoapify: [], viator: [] },
 };
 
 // Used when the moods narrow nothing: the kinds of place the app is about.
@@ -53,4 +57,13 @@ export function ticketmasterSegmentsFor(moods: readonly string[]): string[] {
     for (const segment of TICKETMASTER_SEGMENTS[mood] ?? []) segments.add(segment);
   }
   return [...segments];
+}
+
+// The Viator tag ids the moods narrow to. Empty when the moods narrow nothing.
+export function viatorTagsFor(moods: readonly string[]): number[] {
+  const tags = new Set<number>();
+  for (const mood of moods) {
+    for (const tag of MOOD_TABLE[mood]?.viator ?? []) tags.add(tag);
+  }
+  return [...tags];
 }
