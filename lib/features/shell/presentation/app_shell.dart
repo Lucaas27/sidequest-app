@@ -89,8 +89,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (client == null ||
         _checking ||
         (_lastCheck != null &&
-            now.difference(_lastCheck!) < const Duration(hours: 1)))
+            now.difference(_lastCheck!) < const Duration(hours: 1))) {
       return;
+    }
     _checking = true;
     _lastCheck = now;
     try {
@@ -219,8 +220,9 @@ class UpdateRequiredScreen extends StatelessWidget {
   Future<void> _openStore() async {
     final raw = info.storeUrl;
     final uri = raw == null ? null : Uri.tryParse(raw);
-    if (uri != null && await canLaunchUrl(uri))
+    if (uri != null && await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   @override
@@ -284,8 +286,9 @@ class UpdateAvailableBanner extends StatelessWidget {
               final uri = info.storeUrl == null
                   ? null
                   : Uri.tryParse(info.storeUrl!);
-              if (uri != null && await canLaunchUrl(uri))
+              if (uri != null && await canLaunchUrl(uri)) {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
             },
             child: const Text('Update'),
           ),
