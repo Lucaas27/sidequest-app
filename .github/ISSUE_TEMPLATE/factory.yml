@@ -1,0 +1,36 @@
+name: Factory job
+description: Work for the software factory. It triages, builds and opens a PR.
+labels: ["factory"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Bug
+        - Feature
+        - Chore
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What should change
+      description: The problem or the outcome you want, and why. Not how to build it.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One per line, each something that can be checked. Verifying checks every one before the PR is merged.
+      placeholder: |
+        1. Exporting a report downloads a CSV with one row per order
+        2. Dates are in ISO 8601
+    validations:
+      required: true
+  - type: textarea
+    id: pointers
+    attributes:
+      label: Where to look (optional)
+      description: Files, pages, screenshots, links or earlier issues that help.
