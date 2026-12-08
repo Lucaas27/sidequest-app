@@ -8,6 +8,7 @@ import '../../activities/data/api_activity_repository.dart';
 import '../../../core/market/market.dart';
 import '../../../core/market/market_format.dart';
 import '../../activities/domain/activity.dart';
+import '../../activities/domain/activity_query.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
 import '../application/saved_controller.dart';
@@ -67,10 +68,101 @@ class DiscoveryFeed extends StatefulWidget {
 }
 
 class _DiscoveryFeedState extends State<DiscoveryFeed> {
-  late Future<List<Activity>> _activities = widget.repository.getActivities();
+  List<Activity>? _items;
+  Object? _error;
+  String? _cursor;
+  bool _loadingMore = false;
+  bool _moreFailed = false;
+  int _generation = 0;
 
-  void _retry() =>
-      setState(() => _activities = widget.repository.getActivities());
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<(List<Activity>, String?)> _fetchFirst() async {
+    final repo = widget.repository;
+    if (repo is PagedActivityRepository) {
+      final page = await repo.searchPage(const ActivityQuery());
+      return (page.items, page.cursor);
+    }
+    return (await repo.getActivities(), null);
+  }
+
+  /// Loads the first page. [replace] keeps the old list on screen meanwhile.
+  Future<void> _reload() async {
+    final gen = ++_generation;
+    try {
+      final (items, cursor) = await _fetchFirst();
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        _items = items;
+        _cursor = cursor;
+        _error = null;
+        _loadingMore = false;
+        _moreFailed = false;
+      });
+    } on Object catch (e) {
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        _error = e;
+        _loadingMore = false;
+      });
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _items = null;
+      _error = null;
+    });
+    _reload();
+  }
+
+  Future<void> _loadMore() async {
+    final repo = widget.repository;
+    final cursor = _cursor;
+    if (repo is! PagedActivityRepository || cursor == null || _loadingMore) {
+      return;
+    }
+    final gen = _generation;
+    setState(() {
+      _loadingMore = true;
+      _moreFailed = false;
+    });
+    try {
+      final page = await repo.searchPage(const ActivityQuery(), cursor: cursor);
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        final seen = {for (final a in _items!) a.id};
+        _items = [
+          ..._items!,
+          for (final a in page.items)
+            if (seen.add(a.id)) a,
+        ];
+        _cursor = page.cursor;
+        _loadingMore = false;
+      });
+    } on Object {
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        _loadingMore = false;
+        _moreFailed = true;
+      });
+    }
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth == 0 &&
+        n.metrics.axis == Axis.vertical &&
+        n.metrics.extentAfter < 600 &&
+        !_moreFailed) {
+      _loadMore();
+    }
+    return false;
+  }
+
   int _category = 0;
   FilterController? _ownFilters;
   SavedController? _ownSaved;
@@ -142,15 +234,15 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        FutureBuilder<List<Activity>>(
-          future: _activities,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+        Builder(
+          builder: (context) {
+            final items = _items;
+            if (items == null && _error == null) {
               return const Center(
                 child: CircularProgressIndicator(key: Key('feedLoading')),
               );
             }
-            if (snapshot.hasError) {
+            if (items == null) {
               return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -171,9 +263,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                       content: Text('Offline — showing saved results'),
                       actions: [SizedBox.shrink()],
                     ),
-                  Expanded(
-                    child: _buildFeed(context, snapshot.data ?? const []),
-                  ),
+                  Expanded(child: _buildFeed(context, items)),
                 ],
               ),
             );
@@ -205,118 +295,154 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     final filters = _filters.state;
     final visible = _visible(all, filters);
     final count = visible.length;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.x2,
-        // Room for the Map pill below the last card.
-        bottom: 44 + 2 * AppSpacing.pageMargin,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: _SearchBar(
-              text: _searchText(filters),
-              onFilters: () => _openFilters(all),
-            ),
+    return RefreshIndicator(
+      onRefresh: _reload,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(
+            top: AppSpacing.x2,
+            // Room for the Map pill below the last card.
+            bottom: 44 + 2 * AppSpacing.pageMargin,
           ),
-          const SizedBox(height: AppSpacing.x4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: Row(
-              children: [
-                for (var i = 0; i < _categories.length; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSpacing.x2),
-                  FeedChip(
-                    key: Key('category-${_categories[i].label}'),
-                    label: _categories[i].label,
-                    icon: _categories[i].icon,
-                    selected: i == _category,
-                    fill: i == _category
-                        ? scheme.onSurface
-                        : scheme.surfaceContainer,
-                    foreground: i == _category
-                        ? scheme.surface
-                        : scheme.onSurface,
-                    onTap: () => setState(() => _category = i),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x2),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: Row(
-              children: [
-                for (final (label, without) in _summary(filters)) ...[
-                  _summaryChip(context, label, () => _filters.apply(without)),
-                  const SizedBox(width: AppSpacing.x2),
-                ],
-                const SizedBox(width: AppSpacing.x2),
-                Text(
-                  count == 1 ? '1 spot' : '$count spots',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.cardGap),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: _QuizCard(
-              onTap: () => openMoodQuiz(context, _filters, widget.repository),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.cardGap),
-          if (count == 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageMargin,
-              ),
-              child: _EmptyState(
-                onClear: filters.isDefault && _category == 0
-                    ? null
-                    : _clearFilters,
-              ),
-            )
-          else
-            for (final a in visible)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageMargin,
-                  0,
-                  AppSpacing.pageMargin,
-                  AppSpacing.cardGap,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageMargin,
                 ),
-                child: ActivityCard(
-                  key: Key('card-${a.id}'),
-                  activity: a,
-                  favourite: _saved.isSaved(a.id),
-                  onTap: () => openActivityDetail(
-                    context,
-                    a,
-                    _saved,
-                    repository: widget.repository,
-                    recent: widget.recent,
-                  ),
-                  onToggleFavourite: () => _saved.toggle(a),
+                child: _SearchBar(
+                  text: _searchText(filters),
+                  onFilters: () => _openFilters(all),
                 ),
               ),
-        ],
+              const SizedBox(height: AppSpacing.x4),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageMargin,
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _categories.length; i++) ...[
+                      if (i > 0) const SizedBox(width: AppSpacing.x2),
+                      FeedChip(
+                        key: Key('category-${_categories[i].label}'),
+                        label: _categories[i].label,
+                        icon: _categories[i].icon,
+                        selected: i == _category,
+                        fill: i == _category
+                            ? scheme.onSurface
+                            : scheme.surfaceContainer,
+                        foreground: i == _category
+                            ? scheme.surface
+                            : scheme.onSurface,
+                        onTap: () => setState(() => _category = i),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x2),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageMargin,
+                ),
+                child: Row(
+                  children: [
+                    for (final (label, without) in _summary(filters)) ...[
+                      _summaryChip(
+                        context,
+                        label,
+                        () => _filters.apply(without),
+                      ),
+                      const SizedBox(width: AppSpacing.x2),
+                    ],
+                    const SizedBox(width: AppSpacing.x2),
+                    Text(
+                      count == 1 ? '1 spot' : '$count spots',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.cardGap),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageMargin,
+                ),
+                child: _QuizCard(
+                  onTap: () =>
+                      openMoodQuiz(context, _filters, widget.repository),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.cardGap),
+              if (count == 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageMargin,
+                  ),
+                  child: _EmptyState(
+                    onClear: filters.isDefault && _category == 0
+                        ? null
+                        : _clearFilters,
+                  ),
+                )
+              else
+                for (final a in visible)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageMargin,
+                      0,
+                      AppSpacing.pageMargin,
+                      AppSpacing.cardGap,
+                    ),
+                    child: ActivityCard(
+                      key: Key('card-${a.id}'),
+                      activity: a,
+                      favourite: _saved.isSaved(a.id),
+                      onTap: () => openActivityDetail(
+                        context,
+                        a,
+                        _saved,
+                        repository: widget.repository,
+                        recent: widget.recent,
+                      ),
+                      onToggleFavourite: () => _saved.toggle(a),
+                    ),
+                  ),
+              if (_loadingMore)
+                const Padding(
+                  padding: EdgeInsets.all(AppSpacing.x4),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      key: Key('feedLoadingMore'),
+                    ),
+                  ),
+                )
+              else if (_moreFailed)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('Could not load more'),
+                      TextButton(
+                        key: const Key('feedLoadMoreRetry'),
+                        onPressed: _loadMore,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
