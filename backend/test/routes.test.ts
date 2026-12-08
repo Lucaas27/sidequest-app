@@ -3,9 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { validateAgainstContract } from './support/contract';
 
 describe('planned v1 routes', () => {
+  it('validates search and returns a retry hint when providers are not configured', async () => {
+    const bad = await SELF.fetch('https://example.test/v1/activities?lat=999&lng=0');
+    expect(bad.status).toBe(400);
+    expect(validateAgainstContract('Error', await bad.json())).toEqual([]);
+    const unavailable = await SELF.fetch('https://example.test/v1/activities?lat=51.5&lng=-0.12');
+    expect(unavailable.status).toBe(503);
+    expect(unavailable.headers.get('retry-after')).toBe('60');
+    expect(validateAgainstContract('Error', await unavailable.json())).toEqual([]);
+  });
+
+  it('returns 404 for an unknown activity prefix', async () => {
+    const response = await SELF.fetch('https://example.test/v1/activities/unknown:1');
+    expect(response.status).toBe(404);
+    expect(validateAgainstContract('Error', await response.json())).toEqual([]);
+  });
+
   it.each([
-    ['GET', '/v1/activities?lat=51.5&lng=-0.12'],
-    ['GET', '/v1/activities/tm:G5vYZ9'],
     ['GET', '/v1/me/saved'],
     ['PUT', '/v1/me/saved/tm:G5vYZ9'],
     ['DELETE', '/v1/me/saved/tm:G5vYZ9'],

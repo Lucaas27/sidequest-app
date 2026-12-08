@@ -22,6 +22,7 @@ export interface ActivitySummary {
   kind: ActivityKind;
   source: ProviderId;
   title: string;
+  rating?: number | null;
   price: Price;
   coordinates: Coordinates | null;
   bookingUrl?: string;
