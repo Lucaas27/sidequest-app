@@ -1,0 +1,5 @@
+{
+  "setup": ["bash scripts/factory-setup.sh"],
+  "path": ["~/.cache/factory/flutter-3.50.1/bin"],
+  "checks": [{ "name": "checks (same as CI)", "run": "bash factory/checks.sh" }]
+}
