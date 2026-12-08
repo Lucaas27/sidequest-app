@@ -37,7 +37,7 @@
 - iOS release build without signing: `flutter build ios --release --no-codesign --dart-define-from-file=config/dev.json` (about 1 minute of Xcode). A missing define file fails the build; it doesn't fall back.
 - Signing is untracked: copy `ios/Flutter/Signing.xcconfig.example` to `Signing.xcconfig`. Debug and Release include it with `#include?`. Entitlements follow `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST` in `ios/Flutter/Capabilities.xcconfig`. Check with `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -showBuildSettings`.
 - Xcode writes `xcshareddata/swiftpm/Package.resolved` on each build; it is git-ignored.
-- Build config: `lib/core/config/app_config.dart` reads `ACTIVITY_SOURCE` and `API_BASE_URL`; only `sample` is accepted until the API lands. `MAPS_API_KEY` is read in `map_surface.dart`. Release steps are in `docs/RELEASE.md`.
+- Build config: `lib/core/config/app_config.dart` reads `ACTIVITY_SOURCE` and `API_BASE_URL`; `sample` is the default; `api` uses the Worker and device cache. `MAPS_API_KEY` is read in `map_surface.dart`. Release steps are in `docs/RELEASE.md`.
 - Backend providers: `backend/src/providers/` holds the adapter interface, `moods.ts` (mood to provider categories, one table) and `geoapify.ts`. Provider calls raise `ProviderError`, which carries no URL because the key sits in the query string: keep it that way in new adapters.
 - Backend tests can import app source as text: `import x from '../../lib/...dart?raw'` (declared in `backend/test/env.d.ts`). The mood-coverage test uses this.
 - Contract: `bookingUrl` is optional (a place with no website has none); `ActivitySummary` carries `category` and `address`; `ActivityPage` carries `attribution`.
