@@ -312,6 +312,7 @@ export function summaryOf(raw: Record<string, unknown>, coordinates: Coordinates
     kind: 'experience',
     source: PROVIDER,
     title,
+    rating: ratingOf(raw),
     price: priceOf(raw),
     coordinates,
     imageUrl: cover?.url ?? null,

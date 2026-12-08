@@ -1,7 +1,11 @@
-import type { ErrorBody } from './types';
+import type { ActivityQuery, ErrorBody } from './types';
 import { ViatorProvider } from './providers/viator';
 import { GeoapifyProvider } from './providers/geoapify';
+import { TicketmasterProvider } from './providers/ticketmaster';
+import { SkiddleProvider } from './providers/skiddle';
 import { ProviderError } from './providers/adapter';
+import type { ActivityProvider } from './providers/adapter';
+import { getActivity, searchActivities } from './activities';
 
 export interface Env {
   CACHE: KVNamespace;
@@ -10,6 +14,8 @@ export interface Env {
   // Worker secret (`wrangler secret put GEOAPIFY_API_KEY`). Never in wrangler.toml.
   GEOAPIFY_API_KEY?: string;
   VIATOR_API_KEY?: string;
+  TICKETMASTER_API_KEY?: string;
+  SKIDDLE_API_KEY?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -19,8 +25,6 @@ const PROVIDER_BUDGET_MS = 2500;
 
 // Routes that belong to v1 but whose jobs have not landed yet.
 const PLANNED: ReadonlyArray<{ method: string; pattern: RegExp }> = [
-  { method: 'GET', pattern: /^\/v1\/activities$/ },
-  { method: 'GET', pattern: /^\/v1\/activities\/[^/]+$/ },
   { method: 'GET', pattern: /^\/v1\/me\/saved$/ },
   { method: 'PUT', pattern: /^\/v1\/me\/saved\/[^/]+$/ },
   { method: 'DELETE', pattern: /^\/v1\/me\/saved\/[^/]+$/ },
@@ -43,6 +47,47 @@ function coordinate(url: URL, name: 'lat' | 'lng', limit: number): number | null
   if (raw === null || raw.trim() === '') return null;
   const value = Number(raw);
   return Number.isFinite(value) && Math.abs(value) <= limit ? value : null;
+}
+
+function nonnegative(url: URL, name: string): number | undefined | null {
+  const raw = url.searchParams.get(name);
+  if (raw === null) return undefined;
+  const value = Number(raw);
+  return raw.trim() && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function activityProviders(env: Env): ActivityProvider[] {
+  const providers: ActivityProvider[] = [];
+  if (env.VIATOR_API_KEY) providers.push(new ViatorProvider({ apiKey: env.VIATOR_API_KEY, store: env.CACHE }));
+  if (env.TICKETMASTER_API_KEY) providers.push(new TicketmasterProvider({ apiKey: env.TICKETMASTER_API_KEY }));
+  if (env.SKIDDLE_API_KEY) providers.push(new SkiddleProvider({ apiKey: env.SKIDDLE_API_KEY }));
+  if (env.GEOAPIFY_API_KEY) providers.push(new GeoapifyProvider({ apiKey: env.GEOAPIFY_API_KEY }));
+  return providers;
+}
+
+async function activityRoute(url: URL, env: Env, context: ExecutionContext): Promise<Response> {
+  const providers = activityProviders(env);
+  const services = { store: env.CACHE, providers, defer: (task: Promise<unknown>) => context.waitUntil(task) };
+  if (url.pathname !== '/v1/activities') {
+    const result = await getActivity(decodeURIComponent(url.pathname.slice('/v1/activities/'.length)), services);
+    return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
+  }
+  const lat = coordinate(url, 'lat', 90);
+  const lng = coordinate(url, 'lng', 180);
+  const radiusMi = nonnegative(url, 'radius_mi');
+  const maxPrice = nonnegative(url, 'max_price');
+  const when = url.searchParams.get('when');
+  const q = url.searchParams.get('q');
+  if (lat === null || lng === null || radiusMi === null || maxPrice === null || (when && !['tonight', 'tomorrow', 'weekend'].includes(when)) || (q && q.length > 200)) {
+    return errorResponse(400, 'bad_request', 'Invalid activity search filters');
+  }
+  const query: ActivityQuery = { lat, lng, moods: (url.searchParams.get('moods') ?? '').split(',').map((mood) => mood.trim().toLowerCase()).filter(Boolean) };
+  if (radiusMi !== undefined) query.radiusMi = radiusMi;
+  if (maxPrice !== undefined) query.maxPrice = maxPrice;
+  if (when) query.when = when as NonNullable<ActivityQuery['when']>;
+  if (q) query.q = q;
+  const result = await searchActivities(query, url.searchParams.get('cursor'), services);
+  return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
 }
 
 // GET /v1/places/reverse: the neighbourhood and city for a coordinate (Geoapify).
@@ -78,7 +123,7 @@ export default {
       now: new Date(), signal: AbortSignal.timeout(30000),
     });
   },
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === '/v1/health') {
@@ -93,6 +138,11 @@ export default {
         return errorResponse(405, 'method_not_allowed', 'Use GET');
       }
       return placesReverse(url, env);
+    }
+
+    if (url.pathname === '/v1/activities' || /^\/v1\/activities\/[^/]+$/.test(url.pathname)) {
+      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+      return activityRoute(url, env, context);
     }
 
     const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));
