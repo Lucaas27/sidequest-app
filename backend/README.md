@@ -1,9 +1,9 @@
 # Sidequest API (backend)
 
 A Cloudflare Worker named `sidequest-api`. It serves the v1 contract in
-[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Today it
-implements `GET /v1/health` and `GET /v1/places/reverse`, and answers `501` for the
-other v1 routes until their jobs land. The Geoapify adapter (places search and reverse
+[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). It implements
+app configuration, activity search and detail, health, and reverse place lookup; it
+answers `501` for planned v1 routes until their jobs land. The Geoapify adapter (places search and reverse
 geocoding) is in `src/providers/geoapify.ts`; the Viator and Ticketmaster adapters come
 in #86 and #87.
 
@@ -50,6 +50,9 @@ to rotate it.
 - `CACHE`: KV namespace (search cache, #89)
 - `DB`: D1 database (saved spots, preferences, devices)
 - `API_VERSION`: returned by `/v1/health`
+- `MIN_BUILD` and `LATEST_BUILD`: supported app build thresholds (plain worker variables)
+- `UPDATE_MESSAGE`: optional copy shown in update prompts
+- `STORE_URL`: TestFlight or app store destination shown by the update button
 - `[env.staging]` and `[env.production]`: deploy targets. Resource IDs are
   created in the owner's Cloudflare account and are not committed.
 

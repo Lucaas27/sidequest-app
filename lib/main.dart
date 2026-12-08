@@ -5,6 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'features/activities/data/api_activity_repository.dart';
 import 'features/activities/data/sample_activity_repository.dart';
 import 'features/shell/presentation/app_shell.dart';
+import 'features/shell/data/app_update_client.dart';
 
 void main() {
   // Resolves the build config before the first frame: a bad ACTIVITY_SOURCE
@@ -27,6 +28,9 @@ class SidequestApp extends StatelessWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       home: AppShell(
+        updateClient: config?.activitySource == ActivitySource.api
+            ? HttpAppUpdateClient(baseUrl: config!.apiBaseUrl)
+            : null,
         repository: config?.activitySource == ActivitySource.api
             ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
             : const SampleActivityRepository(),

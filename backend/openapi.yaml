@@ -3,7 +3,7 @@
   "info": {
     "title": "Sidequest API",
     "version": "1.0.0",
-    "description": "Activity search and detail, reverse place lookup, saved spots, preferences and push devices. Design and provider mapping: GitHub issue #68. This file is JSON-compatible YAML (every YAML 1.2 parser reads it); keep it in JSON syntax so the Worker's tests can parse it without a YAML dependency."
+    "description": "Activity search and detail, reverse place lookup, app update configuration, saved spots, preferences and push devices. Every v1 request may include X-App-Build; builds below minBuild receive 426. Design and provider mapping: GitHub issue #68. This file is JSON-compatible YAML (every YAML 1.2 parser reads it); keep it in JSON syntax so the Worker's tests can parse it without a YAML dependency."
   },
   "servers": [
     { "url": "https://api.sidequest.example/v1", "description": "Placeholder. Set the real host when the custom domain exists." }
@@ -19,6 +19,18 @@
             "description": "The service is up",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } }
           }
+        }
+      }
+    },
+    "/config": {
+      "get": {
+        "operationId": "getConfig",
+        "summary": "Minimum and latest supported app builds",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/AppBuild" }],
+        "responses": {
+          "200": { "description": "App update configuration", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AppConfig" } } } },
+          "426": { "$ref": "#/components/responses/UpdateRequired" }
         }
       }
     },
@@ -179,12 +191,16 @@
     "securitySchemes": {
       "firebaseIdToken": { "type": "http", "scheme": "bearer", "description": "Firebase ID token from anonymous sign-in" }
     },
+    "parameters": {
+      "AppBuild": { "name": "X-App-Build", "in": "header", "required": false, "description": "Installed app build; missing values are treated as current.", "schema": { "type": "integer", "minimum": 0 } }
+    },
     "responses": {
       "BadRequest": { "description": "Invalid parameters", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "Unauthorized": { "description": "Missing or invalid ID token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "NotFound": { "description": "Unknown ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "Unavailable": { "description": "All providers unavailable; retry after the Retry-After header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "NotImplemented": { "description": "Route is part of v1 but its job has not landed yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "NotImplemented": { "description": "Route is part of v1 but its job has not landed yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "UpdateRequired": { "description": "The installed app build is below the minimum", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateRequired" } } } }
     },
     "schemas": {
       "Error": {
@@ -197,10 +213,31 @@
             "required": ["code", "message"],
             "additionalProperties": false,
             "properties": {
-              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "not_found", "method_not_allowed", "not_implemented", "internal"] },
+              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required"] },
               "message": { "type": "string" }
             }
           }
+        }
+      },
+      "AppConfig": {
+        "type": "object",
+        "required": ["minBuild", "latestBuild"],
+        "properties": {
+          "minBuild": { "type": "integer", "minimum": 0 },
+          "latestBuild": { "type": "integer", "minimum": 0 },
+          "message": { "type": "string" },
+          "storeUrl": { "type": "string", "format": "uri" }
+        }
+      },
+      "UpdateRequired": {
+        "type": "object",
+        "required": ["error", "minBuild", "latestBuild"],
+        "properties": {
+          "error": { "type": "object", "required": ["code", "message"], "properties": { "code": { "const": "update_required" }, "message": { "type": "string" } } },
+          "minBuild": { "type": "integer" },
+          "latestBuild": { "type": "integer" },
+          "message": { "type": "string" },
+          "storeUrl": { "type": "string", "format": "uri" }
         }
       },
       "Health": {

@@ -3,6 +3,27 @@ import { describe, expect, it } from 'vitest';
 import { validateAgainstContract } from './support/contract';
 
 describe('planned v1 routes', () => {
+  it('returns app build configuration', async () => {
+    const response = await SELF.fetch('https://example.test/v1/config');
+    expect(response.status).toBe(200);
+    const body: unknown = await response.json();
+    expect(body).toEqual({ minBuild: 5, latestBuild: 8, message: 'Please update Sidequest', storeUrl: 'https://testflight.apple.com/' });
+    expect(validateAgainstContract('AppConfig', body)).toEqual([]);
+  });
+
+  it('rejects builds below the minimum with the same update body on v1 routes', async () => {
+    const config = await SELF.fetch('https://example.test/v1/config', { headers: { 'X-App-Build': '4' } });
+    const health = await SELF.fetch('https://example.test/v1/health', { headers: { 'X-App-Build': '4' } });
+    expect(config.status).toBe(426);
+    expect(health.status).toBe(426);
+    expect(await config.json()).toEqual(await health.json());
+  });
+
+  it('allows a build at the minimum and treats a missing build header as current', async () => {
+    expect((await SELF.fetch('https://example.test/v1/health', { headers: { 'X-App-Build': '5' } })).status).toBe(200);
+    expect((await SELF.fetch('https://example.test/v1/health')).status).toBe(200);
+  });
+
   it('validates search and returns a retry hint when providers are not configured', async () => {
     const bad = await SELF.fetch('https://example.test/v1/activities?lat=999&lng=0');
     expect(bad.status).toBe(400);

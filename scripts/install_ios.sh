@@ -100,6 +100,7 @@ build_flags=(
   "--dart-define-from-file=$config"
   "--build-name=$version"
   "--build-number=$build"
+  "--dart-define=FLUTTER_BUILD_NUMBER=$build"
 )
 if [ "$codesign" -eq 0 ]; then
   build_flags+=(--no-codesign)
