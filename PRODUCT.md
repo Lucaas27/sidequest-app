@@ -17,8 +17,9 @@ Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. 
 
 ## Redirect
 
-- An activity's primary action, "Visit host site", leaves Sidequest and opens the host's own page in the browser. Sidequest does not take bookings itself in this phase.
-- Activities come from a data source. For now that is sample data in the app. A real API replaces it later, behind the same repository interface. The backend is a separate phase.
+- The primary action opens the activity's `bookingUrl` in the browser: Viator for experiences, Ticketmaster or Skiddle for events, and the place's own website for places. Sidequest does not take bookings itself. The button is hidden when there is no destination.
+- Detail pages identify the listing source and credit provider photography. Viator, Ticketmaster and Skiddle links may earn a commission; this is disclosed beside the action and explained in Profile under "About links".
+- Activities are loaded through the API, with sample data available for offline development and tests.
 
 ## Problems
 

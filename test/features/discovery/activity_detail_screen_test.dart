@@ -27,12 +27,18 @@ class _FakeLauncher implements HostSiteLauncher {
 
 Activity _activity({
   bool hostVerified = true,
+  String? source,
+  String? bookingUrl,
+  String? imageCredit,
+  ActivityKind kind = ActivityKind.experience,
   List<TimeSlot> timeSlots = const [
     TimeSlot(timeLabel: '10:00 AM', spotsLeft: 3),
     TimeSlot(timeLabel: '2:00 PM', spotsLeft: 5),
   ],
 }) => Activity(
   id: 'a',
+  source: source,
+  kind: kind,
   title: 'Wheel-throwing pottery class',
   category: 'Craft',
   neighbourhood: 'Shoreditch',
@@ -45,6 +51,8 @@ Activity _activity({
   rating: 4.8,
   statusLine: 'Open',
   imageAsset: 'assets/images/missing.jpg',
+  imageCredit: imageCredit,
+  bookingUrl: bookingUrl,
   hostName: 'Clay & Kiln Studio',
   hostUrl: 'https://example.com/clay-and-kiln',
   timeSlots: timeSlots,
@@ -146,6 +154,23 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('provider action opens bookingUrl through the launcher', (
+    tester,
+  ) async {
+    final launcher = _FakeLauncher();
+    await pumpDetail(
+      tester,
+      _activity(
+        source: 'ticketmaster',
+        bookingUrl: 'https://tickets.example/event',
+      ),
+      launcher: launcher,
+    );
+    await tester.tap(find.text('Get tickets'));
+    await tester.pump();
+    expect(launcher.opened, [Uri.parse('https://tickets.example/event')]);
+  });
+
   for (final launcher in [
     _FakeLauncher(result: false),
     _FakeLauncher(throws: true),
@@ -196,6 +221,78 @@ void main() {
     expect(find.text('★ null'), findsNothing);
     expect(find.text('1 / 5'), findsNothing);
   });
+
+  for (final (source, label, attribution) in [
+    ('viator', 'Book on Viator', 'Listed on Viator'),
+    ('ticketmaster', 'Get tickets', 'Event from Ticketmaster'),
+    ('skiddle', 'Get tickets', 'Event from Skiddle'),
+    ('geoapify', 'Visit website', 'Map data © OpenStreetMap contributors'),
+  ]) {
+    testWidgets(
+      '$source shows its label and attribution, and hides CTA without URL',
+      (tester) async {
+        final withUrl = _activity(
+          source: source,
+          bookingUrl: 'https://provider.example/item',
+          imageCredit: 'Provider photo credit',
+          kind: source == 'geoapify'
+              ? ActivityKind.place
+              : (source == 'viator'
+                    ? ActivityKind.experience
+                    : ActivityKind.event),
+        );
+        await pumpDetail(tester, withUrl);
+        expect(find.text(label), findsOneWidget);
+        expect(find.text(attribution), findsOneWidget);
+        expect(find.text('Photo: Provider photo credit'), findsOneWidget);
+
+        await pumpDetail(tester, _activity(source: source));
+        expect(find.text(attribution), findsOneWidget);
+        expect(find.text('Visit host site'), findsNothing);
+        expect(find.text('Book on Viator'), findsNothing);
+        expect(find.text('Get tickets'), findsNothing);
+        expect(find.text('Visit website'), findsNothing);
+      },
+    );
+  }
+
+  for (final source in ['viator', 'ticketmaster']) {
+    testWidgets('$source shows affiliate disclosure', (tester) async {
+      await pumpDetail(
+        tester,
+        _activity(source: source, bookingUrl: 'https://provider.example/item'),
+      );
+      expect(
+        find.text('We may earn a commission when you book'),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('places do not show affiliate disclosure', (tester) async {
+    await pumpDetail(
+      tester,
+      _activity(source: 'geoapify', bookingUrl: 'https://place.example'),
+    );
+    expect(find.text('We may earn a commission when you book'), findsNothing);
+  });
+
+  for (final width in [375.0, 390.0, 430.0]) {
+    testWidgets('source and photo credit fit at $width px', (tester) async {
+      await pumpDetail(
+        tester,
+        _activity(
+          source: 'viator',
+          bookingUrl: 'https://provider.example/item',
+          imageCredit: 'Provider photo credit',
+        ),
+        width: width,
+      );
+      expect(find.text('Listed on Viator'), findsOneWidget);
+      expect(find.text('Photo: Provider photo credit'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('no slots omits Pick a time', (tester) async {
     await pumpDetail(tester, _activity(timeSlots: const []));

@@ -10,6 +10,7 @@ import '../../activities/data/api_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import 'activity_format.dart';
+import 'activity_image.dart';
 import 'host_site_launcher.dart';
 
 /// Activity Detail screen: hero block, facts, host, inclusions, time slots
@@ -185,6 +186,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       ListenableBuilder(
                         listenable: _saved,
                         builder: (context, _) => _Hero(
+                          activity: activity,
                           showPhotoCounter:
                               activity.source == null ||
                               activity.source == 'sample',
@@ -218,7 +220,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   ),
                 ),
               ),
-              if ((activity.bookingUrl ?? activity.hostUrl).isNotEmpty)
+              if (_hasDestination(activity))
                 _BookingBar(
                   activity: activity,
                   line: barLine,
@@ -292,11 +294,13 @@ class _NoLongerListed extends StatelessWidget {
 
 class _Hero extends StatelessWidget {
   const _Hero({
+    required this.activity,
     required this.favourite,
     required this.onToggleFavourite,
     required this.showPhotoCounter,
   });
 
+  final Activity activity;
   final bool favourite;
   final bool showPhotoCounter;
   final VoidCallback onToggleFavourite;
@@ -311,6 +315,7 @@ class _Hero extends StatelessWidget {
         color: scheme.surfaceContainer,
         child: Stack(
           children: [
+            Positioned.fill(child: ActivityImage(activity: activity)),
             Positioned(
               top: top + AppSpacing.x2,
               left: AppSpacing.x2,
@@ -341,6 +346,27 @@ class _Hero extends StatelessWidget {
                 ],
               ),
             ),
+            if (activity.imageCredit case final credit? when credit.isNotEmpty)
+              Positioned(
+                left: AppSpacing.x4,
+                bottom: AppSpacing.x4,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLowest.withValues(alpha: .92),
+                    borderRadius: BorderRadius.circular(AppRadii.full),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2,
+                      vertical: AppSpacing.x1,
+                    ),
+                    child: Text(
+                      'Photo: $credit',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+              ),
             if (showPhotoCounter)
               Positioned(
                 right: AppSpacing.x4,
@@ -494,6 +520,10 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.x2),
         Text(activity.title, style: textTheme.displayMedium),
+        if (_sourceAttribution(activity) case final attribution?) ...[
+          const SizedBox(height: AppSpacing.x1),
+          Text(attribution, key: const Key('sourceAttribution'), style: muted),
+        ],
         const SizedBox(height: AppSpacing.x1),
         Text(
           '${activity.neighbourhood} · '
@@ -980,14 +1010,28 @@ class _BookingBar extends StatelessWidget {
                   ),
                 ],
               ),
-              FilledButton.icon(
-                onPressed: onVisit,
-                icon: const Icon(LucideIcons.externalLink, size: 18),
-                label: const Text('Visit host site'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  shape: const StadiumBorder(),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FilledButton.icon(
+                    onPressed: onVisit,
+                    icon: const Icon(LucideIcons.externalLink, size: 18),
+                    label: Text(_ctaLabel(activity)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
+                  if (_hasAffiliateDisclosure(activity)) ...[
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(
+                      'We may earn a commission when you book',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
@@ -996,3 +1040,29 @@ class _BookingBar extends StatelessWidget {
     );
   }
 }
+
+String _ctaLabel(Activity activity) => switch (activity.source) {
+  'viator' => 'Book on Viator',
+  'ticketmaster' => 'Get tickets',
+  'skiddle' => 'Get tickets',
+  'geoapify' => 'Visit website',
+  _ => 'Visit host site',
+};
+
+String? _sourceAttribution(Activity activity) => switch (activity.source) {
+  'viator' => 'Listed on Viator',
+  'ticketmaster' => 'Event from Ticketmaster',
+  'skiddle' => 'Event from Skiddle',
+  'geoapify' => 'Map data © OpenStreetMap contributors',
+  _ => null,
+};
+
+bool _hasDestination(Activity activity) =>
+    (activity.bookingUrl ?? '').isNotEmpty ||
+    (activity.source == null && activity.hostUrl.isNotEmpty) ||
+    (activity.source == 'sample' && activity.hostUrl.isNotEmpty);
+
+bool _hasAffiliateDisclosure(Activity activity) =>
+    activity.source == 'viator' ||
+    activity.source == 'ticketmaster' ||
+    activity.source == 'skiddle';

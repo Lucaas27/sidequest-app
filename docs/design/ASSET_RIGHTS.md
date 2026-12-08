@@ -1,5 +1,9 @@
 # Asset rights register
 
+## Live provider imagery and attribution
+
+Provider-supplied photos are displayed with the credit supplied by the provider in `imageCredit`. The app identifies the listing source on its detail page. Geoapify place results use OpenStreetMap data and must show “Map data © OpenStreetMap contributors”. Viator and event links may be affiliate links; the app discloses this beside the action and in Profile under “About links”. These UI credits do not replace the provider's current terms review or any production asset clearance recorded below.
+
 **Status: prototype-only register. Nothing here clears an asset for production.**
 Reviewed 2026-12-04 from the files on PR #43 (`feature/issue-41-design-exploration`, commit `639f348`) and the licence terms read that day. This is an engineering record, not legal advice.
 
