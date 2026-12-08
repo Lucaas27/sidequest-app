@@ -24,6 +24,12 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(deps)
+    ignore:
+      # @cloudflare/vitest-pool-workers (latest 0.23.0) peers vitest ^4.1.0, so
+      # vitest 5 fails `npm ci` with ERESOLVE. Drop this once the pool supports 5.
+      - dependency-name: vitest
+        update-types:
+          - version-update:semver-major
     groups:
       minor-and-patch:
         update-types:
