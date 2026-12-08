@@ -73,8 +73,8 @@ function memoryStore(initial?: Record<string, string>): DestinationStore & { val
 // A store that already holds the taxonomy, as the daily refresh would leave it.
 function storeWithTaxonomy() {
   const destinations: Destination[] = [
-    { id: '77', name: 'Fixture London', center: { lat: 51.5, lng: -0.12 }, bounds: { south: 51.3, west: -0.5, north: 51.7, east: 0.3 } },
-    { id: '99', name: 'Fixture Edinburgh', center: { lat: 55.95, lng: -3.19 }, bounds: null },
+    { id: '77', name: 'Fixture London', center: { lat: 51.5, lng: -0.12 } },
+    { id: '99', name: 'Fixture Edinburgh', center: { lat: 55.95, lng: -3.19 } },
   ];
   return memoryStore({ [DESTINATIONS_KEY]: JSON.stringify(destinations) });
 }
@@ -96,21 +96,21 @@ afterEach(() => {
 
 describe('destination resolution', () => {
   const destinations: Destination[] = [
-    { id: 'wide', name: 'Wide', center: { lat: 51.5, lng: -0.1 }, bounds: { south: 50, west: -2, north: 53, east: 1 } },
-    { id: 'tight', name: 'Tight', center: { lat: 51.4, lng: -0.2 }, bounds: { south: 51.4, west: -0.2, north: 51.6, east: 0 } },
-    { id: 'far', name: 'Far', center: { lat: 55.95, lng: -3.19 }, bounds: null },
+    { id: 'wide', name: 'Wide', center: { lat: 51.5, lng: -0.1 } },
+    { id: 'tight', name: 'Tight', center: { lat: 51.4, lng: -0.2 } },
+    { id: 'far', name: 'Far', center: { lat: 55.95, lng: -3.19 } },
   ];
 
-  it('picks the smallest bounding box that contains the point', () => {
-    expect(nearestDestination({ lat: 51.5, lng: -0.1 }, destinations)?.id).toBe('tight');
+  it('picks the closest center', () => {
+    expect(nearestDestination({ lat: 51.5, lng: -0.1 }, destinations)?.id).toBe('wide');
   });
 
-  it('falls back to the nearest centre when no box contains the point', () => {
+  it('picks the nearest center for a distant point', () => {
     expect(nearestDestination({ lat: 56, lng: -3 }, destinations)?.id).toBe('far');
   });
 
   it('returns null when no destination has a position', () => {
-    expect(nearestDestination(LONDON, [{ id: 'x', name: 'X', center: null, bounds: null }])).toBeNull();
+    expect(nearestDestination(LONDON, [{ id: 'x', name: 'X', center: null }])).toBeNull();
     expect(nearestDestination(LONDON, [])).toBeNull();
   });
 });
@@ -319,14 +319,13 @@ describe('logging', () => {
 describe('destination taxonomy refresh', () => {
   it('stores the destinations under one key and reads them back', async () => {
     const store = memoryStore();
-    const p = provider(router({ '/v1/taxonomy/destinations': { status: 200, body: taxonomyBody } }).fetch, store);
+    const p = provider(router({ '/destinations': { status: 200, body: taxonomyBody } }).fetch, store);
     const count = await p.refreshDestinations(context());
 
     expect(count).toBe(2);
     const stored = await loadDestinations(store);
     expect(stored.map((destination) => destination.id)).toEqual(['77', '99']);
-    expect(stored[0]?.bounds).toEqual({ south: 51.3, west: -0.5, north: 51.7, east: 0.3 });
-    expect(stored[1]?.bounds).toBeNull();
+    expect(stored[0]?.center).toEqual({ lat: 51.5, lng: -0.12 });
   });
 
   it('reads an unparseable stored taxonomy as empty', async () => {
@@ -335,10 +334,9 @@ describe('destination taxonomy refresh', () => {
 });
 
 describe('time slot parsing', () => {
-  it('drops slots without a valid start time and sorts the rest', () => {
-    const slots = timeSlotsOf({ bookableItems: [{ startTime: 'bad' }, { startTime: '2026-12-11T09:00:00Z' }, { startTime: '2026-12-10T09:00:00Z' }] });
-
-    expect(slots.map((slot) => slot.startsAt)).toEqual(['2026-12-10T09:00:00.000Z', '2026-12-11T09:00:00.000Z']);
+  it('expands documented recurring schedules and excludes unavailable dates', () => {
+    const body = { bookableItems: [{ seasons: [{ startDate: '2026-12-09', endDate: '2026-12-11', pricingRecords: [{ daysOfWeek: ['WEDNESDAY', 'THURSDAY', 'FRIDAY'], timedEntries: [{ startTime: '09:00', unavailableDates: [{ date: '2026-12-10', reason: 'SOLD_OUT' }] }, { startTime: 'bad' }] }] }] }] };
+    expect(timeSlotsOf(body, new Date('2026-12-09T00:00:00Z')).map((slot) => slot.startsAt)).toEqual(['2026-12-09T09:00:00.000Z', '2026-12-11T09:00:00.000Z']);
   });
 
   it('returns no slots for a body without bookable items', () => {

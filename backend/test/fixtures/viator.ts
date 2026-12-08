@@ -1,9 +1,4 @@
-// Hand-written Viator Partner API v2 responses. The search request and product
-// shape follow the partner resource centre's golden-path guide (products[] with
-// productCode, title, description, images[].variants[], reviews, pricing.summary,
-// productUrl). The destination, location, product-detail and schedule shapes are
-// assumptions, not confirmed from the public docs (see viator.ts). Names, URLs
-// and codes are invented. No request reaches Viator in tests.
+// Hand-written fixtures following the Viator Partner API v2 documentation.
 
 const pottery = {
   productCode: 'fixture-pottery-class',
@@ -77,31 +72,17 @@ export const emptySearchBody = {
 export const productBody = pottery;
 
 export const scheduleBody = {
-  bookableItems: [
-    { startTime: '2026-12-10T10:00:00Z' },
-    { startTime: '2026-12-09T14:00:00Z' },
-    { startTime: 'not-a-time' },
-  ],
+  bookableItems: [{ seasons: [{ startDate: '2026-12-09', endDate: '2026-12-10', pricingRecords: [
+    { daysOfWeek: ['WEDNESDAY'], timedEntries: [{ startTime: '14:00' }] },
+    { daysOfWeek: ['THURSDAY'], timedEntries: [{ startTime: '10:00' }, { startTime: 'invalid' }] },
+  ] }] }],
 };
-
 export const emptyScheduleBody = { bookableItems: [] };
-
-export const locationsBody = {
-  locations: [
-    { ref: 'loc-fixture-1', latitude: 51.5033, longitude: -0.1195 },
-    { ref: 'loc-fixture-2', latitude: 51.5074, longitude: -0.1278 },
-  ],
-};
-
-export const taxonomyBody = {
-  data: [
-    {
-      destinationId: 77,
-      destinationName: 'Fixture London',
-      latitude: 51.5,
-      longitude: -0.12,
-      bounds: { south: 51.3, west: -0.5, north: 51.7, east: 0.3 },
-    },
-    { destinationId: 99, destinationName: 'Fixture Edinburgh', latitude: 55.95, longitude: -3.19 },
-  ],
-};
+export const locationsBody = { locations: [
+  { reference: 'loc-fixture-1', center: { latitude: 51.5033, longitude: -0.1195 } },
+  { reference: 'loc-fixture-2', center: { latitude: 51.5074, longitude: -0.1278 } },
+] };
+export const taxonomyBody = { destinations: [
+  { destinationId: 77, name: 'Fixture London', center: { latitude: 51.5, longitude: -0.12 } },
+  { destinationId: 99, name: 'Fixture Edinburgh', center: { latitude: 55.95, longitude: -3.19 } },
+] };

@@ -4,28 +4,10 @@ import { LAUNCH_CURRENCY } from './market';
 import { viatorTagsFor } from './moods';
 import { requestJson } from './http';
 import { distanceMetres, coordinatesFrom, httpUrl, isObject, number, text } from './normalize';
-import { lastDayOf, londonDay, windowFor } from './dates';
+import { lastDayOf, londonDay, londonInstant, windowFor } from './dates';
 
-// Viator Partner API v2 (experiences: classes, workshops, tours). Docs:
-// https://docs.viator.com/partner-api/technical (the docs host refuses
-// automated fetches; the search request and response were checked against the
-// partner resource centre's golden-path guide, see the notes below).
-//
-// The key is the `exp-api-key` header, set per call from the Worker secret
-// VIATOR_API_KEY. Headers are never put in an error or a log line, and nothing
-// in this module logs.
-//
-// Confirmed from the public docs: POST /partner/products/search (filtering,
-// pagination, products[] with productCode, title, description, images[],
-// reviews, pricing.summary.fromPrice, pricing.currency, productUrl,
-// logistics), the headers, and the 2.0 Accept version.
-//
-// NOT confirmed (the docs did not show them). Each is isolated in one function
-// below so a live key run can correct it in one place:
-//   - GET /v1/taxonomy/destinations: destinationId, destinationName, latitude, longitude, bounds
-//   - POST /locations/bulk: request { locations: [ref] }, response { locations: [{ ref, latitude, longitude }] }
-//   - GET /products/{code}: detail fields beyond the search fields
-//   - GET /availability/schedules/{code}: bookableItems[].startTime for time slots
+// Viator Partner API v2: https://docs.viator.com/partner-api/technical/
+// Credentials are sent only in the exp-api-key header and are never logged.
 
 const DEFAULT_BASE_URL = 'https://api.viator.com/partner';
 export const VIATOR_CREDIT = 'Viator';
@@ -38,18 +20,10 @@ const PAGE_SIZE = 50;
 const MID_IMAGE_MIN_WIDTH = 480;
 const PROVIDER = 'viator' as const;
 
-export interface Bounds {
-  south: number;
-  west: number;
-  north: number;
-  east: number;
-}
-
 export interface Destination {
   id: string;
   name: string;
   center: Coordinates | null;
-  bounds: Bounds | null;
 }
 
 // Where the destination taxonomy is kept (Workers KV in production). A minimal
@@ -137,14 +111,15 @@ export class ViatorProvider implements ActivityProvider {
       rating: ratingOf(product),
       reviewCount: reviewCountOf(product),
       hostName: null,
-      timeSlots: timeSlotsOf(schedule),
+      timeSlots: timeSlotsOf(schedule, ctx.now),
       photos: photosOf(product.images),
     };
   }
 
   // The destinations the daily refresh keeps in the store.
   async refreshDestinations(ctx: ProviderContext): Promise<number> {
-    const body = await this.get('/v1/taxonomy/destinations', ctx);
+    const body = await this.get('/destinations', ctx);
+    if (!isObject(body) || !Array.isArray(body.destinations)) throw new ProviderError(PROVIDER, 'bad_response', 200);
     const destinations = destinationsOf(body);
     await this.options.store.put(DESTINATIONS_KEY, JSON.stringify(destinations));
     return destinations.length;
@@ -158,8 +133,9 @@ export class ViatorProvider implements ActivityProvider {
     const list = isObject(body) && Array.isArray(body.locations) ? body.locations : [];
     for (const raw of list) {
       if (!isObject(raw)) continue;
-      const ref = text(raw.ref);
-      const point = coordinatesFrom(raw.latitude, raw.longitude);
+      const ref = text(raw.reference);
+      const center = isObject(raw.center) ? raw.center : {};
+      const point = coordinatesFrom(center.latitude, center.longitude);
       if (ref !== null && point !== null) found.set(ref, point);
     }
     return found;
@@ -188,22 +164,8 @@ export class ViatorProvider implements ActivityProvider {
   }
 }
 
-// The destination for a point: the smallest bounding box that contains it, or
-// the nearest centre when no box does. Null when no destination has a position.
+// Select the geographically nearest destination center.
 export function nearestDestination(point: Coordinates, destinations: readonly Destination[]): Destination | null {
-  let containing: Destination | null = null;
-  let containingArea = Infinity;
-  for (const destination of destinations) {
-    const box = destination.bounds;
-    if (box === null || !insideBounds(point, box)) continue;
-    const area = (box.north - box.south) * (box.east - box.west);
-    if (area < containingArea) {
-      containing = destination;
-      containingArea = area;
-    }
-  }
-  if (containing !== null) return containing;
-
   let nearest: Destination | null = null;
   let nearestMetres = Infinity;
   for (const destination of destinations) {
@@ -215,10 +177,6 @@ export function nearestDestination(point: Coordinates, destinations: readonly De
     }
   }
   return nearest;
-}
-
-function insideBounds(point: Coordinates, box: Bounds): boolean {
-  return point.lat >= box.south && point.lat <= box.north && point.lng >= box.west && point.lng <= box.east;
 }
 
 export async function loadDestinations(store: DestinationStore): Promise<Destination[]> {
@@ -236,28 +194,18 @@ function isDestination(value: unknown): value is Destination {
   return isObject(value) && typeof value.id === 'string' && typeof value.name === 'string';
 }
 
-// Unconfirmed shape (see the notes at the top of this file).
 function destinationsOf(body: unknown): Destination[] {
-  const list = isObject(body) && Array.isArray(body.data) ? body.data : [];
+  const list = isObject(body) && Array.isArray(body.destinations) ? body.destinations : [];
   const out: Destination[] = [];
   for (const raw of list) {
     if (!isObject(raw)) continue;
     const id = identifier(raw.destinationId);
-    const name = text(raw.destinationName);
+    const name = text(raw.name);
     if (id === null || name === null) continue;
-    out.push({ id, name, center: coordinatesFrom(raw.latitude, raw.longitude), bounds: boundsOf(raw.bounds) });
+    const center = isObject(raw.center) ? raw.center : {};
+    out.push({ id, name, center: coordinatesFrom(center.latitude, center.longitude) });
   }
   return out;
-}
-
-function boundsOf(value: unknown): Bounds | null {
-  if (!isObject(value)) return null;
-  const south = number(value.south);
-  const west = number(value.west);
-  const north = number(value.north);
-  const east = number(value.east);
-  if (south === null || west === null || north === null || east === null) return null;
-  return { south, west, north, east };
 }
 
 function identifier(value: unknown): string | null {
@@ -380,17 +328,34 @@ export function summaryOf(raw: Record<string, unknown>, coordinates: Coordinates
   return summary;
 }
 
-// Unconfirmed shape (see the notes at the top of this file). Slots without a
-// valid start time are dropped.
-export function timeSlotsOf(body: unknown): TimeSlot[] {
+// Schedules describe recurring local times. Expand the next 30 days in the
+// launch market's time zone, respecting seasons and unavailable dates.
+export function timeSlotsOf(body: unknown, now = new Date()): TimeSlot[] {
   const items = isObject(body) && Array.isArray(body.bookableItems) ? body.bookableItems : [];
-  const slots: TimeSlot[] = [];
+  const slots = new Set<string>();
+  const today = londonDay(now);
+  const first = Date.parse(`${today}T00:00:00Z`);
+  const weekdays = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
   for (const item of items) {
-    if (!isObject(item)) continue;
-    const raw = text(item.startTime);
-    if (raw === null || Number.isNaN(Date.parse(raw))) continue;
-    // Spots left and per-slot prices are not in the basic-access data: null.
-    slots.push({ startsAt: new Date(raw).toISOString(), available: null, priceFrom: null });
+    if (!isObject(item) || !Array.isArray(item.seasons)) continue;
+    for (const season of item.seasons) {
+      if (!isObject(season) || !Array.isArray(season.pricingRecords)) continue;
+      for (const record of season.pricingRecords) {
+        if (!isObject(record) || !Array.isArray(record.daysOfWeek) || !Array.isArray(record.timedEntries)) continue;
+        for (let offset = 0; offset < 30; offset++) {
+          const day = new Date(first + offset * 86400000);
+          const date = day.toISOString().slice(0, 10);
+          if (date < String(season.startDate) || (typeof season.endDate === 'string' && date > season.endDate) || !record.daysOfWeek.includes(weekdays[day.getUTCDay()])) continue;
+          for (const entry of record.timedEntries) {
+            if (!isObject(entry) || typeof entry.startTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(entry.startTime)) continue;
+            if (Array.isArray(entry.unavailableDates) && entry.unavailableDates.some((v: unknown) => isObject(v) && v.date === date)) continue;
+            const [hour, minute] = entry.startTime.split(':').map(Number);
+            const instant = londonInstant(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), hour, minute);
+            if (instant >= now) slots.add(instant.toISOString());
+          }
+        }
+      }
+    }
   }
-  return slots.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  return [...slots].sort().map((startsAt) => ({ startsAt, available: null, priceFrom: null }));
 }

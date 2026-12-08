@@ -1,4 +1,5 @@
 import type { ErrorBody } from './types';
+import { ViatorProvider } from './providers/viator';
 import { GeoapifyProvider } from './providers/geoapify';
 import { ProviderError } from './providers/adapter';
 
@@ -8,6 +9,7 @@ export interface Env {
   API_VERSION: string;
   // Worker secret (`wrangler secret put GEOAPIFY_API_KEY`). Never in wrangler.toml.
   GEOAPIFY_API_KEY?: string;
+  VIATOR_API_KEY?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -70,6 +72,12 @@ async function placesReverse(url: URL, env: Env): Promise<Response> {
 }
 
 export default {
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    if (!env.VIATOR_API_KEY) throw new Error('Viator provider is not configured');
+    await new ViatorProvider({ apiKey: env.VIATOR_API_KEY, store: env.CACHE }).refreshDestinations({
+      now: new Date(), signal: AbortSignal.timeout(30000),
+    });
+  },
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 

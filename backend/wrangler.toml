@@ -16,8 +16,14 @@ d1_databases = [
   { binding = "DB", database_name = "sidequest-db-local" }
 ]
 
+[triggers]
+crons = ["0 3 * * *"]
+
 [vars]
 API_VERSION = "1.0.0"
+
+[env.staging.triggers]
+crons = ["0 3 * * *"]
 
 [env.staging]
 name = "sidequest-api-staging"
@@ -28,6 +34,9 @@ kv_namespaces = [
 d1_databases = [
   { binding = "DB", database_name = "sidequest-db-staging" }
 ]
+
+[env.production.triggers]
+crons = ["0 3 * * *"]
 
 [env.production]
 name = "sidequest-api"
