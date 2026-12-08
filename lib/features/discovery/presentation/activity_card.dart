@@ -109,13 +109,17 @@ class ActivityCard extends StatelessWidget {
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.x2),
-                      Icon(LucideIcons.star, size: 16, color: scheme.primary),
-                      const SizedBox(width: AppSpacing.x1),
-                      Text(
-                        activity.rating.toStringAsFixed(1),
-                        style: theme.textTheme.labelLarge,
-                      ),
+                      if (activity.rating != null)
+                        const SizedBox(width: AppSpacing.x2),
+                      if (activity.rating != null)
+                        Icon(LucideIcons.star, size: 16, color: scheme.primary),
+                      if (activity.rating != null)
+                        const SizedBox(width: AppSpacing.x1),
+                      if (activity.rating != null)
+                        Text(
+                          activity.rating!.toStringAsFixed(1),
+                          style: theme.textTheme.labelLarge,
+                        ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.x1),

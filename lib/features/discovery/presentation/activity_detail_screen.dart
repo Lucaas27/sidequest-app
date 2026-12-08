@@ -479,7 +479,8 @@ class _Body extends StatelessWidget {
                 ),
               ),
             ),
-            Text('★ ${activity.rating}', style: textTheme.labelLarge),
+            if (activity.rating != null)
+              Text('★ ${activity.rating}', style: textTheme.labelLarge),
           ],
         ),
         const SizedBox(height: AppSpacing.x2),

@@ -163,7 +163,7 @@ class ApiActivityRepository implements ActivityRepository {
       latitude: lat,
       longitude: lng,
       distanceKm: _distance(origin, lat, lng),
-      rating: (j['rating'] as num?)?.toDouble() ?? 0,
+      rating: (j['rating'] as num?)?.toDouble(),
       hostName: j['hostName'] as String? ?? j['source'] as String,
       hostUrl: j['bookingUrl'] as String? ?? '',
       description: j['description'] as String? ?? '',

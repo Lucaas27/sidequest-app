@@ -185,7 +185,7 @@ class Activity {
   final ActivityPrice price;
   final Duration? duration;
   final int? groupSize;
-  final double rating;
+  final double? rating;
   final String? statusLine;
 
   /// Bundled asset path under `assets/images/`, used when there is no

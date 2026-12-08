@@ -82,7 +82,7 @@ Activity activityFromJson(Map<String, Object?> j) => Activity(
     _ => null,
   },
   groupSize: j['groupSize'] as int?,
-  rating: (j['rating']! as num).toDouble(),
+  rating: (j['rating'] as num?)?.toDouble(),
   statusLine: j['statusLine'] as String?,
   imageAsset: j['imageAsset'] as String?,
   imageUrl: j['imageUrl'] as String?,

@@ -287,7 +287,11 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pageMargin,
               ),
-              child: _EmptyState(onClear: _clearFilters),
+              child: _EmptyState(
+                onClear: filters.isDefault && _category == 0
+                    ? null
+                    : _clearFilters,
+              ),
             )
           else
             for (final a in visible)
@@ -480,7 +484,7 @@ class _QuizCard extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onClear});
 
-  final VoidCallback onClear;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -497,17 +501,20 @@ class _EmptyState extends StatelessWidget {
           Icon(LucideIcons.searchX, size: 40, color: scheme.onSurfaceVariant),
           const SizedBox(height: AppSpacing.x2),
           Text(
-            'No spots match these filters',
+            onClear == null
+                ? 'No activities available right now'
+                : 'No spots match these filters',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(height: AppSpacing.x4),
-          FeedChip(
-            label: 'Clear filters',
-            fill: scheme.primary,
-            foreground: scheme.onPrimary,
-            onTap: onClear,
-          ),
+          if (onClear != null) const SizedBox(height: AppSpacing.x4),
+          if (onClear != null)
+            FeedChip(
+              label: 'Clear filters',
+              fill: scheme.primary,
+              foreground: scheme.onPrimary,
+              onTap: onClear!,
+            ),
         ],
       ),
     );
