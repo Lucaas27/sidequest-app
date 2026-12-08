@@ -250,13 +250,12 @@ void main() {
       saved.dispose();
     });
 
-    testWidgets('a lookup error keeps the snapshot and shows no banner', (
-      tester,
-    ) async {
+    testWidgets('a lookup error shows a retry state', (tester) async {
       final saved = SavedController()..toggle(bareActivity);
       await pump(tester, _Repo(null, throws: true), saved);
       expect(find.text('No longer listed'), findsNothing);
-      expect(find.text(bareActivity.title), findsOneWidget);
+      expect(find.text('Could not load activity'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
       saved.dispose();
     });
   });

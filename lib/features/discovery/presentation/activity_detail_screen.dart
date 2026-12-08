@@ -6,6 +6,7 @@ import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
+import '../../activities/data/api_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import 'activity_format.dart';
@@ -42,6 +43,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   SavedController? _ownSaved;
   late Activity _activity = widget.activity;
   bool _noLongerListed = false;
+  bool _loading = false;
+  bool _error = false;
+  bool _offline = false;
 
   SavedController get _saved =>
       widget.saved ?? (_ownSaved ??= SavedController());
@@ -68,13 +72,25 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   Future<void> _refresh() async {
     final repository = widget.repository;
     if (repository == null) return;
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
     final Activity? fresh;
     try {
       fresh = await repository.getActivity(widget.activity.id);
     } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = true;
+        });
+      }
       return;
     }
     if (!mounted) return;
+    _loading = false;
+    _offline = repository is ApiActivityRepository && repository.offline;
     if (fresh == null) {
       setState(() => _noLongerListed = true);
       return;
@@ -129,6 +145,22 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     final barLine = slot == null
         ? activity.hostName
         : slotLabel(context, activity.timeSlots[slot], withDate: true);
+    if (_loading || _error) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: _loading
+              ? const CircularProgressIndicator(key: Key('detailLoading'))
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Could not load activity'),
+                    TextButton(onPressed: _refresh, child: const Text('Retry')),
+                  ],
+                ),
+        ),
+      );
+    }
     return Scaffold(
       body: Align(
         alignment: Alignment.topCenter,
@@ -139,6 +171,11 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_offline)
+                const MaterialBanner(
+                  content: Text('Offline — showing saved result'),
+                  actions: [SizedBox.shrink()],
+                ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: AppSpacing.x8),
@@ -148,6 +185,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       ListenableBuilder(
                         listenable: _saved,
                         builder: (context, _) => _Hero(
+                          showPhotoCounter:
+                              activity.source == null ||
+                              activity.source == 'sample',
                           favourite: _saved.isSaved(activity.id),
                           onToggleFavourite: () => _saved.toggle(activity),
                         ),
@@ -178,12 +218,13 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   ),
                 ),
               ),
-              _BookingBar(
-                activity: activity,
-                line: barLine,
-                onVisit: _visitHostSite,
-                scheme: scheme,
-              ),
+              if ((activity.bookingUrl ?? activity.hostUrl).isNotEmpty)
+                _BookingBar(
+                  activity: activity,
+                  line: barLine,
+                  onVisit: _visitHostSite,
+                  scheme: scheme,
+                ),
             ],
           ),
         ),
@@ -229,8 +270,7 @@ class _NoLongerListed extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.x1),
               Text(
-                'This activity is no longer available. What you see is what '
-                'was saved.',
+                'This activity is no longer available. Showing the last available details.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
@@ -251,9 +291,14 @@ class _NoLongerListed extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.favourite, required this.onToggleFavourite});
+  const _Hero({
+    required this.favourite,
+    required this.onToggleFavourite,
+    required this.showPhotoCounter,
+  });
 
   final bool favourite;
+  final bool showPhotoCounter;
   final VoidCallback onToggleFavourite;
 
   @override
@@ -296,27 +341,28 @@ class _Hero extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              right: AppSpacing.x4,
-              bottom: AppSpacing.x4,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.onSurface,
-                  borderRadius: BorderRadius.circular(AppRadii.full),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.x2 + AppSpacing.x1,
-                    vertical: AppSpacing.x1,
+            if (showPhotoCounter)
+              Positioned(
+                right: AppSpacing.x4,
+                bottom: AppSpacing.x4,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.onSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.full),
                   ),
-                  child: Text(
-                    '1 / 5',
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: scheme.surface),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2 + AppSpacing.x1,
+                      vertical: AppSpacing.x1,
+                    ),
+                    child: Text(
+                      '1 / 5',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: scheme.surface),
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -442,7 +488,8 @@ class _Body extends StatelessWidget {
                 ),
               ),
             ),
-            Text('★ ${activity.rating}', style: textTheme.labelLarge),
+            if (activity.rating != null)
+              Text('★ ${activity.rating}', style: textTheme.labelLarge),
           ],
         ),
         const SizedBox(height: AppSpacing.x2),
@@ -460,9 +507,11 @@ class _Body extends StatelessWidget {
         ],
         _HostRow(activity: activity),
         const SizedBox(height: AppSpacing.x6),
-        Text("What you'll do", style: textTheme.headlineMedium),
-        const SizedBox(height: AppSpacing.x2),
-        Text(activity.description, style: textTheme.bodyLarge),
+        if (activity.description.isNotEmpty) ...[
+          Text("What you'll do", style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.x2),
+          Text(activity.description, style: textTheme.bodyLarge),
+        ],
         if (activity.inclusions?.isNotEmpty ?? false) ...[
           const SizedBox(height: AppSpacing.x6),
           Text(

@@ -1,0 +1,134 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:sidequest/features/activities/data/api_activity_repository.dart';
+import 'package:sidequest/features/activities/domain/activity.dart';
+import 'package:sidequest/features/activities/domain/activity_query.dart';
+
+final item = <String, Object?>{
+  'id': 'place:one',
+  'kind': 'place',
+  'source': 'geoapify',
+  'title': 'Park',
+  'price': {'kind': 'free', 'from': null, 'to': null, 'currency': 'GBP'},
+  'coordinates': {'lat': 51.5, 'lng': -0.1},
+  'imageUrl': null,
+  'imageCredit': null,
+  'startsAt': null,
+  'endsAt': null,
+  'venue': null,
+  'category': 'Outdoors',
+  'address': null,
+  'openingHours': null,
+};
+String page(List<Object?> items) => jsonEncode({
+  'items': items,
+  'sources': {},
+  'cursor': null,
+  'attribution': [],
+});
+
+void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+  ApiActivityRepository repo(
+    http.Client client, {
+    Duration timeout = const Duration(seconds: 8),
+  }) => ApiActivityRepository(
+    baseUrl: 'https://example.test',
+    client: client,
+    timeout: timeout,
+  );
+  test('success, detail and rounded request coordinates', () async {
+    final requests = <Uri>[];
+    final r = repo(
+      MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(
+          request.url.path.endsWith('activities')
+              ? page([item])
+              : jsonEncode(item),
+          200,
+        );
+      }),
+    );
+    final results = await r.search(
+      const ActivityQuery(
+        location: GeoPoint(latitude: 51.12349, longitude: -0.12356),
+      ),
+    );
+    expect(results.single.title, 'Park');
+    expect(results.single.rating, isNull);
+    expect(requests.single.queryParameters['lat'], '51.123');
+    expect(requests.single.queryParameters['lng'], '-0.124');
+    expect((await r.getActivity('place:one'))?.id, 'place:one');
+  });
+  test('empty and malformed items', () async {
+    var calls = 0;
+    final r = repo(
+      MockClient(
+        (_) async => http.Response(
+          page(
+            calls++ == 0
+                ? []
+                : [
+                    item,
+                    {'id': 1},
+                  ],
+          ),
+          200,
+        ),
+      ),
+    );
+    expect(await r.getActivities(), isEmpty);
+    expect((await r.getActivities()).single.id, 'place:one');
+  });
+  test('timeout retries once and succeeds', () async {
+    var calls = 0;
+    final r = repo(
+      MockClient((_) async {
+        if (calls++ == 0) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+        return http.Response(page([item]), 200);
+      }),
+      timeout: const Duration(milliseconds: 10),
+    );
+    expect((await r.getActivities()).length, 1);
+    expect(calls, 2);
+  });
+  test('503 retries once and fails without cache', () async {
+    var calls = 0;
+    final r = repo(
+      MockClient((_) async {
+        calls++;
+        return http.Response('', 503);
+      }),
+    );
+    await expectLater(r.getActivities(), throwsA(isA<Exception>()));
+    expect(calls, 2);
+  });
+  test('offline uses persistent cache for the same query', () async {
+    final online = repo(
+      MockClient((_) async => http.Response(page([item]), 200)),
+    );
+    await online.getActivities();
+    final offline = repo(
+      MockClient((_) async => throw http.ClientException('offline')),
+    );
+    expect((await offline.getActivities()).single.id, 'place:one');
+    expect(offline.offline, isTrue);
+    await expectLater(
+      offline.search(const ActivityQuery(text: 'other')),
+      throwsA(isA<Exception>()),
+    );
+  });
+}

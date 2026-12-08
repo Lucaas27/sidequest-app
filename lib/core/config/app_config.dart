@@ -1,7 +1,7 @@
-/// Where the activities come from. Only sample data exists until the API
-/// (#84) lands; the other values are rejected at startup, not ignored.
+/// Where the activities come from. Unknown values are rejected at startup.
 enum ActivitySource {
-  sample;
+  sample,
+  api;
 
   /// Parses `ACTIVITY_SOURCE`. Empty means the default, sample.
   static ActivitySource parse(String raw) {
@@ -27,7 +27,7 @@ class AppConfig {
 
   final ActivitySource activitySource;
 
-  /// Base URL of the activities API. Unused until the API source exists.
+  /// Base URL of the activities API. Used by the API source.
   final String apiBaseUrl;
 
   factory AppConfig.fromEnvironment() => AppConfig(

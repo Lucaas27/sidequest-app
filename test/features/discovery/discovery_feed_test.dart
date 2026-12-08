@@ -123,7 +123,8 @@ void main() {
   testWidgets('empty repository shows the empty state', (tester) async {
     await pumpFeed(tester, repository: _FakeRepository(Future.value([])));
 
-    expect(find.text('No spots match these filters'), findsOneWidget);
+    expect(find.text('No activities available right now'), findsOneWidget);
+    expect(find.text('Clear filters'), findsNothing);
     expect(find.text('0 spots'), findsOneWidget);
   });
 

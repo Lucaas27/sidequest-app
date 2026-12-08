@@ -2,17 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
+import 'features/activities/data/api_activity_repository.dart';
+import 'features/activities/data/sample_activity_repository.dart';
 import 'features/shell/presentation/app_shell.dart';
 
 void main() {
   // Resolves the build config before the first frame: a bad ACTIVITY_SOURCE
   // stops the app here, not on a screen.
-  AppConfig.fromEnvironment();
-  runApp(const SidequestApp());
+  final config = AppConfig.fromEnvironment();
+  runApp(SidequestApp(config: config));
 }
 
 class SidequestApp extends StatelessWidget {
-  const SidequestApp({super.key});
+  const SidequestApp({this.config, super.key});
+
+  final AppConfig? config;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,11 @@ class SidequestApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const AppShell(),
+      home: AppShell(
+        repository: config?.activitySource == ActivitySource.api
+            ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
+            : const SampleActivityRepository(),
+      ),
     );
   }
 }

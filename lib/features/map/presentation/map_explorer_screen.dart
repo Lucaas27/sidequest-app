@@ -369,13 +369,15 @@ class _SelectedCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.x2),
-                            Text(
-                              '★ ${activity.rating.toStringAsFixed(1)}',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: scheme.onSurface,
+                            if (activity.rating != null)
+                              const SizedBox(width: AppSpacing.x2),
+                            if (activity.rating != null)
+                              Text(
+                                '★ ${activity.rating!.toStringAsFixed(1)}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: scheme.onSurface,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
