@@ -1,6 +1,7 @@
 # Dependency update PRs. Weekly; minor and patch updates are grouped per
 # ecosystem, and each major update is its own PR. Dependabot PRs carry no
-# `factory` label: the user merges them.
+# `factory` label, so the factory ignores them. .github/workflows/dependabot-automerge.yml
+# squash-merges them once CI is green (major package updates stay manual by default).
 # Security updates are a repository setting (Settings > Advanced Security),
 # not part of this file.
 version: 2
