@@ -178,6 +178,7 @@ void main() {
       tester,
       const Activity(
         id: 'place',
+        source: 'geoapify',
         title: 'Park',
         category: 'Outdoors',
         neighbourhood: '',
@@ -193,6 +194,7 @@ void main() {
     expect(find.text('Visit host site'), findsNothing);
     expect(find.text("What you'll do"), findsNothing);
     expect(find.text('★ null'), findsNothing);
+    expect(find.text('1 / 5'), findsNothing);
   });
 
   testWidgets('no slots omits Pick a time', (tester) async {

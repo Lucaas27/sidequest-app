@@ -185,6 +185,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       ListenableBuilder(
                         listenable: _saved,
                         builder: (context, _) => _Hero(
+                          showPhotoCounter:
+                              activity.source == null ||
+                              activity.source == 'sample',
                           favourite: _saved.isSaved(activity.id),
                           onToggleFavourite: () => _saved.toggle(activity),
                         ),
@@ -289,9 +292,14 @@ class _NoLongerListed extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.favourite, required this.onToggleFavourite});
+  const _Hero({
+    required this.favourite,
+    required this.onToggleFavourite,
+    required this.showPhotoCounter,
+  });
 
   final bool favourite;
+  final bool showPhotoCounter;
   final VoidCallback onToggleFavourite;
 
   @override
@@ -334,27 +342,28 @@ class _Hero extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              right: AppSpacing.x4,
-              bottom: AppSpacing.x4,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.onSurface,
-                  borderRadius: BorderRadius.circular(AppRadii.full),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.x2 + AppSpacing.x1,
-                    vertical: AppSpacing.x1,
+            if (showPhotoCounter)
+              Positioned(
+                right: AppSpacing.x4,
+                bottom: AppSpacing.x4,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.onSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.full),
                   ),
-                  child: Text(
-                    '1 / 5',
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: scheme.surface),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2 + AppSpacing.x1,
+                      vertical: AppSpacing.x1,
+                    ),
+                    child: Text(
+                      '1 / 5',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: scheme.surface),
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
