@@ -270,8 +270,7 @@ class _NoLongerListed extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.x1),
               Text(
-                'This activity is no longer available. What you see is what '
-                'was saved.',
+                'This activity is no longer available. Showing the last available details.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
