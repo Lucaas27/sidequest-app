@@ -10,9 +10,38 @@ export async function getJson(
   signal: AbortSignal,
   provider: ProviderId,
 ): Promise<{ status: number; body: unknown }> {
+  return requestJson(fetcher, url, signal, provider, {});
+}
+
+export interface RequestOptions {
+  method?: 'GET' | 'POST';
+  // Headers for providers that take the key in a header (Viator's exp-api-key).
+  // Header values are never put in an error or a log line.
+  headers?: Record<string, string>;
+  body?: unknown;
+}
+
+// One JSON request for a provider. Same failure rules as getJson.
+export async function requestJson(
+  fetcher: typeof fetch,
+  url: string,
+  signal: AbortSignal,
+  provider: ProviderId,
+  options: RequestOptions,
+): Promise<{ status: number; body: unknown }> {
+  const hasBody = options.body !== undefined;
   let response: Response;
   try {
-    response = await fetcher(url, { signal, headers: { accept: 'application/json' } });
+    response = await fetcher(url, {
+      method: options.method ?? 'GET',
+      signal,
+      headers: {
+        accept: 'application/json',
+        ...(hasBody ? { 'content-type': 'application/json' } : {}),
+        ...options.headers,
+      },
+      body: hasBody ? JSON.stringify(options.body) : null,
+    });
   } catch {
     throw new ProviderError(provider, 'unavailable', null);
   }
