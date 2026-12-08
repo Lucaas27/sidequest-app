@@ -5,6 +5,7 @@ import { TicketmasterProvider } from './providers/ticketmaster';
 import { SkiddleProvider } from './providers/skiddle';
 import { ProviderError } from './providers/adapter';
 import type { ActivityProvider } from './providers/adapter';
+import { newTrace, providerHealth, requestLogLine, routeLabel, runHealthCheck } from './monitoring';
 import { getActivity, searchActivities } from './activities';
 
 export interface Env {
@@ -16,6 +17,8 @@ export interface Env {
   VIATOR_API_KEY?: string;
   TICKETMASTER_API_KEY?: string;
   SKIDDLE_API_KEY?: string;
+  // Worker secret (`wrangler secret put ALERT_WEBHOOK_URL`): where alerts are posted.
+  ALERT_WEBHOOK_URL?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -65,9 +68,9 @@ function activityProviders(env: Env): ActivityProvider[] {
   return providers;
 }
 
-async function activityRoute(url: URL, env: Env, context: ExecutionContext): Promise<Response> {
+async function activityRoute(url: URL, env: Env, context: ExecutionContext, trace: ReturnType<typeof newTrace>): Promise<Response> {
   const providers = activityProviders(env);
-  const services = { store: env.CACHE, providers, defer: (task: Promise<unknown>) => context.waitUntil(task) };
+  const services = { store: env.CACHE, providers, defer: (task: Promise<unknown>) => context.waitUntil(task), trace };
   if (url.pathname !== '/v1/activities') {
     const result = await getActivity(decodeURIComponent(url.pathname.slice('/v1/activities/'.length)), services);
     return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
@@ -116,21 +119,47 @@ async function placesReverse(url: URL, env: Env): Promise<Response> {
   }
 }
 
+const HEALTH_CRON = '*/15 * * * *';
+
+async function route(request: Request, env: Env, context: ExecutionContext, trace: ReturnType<typeof newTrace>): Promise<Response> {
+  return handle(request, env, context, trace);
+}
+
 export default {
-  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (controller.cron === HEALTH_CRON) {
+      await runHealthCheck(env);
+      return;
+    }
     if (!env.VIATOR_API_KEY) throw new Error('Viator provider is not configured');
     await new ViatorProvider({ apiKey: env.VIATOR_API_KEY, store: env.CACHE }).refreshDestinations({
       now: new Date(), signal: AbortSignal.timeout(30000),
     });
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
+    const started = Date.now();
+    const trace = newTrace();
+    const requestId = crypto.randomUUID();
+    let response: Response;
+    try {
+      response = await route(request, env, context, trace);
+    } catch (error) {
+      console.log(requestLogLine({ requestId, method: request.method, route: routeLabel(new URL(request.url).pathname), status: 500, ms: Date.now() - started, trace }));
+      throw error;
+    }
+    console.log(requestLogLine({ requestId, method: request.method, route: routeLabel(new URL(request.url).pathname), status: response.status, ms: Date.now() - started, trace }));
+    return response;
+  },
+} satisfies ExportedHandler<Env>;
+
+async function handle(request: Request, env: Env, context: ExecutionContext, trace: ReturnType<typeof newTrace>): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === '/v1/health') {
       if (request.method !== 'GET') {
         return errorResponse(405, 'method_not_allowed', 'Use GET');
       }
-      return json({ status: 'ok', version: env.API_VERSION, providers: [] });
+      return json({ status: 'ok', version: env.API_VERSION, providers: await providerHealth(env.CACHE, activityProviders(env).map((p) => p.id), new Date()) });
     }
 
     if (url.pathname === '/v1/places/reverse') {
@@ -142,7 +171,7 @@ export default {
 
     if (url.pathname === '/v1/activities' || /^\/v1\/activities\/[^/]+$/.test(url.pathname)) {
       if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
-      return activityRoute(url, env, context);
+      return activityRoute(url, env, context, trace);
     }
 
     const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));
@@ -154,5 +183,5 @@ export default {
     }
 
     return errorResponse(404, 'not_found', 'No such route');
-  },
-} satisfies ExportedHandler<Env>;
+  
+}

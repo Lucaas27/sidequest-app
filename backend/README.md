@@ -53,6 +53,17 @@ to rotate it.
 - `[env.staging]` and `[env.production]`: deploy targets. Resource IDs are
   created in the owner's Cloudflare account and are not committed.
 
+## Monitoring and alerts
+
+- Each request writes one JSON log line: request ID, method, route template, status, total milliseconds, providers called, cache hits and per-provider milliseconds. It never holds keys, tokens, query strings or coordinates.
+- `GET /v1/health` lists each configured provider with its breaker state (`closed` or `open`) and today's quota use (`quotaUsed` of `quotaLimit`).
+- A cron runs every 15 minutes and posts to the `ALERT_WEBHOOK_URL` Worker secret (`wrangler secret put ALERT_WEBHOOK_URL`). The same alert is not repeated within an hour.
+
+| Alert | Meaning | What to do |
+| --- | --- | --- |
+| `degraded for 30+ minutes` | The provider's breaker has stayed open (5 failures in a row) for 30 minutes. | Check the provider's status page and the logs for that provider. If its key was revoked or expired, rotate the Worker secret. Users still get results from the other providers. |
+| `used N of M daily calls` | A provider passed 80% of its daily quota. | Check for a traffic spike. If it is normal growth, raise the plan or the limit in `ACTIVITY_CONFIG.dailyLimits`. At 100% the provider is skipped until the next UTC day. |
+
 ## Deploy
 
 `.github/workflows/deploy-backend.yml` deploys the Worker.

@@ -14,7 +14,7 @@ describe('contract validator', () => {
   });
 
   it('rejects a provider status outside the enum', () => {
-    const errors = validateAgainstContract('ProviderHealth', { id: 'viator', status: 'down' });
+    const errors = validateAgainstContract('ProviderHealth', { id: 'viator', status: 'down', breaker: 'closed', quotaUsed: 0, quotaLimit: 1 });
     expect(errors).toEqual(['$.status must be one of ok, cached, degraded, off']);
   });
 

@@ -4,6 +4,7 @@ import { geohash } from './providers/geohash';
 import { windowFor } from './providers/dates';
 import { dedupeEvents } from './providers/dedupe';
 import { distanceMetres } from './providers/normalize';
+import type { RequestTrace } from './monitoring';
 
 export const ACTIVITY_CONFIG = {
   providerBudgetMs: 2500,
@@ -28,6 +29,7 @@ export interface ActivityServices {
   providers: readonly ActivityProvider[];
   now?: Date;
   defer?: (task: Promise<unknown>) => void;
+  trace?: RequestTrace;
 }
 
 function keyFor(provider: ProviderId, query: ActivityQuery, now: Date): string {
@@ -85,15 +87,18 @@ async function call<T>(provider: ActivityProvider, work: (signal: AbortSignal) =
 }
 
 async function searchOne(provider: ActivityProvider, query: ActivityQuery, services: ActivityServices, now: Date): Promise<{ items: ActivitySummary[]; status: SourceStatus; usable: boolean }> {
+  const started = Date.now();
+  const note = (cache: 'hit' | 'stale' | 'miss' | 'skipped') => { if (services.trace) services.trace.providers[provider.id] = { cache, ms: Date.now() - started }; };
   const { store } = services;
   const key = keyFor(provider.id, query, now);
   const hit = await cached<ActivitySummary[]>(store, key);
-  if (hit && hit.expiresAt > now.getTime()) return { items: hit.value, status: 'cached', usable: true };
+  if (hit && hit.expiresAt > now.getTime()) { note('hit'); return { items: hit.value, status: 'cached', usable: true }; }
   if (hit && pending.has(key)) return { items: hit.value, status: 'cached', usable: true };
   // Reserve the key before the first await so concurrent stale requests share a refresh.
   if (hit) pending.set(key, Promise.resolve());
   const permitted = await allowed(store, provider.id, now);
   if (!permitted) {
+    note('skipped');
     if (hit) pending.delete(key);
     return { items: hit?.value ?? [], status: 'off', usable: !!hit };
   }
@@ -113,9 +118,11 @@ async function searchOne(provider: ActivityProvider, query: ActivityQuery, servi
     const task = refresh().then(() => { pending.delete(key); });
     pending.set(key, task);
     services.defer?.(task);
+    note('stale');
     return { items: hit.value, status: 'cached', usable: true };
   }
   const items = await refresh();
+  note('miss');
   return items === null ? { items: [], status: 'degraded', usable: false } : { items, status: 'ok', usable: true };
 }
 

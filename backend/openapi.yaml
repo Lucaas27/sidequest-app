@@ -215,11 +215,14 @@
       },
       "ProviderHealth": {
         "type": "object",
-        "required": ["id", "status"],
+        "required": ["id", "status", "breaker", "quotaUsed", "quotaLimit"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "enum": ["viator", "ticketmaster", "skiddle", "geoapify"] },
-          "status": { "$ref": "#/components/schemas/SourceStatus" }
+          "status": { "$ref": "#/components/schemas/SourceStatus" },
+          "breaker": { "type": "string", "enum": ["closed", "open"] },
+          "quotaUsed": { "type": "integer", "minimum": 0 },
+          "quotaLimit": { "type": "integer", "minimum": 0 }
         }
       },
       "SourceStatus": {
