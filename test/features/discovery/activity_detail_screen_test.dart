@@ -171,6 +171,30 @@ void main() {
     expect(find.bySemanticsLabel('Verified host'), findsNothing);
   });
 
+  testWidgets('missing booking link and description are hidden', (
+    tester,
+  ) async {
+    await pumpDetail(
+      tester,
+      const Activity(
+        id: 'place',
+        title: 'Park',
+        category: 'Outdoors',
+        neighbourhood: '',
+        latitude: 0,
+        longitude: 0,
+        distanceKm: 0,
+        rating: null,
+        hostName: 'Provider',
+        hostUrl: '',
+        description: '',
+      ),
+    );
+    expect(find.text('Visit host site'), findsNothing);
+    expect(find.text("What you'll do"), findsNothing);
+    expect(find.text('★ null'), findsNothing);
+  });
+
   testWidgets('no slots omits Pick a time', (tester) async {
     await pumpDetail(tester, _activity(timeSlots: const []));
     expect(find.text('Pick a time'), findsNothing);

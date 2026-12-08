@@ -66,6 +66,7 @@ void main() {
       ),
     );
     expect(results.single.title, 'Park');
+    expect(results.single.rating, isNull);
     expect(requests.single.queryParameters['lat'], '51.123');
     expect(requests.single.queryParameters['lng'], '-0.124');
     expect((await r.getActivity('place:one'))?.id, 'place:one');

@@ -215,12 +215,13 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   ),
                 ),
               ),
-              _BookingBar(
-                activity: activity,
-                line: barLine,
-                onVisit: _visitHostSite,
-                scheme: scheme,
-              ),
+              if ((activity.bookingUrl ?? activity.hostUrl).isNotEmpty)
+                _BookingBar(
+                  activity: activity,
+                  line: barLine,
+                  onVisit: _visitHostSite,
+                  scheme: scheme,
+                ),
             ],
           ),
         ),
@@ -498,9 +499,11 @@ class _Body extends StatelessWidget {
         ],
         _HostRow(activity: activity),
         const SizedBox(height: AppSpacing.x6),
-        Text("What you'll do", style: textTheme.headlineMedium),
-        const SizedBox(height: AppSpacing.x2),
-        Text(activity.description, style: textTheme.bodyLarge),
+        if (activity.description.isNotEmpty) ...[
+          Text("What you'll do", style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.x2),
+          Text(activity.description, style: textTheme.bodyLarge),
+        ],
         if (activity.inclusions?.isNotEmpty ?? false) ...[
           const SizedBox(height: AppSpacing.x6),
           Text(
