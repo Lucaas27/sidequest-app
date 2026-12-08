@@ -30,7 +30,7 @@ void main() {
     });
 
     test('a source this build cannot load is rejected', () {
-      expect(() => ActivitySource.parse('api'), throwsArgumentError);
+      expect(ActivitySource.parse('api'), ActivitySource.api);
       expect(() => ActivitySource.parse('SAMPLE'), throwsArgumentError);
     });
   });

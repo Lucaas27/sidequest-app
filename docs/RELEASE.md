@@ -19,8 +19,7 @@ are `ACTIVITY_SOURCE`, `API_BASE_URL` and `MAPS_API_KEY`.
 | `config/staging.json` | no, copy `staging.json.example` | Staging builds |
 | `config/production.json` | no, copy `production.json.example` | Production builds |
 
-Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts only
-`sample` until the API exists; any other value stops the app at startup.
+Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts `sample` or `api`; any other value stops the app at startup. For `api`, set `API_BASE_URL` to the Worker’s base URL. API errors never use sample data.
 `MAPS_API_KEY` empty draws the fallback map (see `docs/MAPS_API_KEY.md`).
 
 ## Version and build number

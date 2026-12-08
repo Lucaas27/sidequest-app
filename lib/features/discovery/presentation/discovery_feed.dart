@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
+import '../../activities/data/api_activity_repository.dart';
 import '../../../core/market/market.dart';
 import '../../../core/market/market_format.dart';
 import '../../activities/domain/activity.dart';
@@ -66,8 +67,10 @@ class DiscoveryFeed extends StatefulWidget {
 }
 
 class _DiscoveryFeedState extends State<DiscoveryFeed> {
-  late final Future<List<Activity>> _activities = widget.repository
-      .getActivities();
+  late Future<List<Activity>> _activities = widget.repository.getActivities();
+
+  void _retry() =>
+      setState(() => _activities = widget.repository.getActivities());
   int _category = 0;
   FilterController? _ownFilters;
   SavedController? _ownSaved;
@@ -147,10 +150,32 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                 child: CircularProgressIndicator(key: Key('feedLoading')),
               );
             }
+            if (snapshot.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Could not load activities'),
+                    TextButton(onPressed: _retry, child: const Text('Retry')),
+                  ],
+                ),
+              );
+            }
             return ListenableBuilder(
               listenable: Listenable.merge([_filters, _saved]),
-              builder: (context, _) =>
-                  _buildFeed(context, snapshot.data ?? const []),
+              builder: (context, _) => Column(
+                children: [
+                  if (widget.repository is ApiActivityRepository &&
+                      (widget.repository as ApiActivityRepository).offline)
+                    const MaterialBanner(
+                      content: Text('Offline — showing saved results'),
+                      actions: [SizedBox.shrink()],
+                    ),
+                  Expanded(
+                    child: _buildFeed(context, snapshot.data ?? const []),
+                  ),
+                ],
+              ),
             );
           },
         ),
