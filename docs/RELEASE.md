@@ -1,9 +1,12 @@
 # Release builds (iPhone, personal team)
 
-Sidequest installs on an iPhone from Xcode on this Mac with a free personal team
-(#106). No Apple Developer Program, App Store Connect key or CI signing secret is
-used. Nothing in this guide puts a certificate, provisioning profile, password or
-API key in the repo.
+Sidequest installs on an iPhone from this Mac with a free personal team (#106).
+No Apple Developer Program, App Store Connect key or CI signing secret is used.
+Nothing in this guide puts a certificate, provisioning profile, password or API
+key in the repo.
+
+Installing is always started by you. Nothing runs `scripts/install_ios.sh`
+automatically: no hook, CI job or schedule.
 
 ## Build environments
 
@@ -12,7 +15,7 @@ are `ACTIVITY_SOURCE`, `API_BASE_URL` and `MAPS_API_KEY`.
 
 | File | Tracked | Use |
 |---|---|---|
-| `config/dev.json` | yes (sample data, no key) | Local builds |
+| `config/dev.json` | yes (sample data, no key) | Local builds (the script's default) |
 | `config/staging.json` | no, copy `staging.json.example` | Staging builds |
 | `config/production.json` | no, copy `production.json.example` | Production builds |
 
@@ -23,37 +26,53 @@ Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts only
 ## Version and build number
 
 - `pubspec.yaml` `version:` is the marketing version (`0.1.0`).
-- The build number is passed at build time with `--build-number` and must
-  increase on every build you install. Use the next integer each time; never
-  reuse one. Without the flag, the number after `+` in `pubspec.yaml` is used.
+- The script uses the UTC date and time (`YYYYMMDDHHMMSS`) for the build number.
+  It stores the last number in `~/.sidequest/ios-build-number` and advances it
+  when necessary, including for repeated runs or a clock adjustment. Keep that
+  file when moving between builds on this Mac.
 
-## Build a release locally
+## Install on your iPhone
 
-From the repo root, with Flutter 3.50.1 (stable) and a connected or unconnected
-Mac:
+From the repo root, with the phone unlocked and connected by cable (or already
+paired over Wi-Fi):
 
 ```bash
-BUILD=2   # the next build number; it only goes up
-flutter pub get
-SYMBOLS="$HOME/sidequest-symbols/0.1.0-$BUILD"   # outside the repo
-mkdir -p "$SYMBOLS"
-flutter build ios --release --no-codesign \
-  --obfuscate --split-debug-info="$SYMBOLS" \
-  --dart-define-from-file=config/dev.json \
-  --build-number="$BUILD"
+bash scripts/install_ios.sh                          # config/dev.json
+bash scripts/install_ios.sh --config config/staging.json
+bash scripts/install_ios.sh --device "My iPhone"     # skip the choice
 ```
 
-- `--no-codesign` builds without signing, for checks on this Mac. To install on
-  a phone, open `ios/Runner.xcworkspace` in Xcode and run the Runner scheme on the
-  device (the signed build; see the personal team below).
-- `--obfuscate --split-debug-info` hides Dart symbols. Keep the symbols
-  directory outside the repo and keep it for every build you install: it is what
-  turns an obfuscated crash trace back into readable names. Never commit it.
-- Use `config/staging.json` or `config/production.json` for those builds. Flutter
-  fails if the file is missing, so a build never silently uses sample data for
-  a real environment.
+The script:
 
-## Set up the personal team in Xcode (once)
+1. Stops if the worktree has changes. Commit or discard them first, so the
+   build matches a commit.
+2. Prints the version, build number and config file.
+3. Builds with `flutter build ios --release` and the config file, signed with the
+   personal team from `ios/Flutter/Signing.xcconfig`.
+4. Lists the paired iPhones (simulators are skipped). With several, it asks which
+   one. It needs a terminal to install.
+5. Installs with `xcrun devicectl device install app`.
+
+The symbols for each build go to `~/sidequest-symbols/<version>-<build>`,
+outside the repo. Keep them for every build you install: they turn an obfuscated
+crash trace back into readable names. Never commit them.
+
+### Dry run (no signing, no install)
+
+```bash
+bash scripts/install_ios.sh --no-codesign
+```
+
+This builds without signing and stops. It needs no signing material, so it runs
+on any Mac with Flutter and Xcode, and it is what CI and reviewers can use.
+
+### Config files
+
+Flutter fails if a `--dart-define-from-file` file is missing, so a build never
+silently uses sample data for a real environment. Copy the `.example` file
+first for staging or production.
+
+## First-time setup (once)
 
 1. Xcode > Settings > Accounts > `+` > Apple ID. Sign in with your Apple ID. Xcode
    creates a personal team.
@@ -66,19 +85,50 @@ flutter build ios --release --no-codesign \
 
    Set `DEVELOPMENT_TEAM` to the team ID. Keep
    `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST = NO`.
-4. Enable Developer Mode on the iPhone (Settings > Privacy & Security), connect it
-   once, and trust the Mac.
+4. On the iPhone, turn on Developer Mode (Settings > Privacy & Security >
+   Developer Mode) and restart when asked. Connect the phone once and trust this
+   Mac.
 5. Open `ios/Runner.xcworkspace`, select the Runner target, Signing & Capabilities,
    and check "Automatically manage signing" is on with your team. Xcode creates
    the provisioning profile itself; it is never stored in the repo.
+6. Run `bash scripts/install_ios.sh`. The first time, iOS blocks the app until you
+   trust the developer: on the iPhone go to Settings > General > VPN & Device
+   Management, open your Apple ID under "Developer App", and tap Trust.
 
-### Limits of a free team
+Status: the first install on a phone has not been run yet. It is recorded as
+unverified until it is done (#111).
 
-- The app stops opening after 7 days. Reinstall it with the install script (#109).
-- Push Notifications and App Attest can't be signed. Their entitlements are
-  added only when `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST = YES`, which needs a
-  paid team (TestFlight, see #106). Leave it `NO` on a free team: a build with the
-  entitlements is expected to fail to sign (not verified; no paid team here).
+## Reinstall every 7 days
+
+A free personal team's profile expires after 7 days, and the app then stops
+opening. Run `bash scripts/install_ios.sh` again to reinstall. Each run builds
+a new build number, so iOS accepts it over the installed build. Whether the app's
+local data survives a reinstall is not verified yet (#111).
+
+## When signing fails
+
+- **`DEVELOPMENT_TEAM` is invalid or still the example**: set the ten-character
+  personal team ID in `ios/Flutter/Signing.xcconfig`.
+- **`Signing.xcconfig is missing`**: copy the example (step 3 above).
+- **"No Account for Team" or "No profiles for ..."**: the Apple ID is not signed
+  in to Xcode. Xcode > Settings > Accounts, then sign in again. Open the Runner
+  target once in Xcode to let it create the profile.
+- **Entitlements or capabilities errors** (Push Notifications, App Attest,
+  "Provisioning profile doesn't support ..."): keep
+  `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST = NO`. A free team cannot sign those
+  capabilities. Both are for a paid team (see TestFlight below).
+- **"Unable to install" or the device is not listed**: unlock the phone, check
+  the cable, and check Developer Mode. Over Wi-Fi, pair it first in Xcode >
+  Window > Devices and Simulators. Run `xcrun devicectl list devices` to see what
+  this Mac can reach.
+- **"Untrusted Developer" on the phone**: trust the profile (first-time step 6).
+- **Free-team limits**: Apple caps how many App IDs and apps a free team can
+  sign. If Xcode reports a limit, remove an old app or wait; the exact limit is
+  not verified here.
+
+If the same error repeats after these steps, check Xcode's Report navigator
+(Cmd+9) for the full signing log. Do not paste certificates or profiles into an
+issue.
 
 ## Capabilities and entitlements
 
@@ -90,6 +140,26 @@ the team flag. With `NO` there is no entitlements file. With `YES` it is
 xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
   -showBuildSettings | grep CODE_SIGN_ENTITLEMENTS
 ```
+
+Push Notifications and App Attest can't be signed on a free team. The flag is
+`YES` only for a paid team, and a build with the entitlements is expected to fail
+to sign on a free team (not verified; no paid team here).
+
+## Moving to TestFlight later
+
+When you join the Apple Developer Program (#106), TestFlight replaces the
+reinstall every 7 days:
+
+1. Set `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST = YES` in
+   `ios/Flutter/Signing.xcconfig` if the app needs Push or App Attest.
+2. Create the app in App Store Connect with bundle ID `com.lucaas.sidequest`.
+3. Archive in Xcode (or add an upload step to the script) and upload the build.
+   The build number must still be greater than the last one uploaded, so the
+   date-based number keeps working.
+4. Add testers in TestFlight. Builds expire after 90 days there, not 7.
+
+Keep the App Store Connect key and any API key out of the repo, as for signing
+material above.
 
 ## Permissions and export compliance
 
@@ -104,6 +174,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Relea
 ## Check before installing
 
 - `flutter test` and `bash factory/checks.sh` pass with no signing material.
+- `bash scripts/install_ios.sh --no-codesign` builds on this Mac.
 - `git status` is clean after the build: `ios/Flutter/Signing.xcconfig`,
   `config/staging.json` and `config/production.json` are ignored.
 - `gitleaks` finds nothing in the tracked files (CI runs it; see `docs/SECRETS.md`).
