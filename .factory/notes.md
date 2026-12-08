@@ -47,3 +47,4 @@
 - Skiddle's docs (archived wiki) show no response body. Per-event field names follow the PHP SDK demo plus assumed fields, and are unconfirmed until a live key run.
 - `ProviderPacer` state is per isolate. The daily quota across the Worker is #89's KV guard, not this pacer.
 - Provider tests pass `freePacer()` from `test/support/fetch.ts`. Without it, each call waits the 200 ms gap.
+- Viator v2 `/destinations` returns centers but no boundaries; `/locations/bulk` returns `reference` and `center`. Availability schedules contain recurring `seasons[].pricingRecords[].timedEntries[]`, not timestamped slots.
