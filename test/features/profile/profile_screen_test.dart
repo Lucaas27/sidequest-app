@@ -62,6 +62,7 @@ void main() {
       'Your vibe defaults',
       'Edit',
       'Preferences',
+      'About links',
       'Location services',
       'Active',
       'Weekend event alerts',
@@ -70,6 +71,10 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.textContaining('No defaults yet'), findsOneWidget);
+    expect(
+      find.textContaining('may earn Sidequest a commission'),
+      findsOneWidget,
+    );
     for (final t in ['Alex Rivera', 'Wheel-Throwing & Wine', 'Within 3 km']) {
       expect(find.text(t), findsNothing, reason: t);
     }
