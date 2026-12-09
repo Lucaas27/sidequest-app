@@ -15,20 +15,28 @@ const _locationCase = String.fromEnvironment(
 );
 const _prefix = String.fromEnvironment('SHOT_PREFIX', defaultValue: 'sim');
 
+/// Like pumpAndSettle, but fails after 20 s (not 10 min) if something keeps
+/// animating, such as a spinner that never finishes.
+Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle(
+  const Duration(milliseconds: 100),
+  EnginePhase.sendSemanticsUpdate,
+  const Duration(seconds: 20),
+);
+
 Widget _app() => SidequestApp(locationService: GeolocatorLocationService());
 
 Future<void> _tab(WidgetTester tester, String label) async {
   await tester.tap(
     find.descendant(of: find.byType(InkResponse), matching: find.text(label)),
   );
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shot(WidgetTester tester, String name) async {
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await binding.takeScreenshot('$_prefix-$_locationCase-$name');
   }
 
@@ -46,11 +54,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(_app());
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await _settle(tester);
       expect(find.text('Choose your city'), findsOneWidget);
       await shot(tester, 'city-picker');
       await tester.tap(find.text('Manchester'));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(find.text('Choose your city'), findsNothing);
       expect(find.textContaining('Manchester'), findsWidgets);
     });
@@ -61,7 +69,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_app());
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await _settle(tester);
 
     // Launch lands on Discover; granted location means no city picker.
     expect(find.text('Choose your city'), findsNothing);
@@ -71,11 +79,11 @@ void main() {
 
     // Filters sheet.
     await tester.tap(find.byKey(const Key('filtersButton')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Price range'), findsOneWidget);
     await shot(tester, 'filters');
     await tester.tap(find.byKey(const Key('sheet-close')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     // Quiz tab, then Profile, then back to Explore.
     await _tab(tester, 'Mood Quiz');
@@ -88,23 +96,23 @@ void main() {
     // Detail, then back.
     const card = Key('card-pottery-wheel');
     await tester.ensureVisible(find.byKey(card));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.tap(find.byKey(card));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Wheel-throwing pottery class'), findsWidgets);
     await shot(tester, 'detail');
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     // Save it, restart the app tree over the same on-device storage, and see it
     // on Saved.
     await tester.tap(
       find.bySemanticsLabel('Save Wheel-throwing pottery class'),
     );
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app());
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await _settle(tester);
     await _tab(tester, 'Saved');
     expect(find.byKey(const Key('saved-card-pottery-wheel')), findsOneWidget);
     await shot(tester, 'saved');

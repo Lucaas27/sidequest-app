@@ -117,6 +117,11 @@ for want in "${names[@]}"; do
   booted="$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
 
+  # Install the app first and set the permission after, so the permission is
+  # already decided when the test starts and no system prompt can block it.
+  flutter build ios --simulator --debug >/dev/null
+  xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
+
   for loc_case in granted denied; do
     echo "-- location: $loc_case"
     if [ "$loc_case" = granted ]; then
