@@ -74,6 +74,40 @@ void main() {
     expect((await r.getActivity('place:one'))?.id, 'place:one');
     expect(buildHeaders, everyElement('1'));
   });
+  test('serializes search filters and UTC date instants', () async {
+    Uri? uri;
+    final r = repo(
+      MockClient((request) async {
+        uri = request.url;
+        return http.Response(page([]), 200);
+      }),
+    );
+    await r.search(
+      ActivityQuery(
+        radiusKm: 1.609344,
+        maxPrice: 15,
+        moods: const {'Cozy night', 'Solo friendly'},
+        text: 'art',
+        from: DateTime.utc(2026, 12, 11, 3),
+        until: DateTime.utc(2026, 12, 14, 3),
+      ),
+    );
+    expect(uri!.queryParameters, containsPair('radius_mi', '1.0'));
+    expect(uri!.queryParameters, containsPair('max_price', '15.0'));
+    expect(
+      uri!.queryParameters,
+      containsPair('moods', 'Cozy night,Solo friendly'),
+    );
+    expect(uri!.queryParameters, containsPair('q', 'art'));
+    expect(
+      uri!.queryParameters,
+      containsPair('from', '2026-12-11T03:00:00.000Z'),
+    );
+    expect(
+      uri!.queryParameters,
+      containsPair('until', '2026-12-14T03:00:00.000Z'),
+    );
+  });
   test('passes and returns the next page cursor', () async {
     Uri? requested;
     final r = repo(

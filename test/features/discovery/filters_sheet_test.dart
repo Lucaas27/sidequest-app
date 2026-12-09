@@ -34,6 +34,7 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
+  await tester.pump(const Duration(milliseconds: 400));
   await tester.pumpAndSettle();
 }
 
@@ -72,7 +73,7 @@ void main() {
       'Mood & vibe',
       'When',
       'Clear all',
-      'Show 4 spots',
+      'Show spots',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
@@ -88,17 +89,17 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('dock count is live', (tester) async {
+  testWidgets('filter controls can be changed before applying', (tester) async {
     await pumpFeed(tester);
     await openSheet(tester);
     await tapKey(tester, 'sheet-Creative');
-    expect(find.text('Show 2 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await tapKey(tester, 'sheet-Creative');
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await setSlider(tester, 'sheet-distance', 2);
-    expect(find.text('Show 2 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await setSlider(tester, 'sheet-distance', 1);
-    expect(find.text('Show 0 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
   });
 
   testWidgets('apply updates chips, count and cards', (tester) async {
@@ -134,7 +135,7 @@ void main() {
     expect(find.byKey(const Key('summary-Outdoors')), findsNothing);
 
     await openSheet(tester);
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await tapKey(tester, 'sheet-Outdoors');
     await tester.drag(find.text('Filters'), const Offset(0, 800));
     await tester.pumpAndSettle();
@@ -142,7 +143,7 @@ void main() {
     expect(find.text('4 spots'), findsOneWidget);
 
     await openSheet(tester);
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
   });
 
   testWidgets('Clear all resets the feed while the sheet stays open', (
@@ -155,10 +156,10 @@ void main() {
     expect(find.text('1 spot'), findsOneWidget);
 
     await openSheet(tester);
-    expect(find.text('Show 1 spot'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await tapKey(tester, 'sheet-clear-all');
     expect(find.text('Filters'), findsOneWidget);
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await tapKey(tester, 'sheet-close');
     expect(find.byKey(const Key('summary-Outdoors')), findsNothing);
     expect(find.text('4 spots'), findsOneWidget);
@@ -166,7 +167,7 @@ void main() {
     await openSheet(tester);
     await tapKey(tester, 'sheet-Creative');
     await tapKey(tester, 'sheet-clear');
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
   });
 
   testWidgets('summary chip removes only its filter', (tester) async {
@@ -185,18 +186,15 @@ void main() {
     expect(find.text('4 spots'), findsOneWidget);
   });
 
-  testWidgets('non-filtering options appear as chips and keep the count', (
-    tester,
-  ) async {
+  testWidgets('mood and date options appear as chips', (tester) async {
     await pumpFeed(tester);
     await openSheet(tester);
     await tapKey(tester, 'sheet-Cozy night');
     await tapKey(tester, 'sheet-Solo friendly');
     await tapKey(tester, 'sheet-Tonight');
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await apply(tester);
 
-    expect(find.text('4 spots'), findsOneWidget);
     for (final l in ['Cozy night', 'Solo friendly', 'Tonight']) {
       expect(find.byKey(Key('summary-$l')), findsOneWidget);
     }
@@ -252,14 +250,14 @@ void main() {
     expect(fill('price-£'), scheme.surfaceContainerLowest);
     await tapKey(tester, 'price-Free');
     expect(find.text('Free only'), findsOneWidget);
-    expect(find.text('Show 0 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await apply(tester);
     expect(find.byKey(const Key('summary-Free only')), findsOneWidget);
     expect(find.text('London · Free only · Any mood'), findsOneWidget);
 
     await openSheet(tester);
     await tapKey(tester, 'price-Free');
-    expect(find.text('Show 4 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
   });
 
   testWidgets('zero matches show the empty state; Clear filters resets', (
@@ -269,11 +267,12 @@ void main() {
     await openSheet(tester);
     await tapKey(tester, 'sheet-Outdoors');
     await setSlider(tester, 'sheet-distance', 1);
-    expect(find.text('Show 0 spots'), findsOneWidget);
+    expect(find.text('Show spots'), findsOneWidget);
     await apply(tester);
 
     expect(find.text('No spots match these filters'), findsOneWidget);
     await tester.tap(find.text('Clear filters'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('4 spots'), findsOneWidget);
     expect(find.byKey(const Key('summary-Outdoors')), findsNothing);
@@ -289,7 +288,7 @@ void main() {
       'Close filters',
       'Clear all',
       'Clear',
-      'Show 4 spots',
+      'Show spots',
       'Creative',
       'Max distance',
       'Max price',

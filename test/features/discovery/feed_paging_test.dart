@@ -23,6 +23,7 @@ Activity _a(String id) => Activity(
 
 class _Fake implements PagedActivityRepository {
   final cursors = <String?>[];
+  final queries = <ActivityQuery>[];
   Completer<ActivityPage>? hold;
   bool failNext = false;
   int pages = 2;
@@ -31,6 +32,7 @@ class _Fake implements PagedActivityRepository {
   @override
   Future<ActivityPage> searchPage(ActivityQuery q, {String? cursor}) async {
     cursors.add(cursor);
+    queries.add(q);
     if (hold != null) return hold!.future;
     if (failNext && cursor != null) {
       failNext = false;
@@ -73,6 +75,22 @@ Future<void> _toEnd(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('typing and filter changes coalesce into one search', (t) async {
+    final f = _Fake()..pages = 1;
+    await _pump(t, f);
+    await t.enterText(find.byKey(const Key('discoverSearch')), 'ar');
+    await t.pump(const Duration(milliseconds: 250));
+    await t.enterText(find.byKey(const Key('discoverSearch')), 'art');
+    await t.tap(find.byKey(const Key('category-Creative')));
+    await t.pump(const Duration(milliseconds: 399));
+    expect(f.queries, hasLength(1));
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(f.queries, hasLength(2));
+    expect(f.queries.last.text, 'art');
+    expect(f.queries.last.moods, {'Creative'});
+  });
+
   testWidgets('appends the second page and stops at the end', (t) async {
     final f = _Fake();
     await _pump(t, f);

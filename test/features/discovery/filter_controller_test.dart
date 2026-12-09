@@ -59,13 +59,28 @@ void main() {
     );
   });
 
-  test('Cozy night, Solo friendly and When do not filter', () {
-    for (final f in const [
-      FilterState(moods: {'Cozy night'}),
-      FilterState(moods: {'Solo friendly'}),
-      FilterState(when: 'Tonight'),
-    ]) {
-      expect(ids(f), hasLength(4));
+  test('filters build queries with device-local date windows', () {
+    final now = DateTime(2026, 12, 11, 18, 30);
+    final query = const FilterState(
+      maxDistance: 4,
+      maxPrice: 20,
+      moods: {'Cozy night', 'Solo friendly'},
+      when: 'Tonight',
+    ).toQuery(now: now, text: 'art');
+    expect(query.radiusKm, 4);
+    expect(query.maxPrice, 20);
+    expect(query.moods, {'Cozy night', 'Solo friendly'});
+    expect(query.text, 'art');
+    expect(query.from, now);
+    expect(query.until, DateTime(2026, 12, 12));
+    final tomorrow = const FilterState(when: 'Tomorrow').toQuery(now: now);
+    expect(tomorrow.from, DateTime(2026, 12, 12));
+    expect(tomorrow.until, DateTime(2026, 12, 13));
+    for (var day = 11; day <= 13; day++) {
+      final weekend = const FilterState(when: 'This weekend')
+          .toQuery(now: DateTime(2026, 12, day, 12));
+      expect(weekend.from, DateTime(2026, 12, day));
+      expect(weekend.until, DateTime(2026, 12, 14));
     }
   });
 

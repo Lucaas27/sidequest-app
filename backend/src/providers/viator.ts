@@ -4,7 +4,7 @@ import { LAUNCH_CURRENCY } from './market';
 import { viatorTagsFor } from './moods';
 import { requestJson } from './http';
 import { distanceMetres, coordinatesFrom, httpUrl, isObject, number, text } from './normalize';
-import { lastDayOf, londonDay, londonInstant, windowFor } from './dates';
+import { lastDayOf, londonDay, londonInstant, queryWindow } from './dates';
 
 // Viator Partner API v2: https://docs.viator.com/partner-api/technical/
 // Credentials are sent only in the exp-api-key header and are never logged.
@@ -53,7 +53,7 @@ export class ViatorProvider implements ActivityProvider {
     // No destination for this point (or the taxonomy was never fetched): nothing to search.
     if (destination === null) return [];
 
-    const window = windowFor(query.when, ctx.now);
+    const window = queryWindow(query, ctx.now);
     const filtering: Record<string, unknown> = {
       destination: destination.id,
       startDate: londonDay(window.from),

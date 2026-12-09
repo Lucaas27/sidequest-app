@@ -43,6 +43,8 @@
           { "name": "lat", "in": "query", "required": true, "schema": { "type": "number", "minimum": -90, "maximum": 90 } },
           { "name": "lng", "in": "query", "required": true, "schema": { "type": "number", "minimum": -180, "maximum": 180 } },
           { "name": "radius_mi", "in": "query", "required": false, "schema": { "type": "number", "minimum": 0 } },
+          { "name": "from", "in": "query", "required": false, "description": "Start instant, paired with until", "schema": { "type": "string", "format": "date-time" } },
+          { "name": "until", "in": "query", "required": false, "description": "Exclusive end instant, paired with from", "schema": { "type": "string", "format": "date-time" } },
           { "name": "when", "in": "query", "required": false, "schema": { "type": "string", "enum": ["tonight", "tomorrow", "weekend"] } },
           { "name": "max_price", "in": "query", "required": false, "schema": { "type": "number", "minimum": 0 } },
           { "name": "moods", "in": "query", "required": false, "description": "Comma-separated mood keys", "schema": { "type": "string" } },

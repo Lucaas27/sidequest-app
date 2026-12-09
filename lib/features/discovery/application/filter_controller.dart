@@ -6,12 +6,6 @@ import '../../activities/domain/activity_query.dart';
 
 /// Filter options offered by the Filters sheet, in display order.
 abstract final class FilterOptions {
-  static const List<String> neighbourhoods = [
-    'Shoreditch',
-    'Soho',
-    'Covent Garden',
-    'South Bank',
-  ];
   static const List<String> moods = [
     'Creative',
     'Outdoors',
@@ -25,9 +19,6 @@ abstract final class FilterOptions {
   static const double defaultDistance = launchMaxDistance;
   static const double defaultPrice = launchMaxPrice;
 
-  /// Activity categories each mood stands for. "Cozy night" and "Solo
-  /// friendly" are stored and shown in the summary but never change the
-  /// result. The same goes for every "When" option.
   static const Map<String, Set<String>> moodCategories = activityMoodCategories;
 }
 
@@ -80,15 +71,42 @@ class FilterState {
         (neighbourhoods.isEmpty || neighbourhoods.contains(a.neighbourhood));
   }
 
-  /// The same filters as an [ActivityQuery]. "When" is left out, as it
-  /// changes nothing today.
-  ActivityQuery toQuery() => ActivityQuery(
-    radiusKm: launchMarket.toKilometres(maxDistance),
-    maxPrice: maxPrice,
-    currency: currency,
-    moods: moods,
-    neighbourhoods: neighbourhoods,
-  );
+  /// Builds local calendar windows, with the end at the next midnight.
+  ActivityQuery toQuery({DateTime? now, GeoPoint? location, String? text}) {
+    final today = now ?? DateTime.now();
+    DateTime midnight(int offset) =>
+        DateTime(today.year, today.month, today.day + offset);
+    DateTime? from;
+    DateTime? until;
+    switch (when) {
+      case 'Tonight':
+        from = today;
+        until = midnight(1);
+      case 'Tomorrow':
+        from = midnight(1);
+        until = midnight(2);
+      case 'This weekend':
+        final start = today.weekday >= DateTime.friday
+            ? 0
+            : DateTime.friday - today.weekday;
+        final end = today.weekday >= DateTime.friday
+            ? 8 - today.weekday
+            : start + 3;
+        from = midnight(start);
+        until = midnight(end);
+    }
+    return ActivityQuery(
+      location: location,
+      radiusKm: launchMarket.toKilometres(maxDistance),
+      maxPrice: maxPrice,
+      currency: currency,
+      moods: moods,
+      neighbourhoods: neighbourhoods,
+      text: text,
+      from: from,
+      until: until,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

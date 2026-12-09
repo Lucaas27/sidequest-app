@@ -27,8 +27,7 @@ Future<void> showDefaultsSheet(
   );
 }
 
-/// Opens the Filters sheet. [countFor] gives the number of spots a draft
-/// would show, so the dock button stays live while the user edits.
+/// Opens the Filters sheet to edit the applied filters.
 Future<void> showFiltersSheet(
   BuildContext context, {
   required FilterController controller,
@@ -114,7 +113,6 @@ class _FiltersSheetState extends State<FiltersSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final count = widget.countFor(_draft);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,7 +155,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
             ),
           ),
         ),
-        _dock(context, count),
+        _dock(context),
       ],
     );
   }
@@ -338,26 +336,6 @@ class _FiltersSheetState extends State<FiltersSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.x4),
-          if (!_defaultsMode) ...[
-            Wrap(
-              spacing: AppSpacing.x2,
-              runSpacing: AppSpacing.x2,
-              children: [
-                for (final n in FilterOptions.neighbourhoods)
-                  _chip(
-                    context,
-                    n,
-                    on: _draft.neighbourhoods.contains(n),
-                    onTap: () => _edit(
-                      _draft.copyWith(
-                        neighbourhoods: _toggled(_draft.neighbourhoods, n),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.x4),
-          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -444,7 +422,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
     );
   }
 
-  Widget _dock(BuildContext context, int count) {
+  Widget _dock(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -469,11 +447,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
               Expanded(
                 child: FeedChip(
                   key: const Key('sheet-apply'),
-                  label: _defaultsMode
-                      ? 'Save defaults'
-                      : count == 1
-                      ? 'Show 1 spot'
-                      : 'Show $count spots',
+                  label: _defaultsMode ? 'Save defaults' : 'Show spots',
                   fill: scheme.primary,
                   foreground: scheme.onPrimary,
                   onTap: _apply,

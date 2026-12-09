@@ -12,14 +12,13 @@ export interface MoodCategories {
   viator: readonly number[];
 }
 
-// An empty list means the mood does not narrow the category. "Solo friendly"
-// works like that, as it does in the app.
+// An empty list means the mood does not narrow the category.
 export const MOOD_TABLE: Readonly<Record<string, MoodCategories>> = {
   Creative: { geoapify: ['entertainment.culture'], viator: [] },
   Outdoors: { geoapify: ['leisure.park', 'natural'], viator: [] },
   'Cozy night': { geoapify: ['catering.bar', 'catering.pub'], viator: [] },
   'Food & coffee': { geoapify: ['catering.cafe', 'catering.restaurant'], viator: [] },
-  'Solo friendly': { geoapify: [], viator: [] },
+  'Solo friendly': { geoapify: ['catering.cafe', 'entertainment.culture', 'leisure.park'], viator: [] },
 };
 
 // Used when the moods narrow nothing: the kinds of place the app is about.
@@ -46,7 +45,7 @@ export const TICKETMASTER_SEGMENTS: Readonly<Record<string, readonly string[]>> 
   Outdoors: ['Sports'],
   'Cozy night': ['Music'],
   'Food & coffee': [],
-  'Solo friendly': [],
+  'Solo friendly': ['Arts & Theatre'],
 };
 
 // The segments to search for, or an empty list when the moods narrow nothing.
