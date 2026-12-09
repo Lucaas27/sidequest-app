@@ -10,6 +10,10 @@ import { getActivity, searchActivities } from './activities';
 export interface Env {
   CACHE: KVNamespace;
   API_VERSION: string;
+  MIN_BUILD?: string;
+  LATEST_BUILD?: string;
+  UPDATE_MESSAGE?: string;
+  STORE_URL?: string;
   // Worker secret (`wrangler secret put GEOAPIFY_API_KEY`). Never in wrangler.toml.
   GEOAPIFY_API_KEY?: string;
   VIATOR_API_KEY?: string;
@@ -39,6 +43,25 @@ export function json(body: unknown, status = 200): Response {
 export function errorResponse(status: number, code: ErrorBody['error']['code'], message: string): Response {
   const body: ErrorBody = { error: { code, message } };
   return json(body, status);
+}
+
+function buildNumber(raw: string | null | undefined, fallback: number): number {
+  if (raw === null || raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) && value >= 0 ? value : fallback;
+}
+
+function updateConfig(env: Env) {
+  return {
+    minBuild: buildNumber(env.MIN_BUILD, 0),
+    latestBuild: buildNumber(env.LATEST_BUILD, 0),
+    ...(env.UPDATE_MESSAGE ? { message: env.UPDATE_MESSAGE } : {}),
+    ...(env.STORE_URL ? { storeUrl: env.STORE_URL } : {}),
+  };
+}
+
+function updateRequired(env: Env): Response {
+  return json({ error: { code: 'update_required', message: 'Please update Sidequest to continue' }, ...updateConfig(env) }, 426);
 }
 
 function coordinate(url: URL, name: 'lat' | 'lng', limit: number): number | null {
@@ -124,6 +147,16 @@ export default {
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith('/v1/')) {
+      const config = updateConfig(env);
+      const clientBuild = buildNumber(request.headers.get('X-App-Build'), Number.MAX_SAFE_INTEGER);
+      if (clientBuild < config.minBuild) return updateRequired(env);
+      if (url.pathname === '/v1/config') {
+        if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+        return json(config);
+      }
+    }
 
     if (url.pathname === '/v1/health') {
       if (request.method !== 'GET') {

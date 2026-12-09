@@ -57,6 +57,9 @@ to rotate it.
   `SKIDDLE_API_KEY` (events).
 - There is no D1 binding. Nothing in the Worker used it. Saved spots and
   preferences go to Supabase, set up in [#170](https://github.com/Lucaas27/sidequest-app/issues/170).
+- `MIN_BUILD` and `LATEST_BUILD`: supported app build thresholds (plain worker variables)
+- `UPDATE_MESSAGE`: optional copy shown in update prompts
+- `STORE_URL`: TestFlight or app store destination shown by the update button
 
 ## Deploy
 

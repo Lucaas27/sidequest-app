@@ -91,7 +91,9 @@ class ApiActivityRepository implements ActivityRepository {
     Object? failure;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        final response = await _client.get(uri).timeout(timeout);
+        final response = await _client
+            .get(uri, headers: {'X-App-Build': appBuild})
+            .timeout(timeout);
         if (response.statusCode == 404) throw _NotFound();
         if (response.statusCode >= 500) throw _Retryable();
         if (response.statusCode != 200) {
@@ -198,6 +200,11 @@ class ApiActivityRepository implements ActivityRepository {
     return 12742 * math.asin(math.sqrt(a.clamp(0, 1)));
   }
 }
+
+const appBuild = String.fromEnvironment(
+  'FLUTTER_BUILD_NUMBER',
+  defaultValue: '1',
+);
 
 class _NotFound implements Exception {}
 
