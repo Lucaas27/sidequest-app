@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sidequest/core/config/app_config.dart';
+import 'package:sidequest/main.dart';
 
 /// Checks the release configuration without signing material or keys. Keys live
 /// in untracked files: config/staging.json, config/production.json and
@@ -35,6 +36,65 @@ void main() {
     });
   });
 
+  group('API configuration', () {
+    test(
+      'requires an HTTPS origin without credentials, path, query or fragment',
+      () {
+        for (final url in [
+          '',
+          'not a url',
+          'http://example.com',
+          'https://',
+          'https://user@example.com',
+          'https://example.com/path',
+          'https://example.com?key=value',
+          'https://example.com#fragment',
+          ' https://example.com',
+        ]) {
+          expect(
+            AppConfig(
+              activitySource: ActivitySource.api,
+              apiBaseUrl: url,
+            ).configurationError,
+            contains('API_BASE_URL'),
+            reason: url,
+          );
+        }
+        for (final url in [
+          'https://example.com',
+          'https://example.com:8443/',
+        ]) {
+          expect(
+            AppConfig(
+              activitySource: ActivitySource.api,
+              apiBaseUrl: url,
+            ).configurationError,
+            isNull,
+            reason: url,
+          );
+        }
+        expect(
+          const AppConfig(activitySource: ActivitySource.sample)
+              .configurationError,
+          isNull,
+        );
+      },
+    );
+
+    testWidgets(
+      'invalid API settings show an actionable error instead of samples',
+      (tester) async {
+        await tester.pumpWidget(
+          const SidequestApp(
+            config: AppConfig(activitySource: ActivitySource.api),
+          ),
+        );
+        expect(find.textContaining('Set API_BASE_URL'), findsOneWidget);
+        expect(find.text('Could not load activities'), findsNothing);
+      },
+    );
+  });
+
   group('dart-define files', () {
     test('config/dev.json is tracked with sample data and no key', () {
       final dev = _readJson('config/dev.json');
@@ -47,6 +107,9 @@ void main() {
       for (final name in ['staging', 'production']) {
         final example = _readJson('config/$name.json.example');
         expect(example.keys.toSet(), _keys, reason: name);
+        expect(example['ACTIVITY_SOURCE'], 'api');
+        expect(example['API_BASE_URL'], isEmpty);
+        expect(example['MAPS_API_KEY'], isEmpty);
       }
     });
   });

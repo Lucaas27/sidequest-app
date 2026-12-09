@@ -1,5 +1,5 @@
 {
-  "ACTIVITY_SOURCE": "sample",
+  "ACTIVITY_SOURCE": "api",
   "API_BASE_URL": "",
-  "MAPS_API_KEY": "REPLACE_WITH_MAPS_KEY"
+  "MAPS_API_KEY": ""
 }
