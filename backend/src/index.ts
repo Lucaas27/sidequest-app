@@ -9,7 +9,6 @@ import { getActivity, searchActivities } from './activities';
 
 export interface Env {
   CACHE: KVNamespace;
-  DB: D1Database;
   API_VERSION: string;
   // Worker secret (`wrangler secret put GEOAPIFY_API_KEY`). Never in wrangler.toml.
   GEOAPIFY_API_KEY?: string;

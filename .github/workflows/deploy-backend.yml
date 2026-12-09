@@ -27,32 +27,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The secrets context is not allowed in a job's `if`, so the presence check runs in
-  # a step. It only tests that the two values are non-empty and never prints them.
-  # Without them the deploy job is skipped, so the run is green, not failed.
-  secrets:
-    name: Check deploy secrets
+  setup:
+    name: Check deploy setup
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    outputs:
-      ready: ${{ steps.check.outputs.ready }}
     steps:
-      - id: check
+      - name: Require Cloudflare credentials and both KV IDs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CACHE_KV_ID_STAGING: ${{ vars.CACHE_KV_ID_STAGING }}
+          CACHE_KV_ID_PRODUCTION: ${{ vars.CACHE_KV_ID_PRODUCTION }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Skipping the backend deploy."
+          missing=()
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CACHE_KV_ID_STAGING CACHE_KV_ID_PRODUCTION; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Deploy cannot run. Configure repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and repository variables CACHE_KV_ID_STAGING and CACHE_KV_ID_PRODUCTION. Missing: ${missing[*]}"
+            exit 1
           fi
 
   deploy:
     name: Deploy ${{ inputs.environment || 'staging' }}
-    needs: secrets
-    if: needs.secrets.outputs.ready == 'true'
+    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -92,20 +90,24 @@ jobs:
       - name: Backend checks
         run: bash backend/checks.sh
 
-      # The only step that sees the Cloudflare secrets. Wrangler reads them from the environment.
+      # Wrangler reads account credentials from the environment; KV IDs are non-secret variables.
       - name: Deploy Worker
         id: deploy
         working-directory: backend
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CACHE_KV_ID_STAGING: ${{ vars.CACHE_KV_ID_STAGING }}
+          CACHE_KV_ID_PRODUCTION: ${{ vars.CACHE_KV_ID_PRODUCTION }}
           TARGET: ${{ steps.target.outputs.env }}
           WRANGLER_SEND_METRICS: 'false'
           DO_NOT_TRACK: '1'
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/deploy.log"
-          npx wrangler deploy --env "$TARGET" 2>&1 | tee "$log"
+          config="$(bash scripts/deploy-config.sh)"
+          trap 'rm -f "$config"' EXIT
+          npx wrangler deploy --config "$config" --env "$TARGET" 2>&1 | tee "$log"
           # The workers.dev URL that wrangler prints is the smoke-test target.
           url="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$log" | sed -n '1p')"
           if [ -z "$url" ]; then

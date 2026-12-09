@@ -35,8 +35,7 @@ describe('FakeProvider', () => {
 });
 
 describe('bindings from wrangler.toml', () => {
-  it('exposes the KV and D1 bindings by name', () => {
+  it('exposes the KV cache binding', () => {
     expect(env.CACHE).toBeDefined();
-    expect(env.DB).toBeDefined();
   });
 });

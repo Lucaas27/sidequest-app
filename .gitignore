@@ -47,6 +47,7 @@ ios/build/
 # Backend (Cloudflare Worker): dependencies, build output, local Wrangler state
 backend/node_modules/
 backend/.wrangler/
+backend/wrangler.deploy.toml
 backend/dist/
 
 # Local secrets for `wrangler dev` (never commit; see backend/README.md)

@@ -16,6 +16,7 @@ npm ci --no-audit --no-fund
 npm run typecheck
 npm run lint
 npm test
+bash scripts/test-deploy-config.sh
 
 status_after="$(git -C .. status --porcelain --untracked-files=all)"
 if [ "$status_before" != "$status_after" ]; then
