@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GeoapifyProvider, OSM_ATTRIBUTION, categoryLabel } from '../src/providers/geoapify';
 import { ProviderError, type ProviderContext } from '../src/providers/adapter';
 import type { ActivitySummary } from '../src/types';
-import { MOOD_TABLE, placeCategoriesFor } from '../src/providers/moods';
+import { DEFAULT_PLACE_CATEGORIES, MOOD_TABLE, placeCategoriesFor } from '../src/providers/moods';
 import { placeDetailsBody, placesSearchBody, reverseBody } from './fixtures/geoapify';
 import { validateAgainstContract } from './support/contract';
 import moodSource from '../../lib/features/discovery/application/filter_controller.dart?raw';
@@ -52,7 +52,7 @@ describe('places search', () => {
 
     const url = new URL(stub.calls[0] ?? '');
     expect(url.pathname).toBe('/v2/places');
-    expect(url.searchParams.get('categories')).toBe('leisure.park,natural,sport.climbing');
+    expect(url.searchParams.get('categories')).toBe('leisure.park,natural');
     expect(url.searchParams.get('filter')).toBe('circle:-0.12,51.5,8047');
     expect(url.searchParams.get('limit')).toBe('10');
     expect(url.searchParams.get('offset')).toBe('20');
@@ -196,6 +196,23 @@ describe('provider failures', () => {
 });
 
 describe('mood table', () => {
+  it('uses only allowed Geoapify category ids', () => {
+    const allowed = new Set([
+      'entertainment.culture',
+      'leisure.park',
+      'natural',
+      'catering.bar',
+      'catering.pub',
+      'catering.cafe',
+      'catering.restaurant',
+    ]);
+    const categories = [
+      ...Object.values(MOOD_TABLE).flatMap((mood) => mood.geoapify),
+      ...DEFAULT_PLACE_CATEGORIES,
+    ];
+    for (const category of categories) expect(allowed.has(category), category).toBe(true);
+  });
+
   it('covers every mood in FilterOptions.moods', () => {
     const block = /static const List<String> moods = \[([\s\S]*?)\];/.exec(moodSource);
     expect(block).not.toBeNull();

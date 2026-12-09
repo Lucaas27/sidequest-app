@@ -16,7 +16,7 @@ export interface MoodCategories {
 // works like that, as it does in the app.
 export const MOOD_TABLE: Readonly<Record<string, MoodCategories>> = {
   Creative: { geoapify: ['entertainment.culture'], viator: [] },
-  Outdoors: { geoapify: ['leisure.park', 'natural', 'sport.climbing'], viator: [] },
+  Outdoors: { geoapify: ['leisure.park', 'natural'], viator: [] },
   'Cozy night': { geoapify: ['catering.bar', 'catering.pub'], viator: [] },
   'Food & coffee': { geoapify: ['catering.cafe', 'catering.restaurant'], viator: [] },
   'Solo friendly': { geoapify: [], viator: [] },
@@ -27,7 +27,6 @@ export const DEFAULT_PLACE_CATEGORIES: readonly string[] = [
   'entertainment.culture',
   'leisure.park',
   'natural',
-  'sport.climbing',
   'catering.bar',
   'catering.pub',
 ];
