@@ -12,6 +12,7 @@ import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
 import '../../profile/application/recently_viewed_controller.dart';
 import '../../discovery/presentation/activity_format.dart';
+import '../../discovery/presentation/activity_image.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../discovery/presentation/feed_chip.dart';
 import 'map_surface.dart';
@@ -336,19 +337,13 @@ class _SelectedCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  // Placeholder block: photos are a reserved decision.
-                  Container(
-                    key: const Key('cardPhotoPlaceholder'),
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(AppRadii.standard),
-                    ),
-                    child: Icon(
-                      LucideIcons.image,
-                      color: scheme.outline,
-                      size: 28,
+                  ClipRRect(
+                    key: const Key('selectedCardImage'),
+                    borderRadius: BorderRadius.circular(AppRadii.standard),
+                    child: SizedBox(
+                      width: 96,
+                      height: 96,
+                      child: ActivityImage(activity: activity),
                     ),
                   ),
                   const SizedBox(width: 12),

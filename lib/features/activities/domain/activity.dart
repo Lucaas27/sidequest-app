@@ -189,7 +189,7 @@ class Activity {
   final String? statusLine;
 
   /// Bundled asset path under `assets/images/`, used when there is no
-  /// [imageUrl] or it fails to load.
+  /// [imageUrl]. A failed remote image uses a placeholder instead.
   final String? imageAsset;
   final String? imageUrl;
 
