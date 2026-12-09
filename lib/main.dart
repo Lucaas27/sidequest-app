@@ -6,7 +6,6 @@ import 'features/activities/data/api_activity_repository.dart';
 import 'features/activities/data/sample_activity_repository.dart';
 import 'features/shell/presentation/app_shell.dart';
 import 'features/location/location_service.dart';
-import 'features/location/location_service.dart';
 
 void main() {
   // Resolves the build config before the first frame: a bad ACTIVITY_SOURCE
