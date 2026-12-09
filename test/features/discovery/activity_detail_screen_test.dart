@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
@@ -29,6 +30,7 @@ Activity _activity({
   bool hostVerified = true,
   String? source,
   String? bookingUrl,
+  String hostUrl = 'https://example.com/clay-and-kiln',
   String? imageCredit,
   ActivityKind kind = ActivityKind.experience,
   List<TimeSlot> timeSlots = const [
@@ -54,7 +56,7 @@ Activity _activity({
   imageCredit: imageCredit,
   bookingUrl: bookingUrl,
   hostName: 'Clay & Kiln Studio',
-  hostUrl: 'https://example.com/clay-and-kiln',
+  hostUrl: hostUrl,
   timeSlots: timeSlots,
   description: 'Learn to centre clay.',
   inclusions: const ['Clay and tools'],
@@ -220,6 +222,47 @@ void main() {
     expect(find.text("What you'll do"), findsNothing);
     expect(find.text('★ null'), findsNothing);
     expect(find.text('1 / 5'), findsNothing);
+    expect(find.bySemanticsLabel('Copy link'), findsNothing);
+  });
+
+  testWidgets('copies the title and booking link with feedback', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<dynamic, dynamic>)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpDetail(
+      tester,
+      _activity(bookingUrl: 'https://tickets.example/event'),
+    );
+    await tester.tap(find.bySemanticsLabel('Copy link'));
+    await tester.pump();
+    expect(
+      copied,
+      'Wheel-throwing pottery class\nhttps://tickets.example/event',
+    );
+    expect(find.text('Activity link copied'), findsOneWidget);
+  });
+
+  testWidgets('hides copy for invalid links', (tester) async {
+    await pumpDetail(
+      tester,
+      _activity(bookingUrl: 'javascript:alert(1)', hostUrl: 'not a link'),
+    );
+    expect(find.bySemanticsLabel('Copy link'), findsNothing);
   });
 
   for (final (source, label, attribution) in [
@@ -307,8 +350,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Save activity'));
     await tester.pump();
     expect(find.bySemanticsLabel('Remove from saved'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Share activity'));
-    await tester.pump();
     expect(tester.takeException(), isNull);
   });
 

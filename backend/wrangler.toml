@@ -21,13 +21,15 @@ crons = ["0 3 * * *"]
 
 [vars]
 API_VERSION = "1.0.0"
+MIN_BUILD = "0"
+LATEST_BUILD = "0"
 
 [env.staging.triggers]
 crons = ["0 3 * * *"]
 
 [env.staging]
 name = "sidequest-api-staging"
-vars = { API_VERSION = "1.0.0" }
+vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0" }
 kv_namespaces = [
   { binding = "CACHE" }
 ]
@@ -40,7 +42,7 @@ crons = ["0 3 * * *"]
 
 [env.production]
 name = "sidequest-api"
-vars = { API_VERSION = "1.0.0" }
+vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0" }
 kv_namespaces = [
   { binding = "CACHE" }
 ]

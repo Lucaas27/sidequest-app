@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,6 +133,22 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     }
   }
 
+  Future<void> _copyActivityLink() async {
+    final link = _shareableLink(_activity);
+    if (link == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Clipboard.setData(ClipboardData(text: '${_activity.title}\n$link'));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Activity link copied')),
+      );
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't copy activity link")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final activity = _activity;
@@ -191,6 +208,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                               activity.source == null ||
                               activity.source == 'sample',
                           favourite: _saved.isSaved(activity.id),
+                          onCopyLink: _shareableLink(activity) == null
+                              ? null
+                              : _copyActivityLink,
                           onToggleFavourite: () => _saved.toggle(activity),
                         ),
                       ),
@@ -298,12 +318,14 @@ class _Hero extends StatelessWidget {
     required this.favourite,
     required this.onToggleFavourite,
     required this.showPhotoCounter,
+    required this.onCopyLink,
   });
 
   final Activity activity;
   final bool favourite;
   final bool showPhotoCounter;
   final VoidCallback onToggleFavourite;
+  final VoidCallback? onCopyLink;
 
   @override
   Widget build(BuildContext context) {
@@ -330,12 +352,17 @@ class _Hero extends StatelessWidget {
               right: AppSpacing.x2,
               child: Row(
                 children: [
-                  _CircleButton(
-                    label: 'Share activity',
-                    icon: LucideIcons.share,
-                    // Stand-in until a share sheet is built.
-                    onTap: () {},
-                  ),
+                  if (onCopyLink != null)
+                    TextButton.icon(
+                      onPressed: onCopyLink,
+                      style: TextButton.styleFrom(
+                        backgroundColor: scheme.surfaceContainerLowest,
+                        foregroundColor: scheme.onSurface,
+                        minimumSize: const Size(0, 44),
+                      ),
+                      icon: const Icon(LucideIcons.share, size: 20),
+                      label: const Text('Copy link'),
+                    ),
                   _CircleButton(
                     label: favourite ? 'Remove from saved' : 'Save activity',
                     icon: LucideIcons.heart,
@@ -1061,6 +1088,21 @@ bool _hasDestination(Activity activity) =>
     (activity.bookingUrl ?? '').isNotEmpty ||
     (activity.source == null && activity.hostUrl.isNotEmpty) ||
     (activity.source == 'sample' && activity.hostUrl.isNotEmpty);
+
+String? _shareableLink(Activity activity) {
+  for (final candidate in [activity.bookingUrl, activity.hostUrl]) {
+    final value = candidate?.trim();
+    if (value == null || value.isEmpty) continue;
+    final uri = Uri.tryParse(value);
+    if (uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty &&
+        uri.userInfo.isEmpty) {
+      return value;
+    }
+  }
+  return null;
+}
 
 bool _hasAffiliateDisclosure(Activity activity) =>
     activity.source == 'viator' ||

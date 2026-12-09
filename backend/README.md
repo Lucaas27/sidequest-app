@@ -50,6 +50,9 @@ to rotate it.
 - `CACHE`: KV namespace (search cache, #89)
 - `DB`: D1 database (saved spots, preferences, devices)
 - `API_VERSION`: returned by `/v1/health`
+- `MIN_BUILD` and `LATEST_BUILD`: supported app build thresholds (plain worker variables)
+- `UPDATE_MESSAGE`: optional copy shown in update prompts
+- `STORE_URL`: TestFlight or app store destination shown by the update button
 - `[env.staging]` and `[env.production]`: deploy targets. Resource IDs are
   created in the owner's Cloudflare account and are not committed.
 
