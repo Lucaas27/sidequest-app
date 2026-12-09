@@ -48,3 +48,4 @@
 - `ProviderPacer` state is per isolate. The daily quota across the Worker is #89's KV guard, not this pacer.
 - Provider tests pass `freePacer()` from `test/support/fetch.ts`. Without it, each call waits the 200 ms gap.
 - Viator v2 `/destinations` returns centers but no boundaries; `/locations/bulk` returns `reference` and `center`. Availability schedules contain recurring `seasons[].pricingRecords[].timedEntries[]`, not timestamped slots.
+- Worker `/v1/health` is only a Worker smoke check (`providers: []`); provider verification comes from `/v1/activities` `sources` statuses (`ok`, `cached`, `off`, `degraded`) and listing `source` fields. Never infer live provider success from health or an empty search.
