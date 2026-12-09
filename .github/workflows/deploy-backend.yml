@@ -29,7 +29,8 @@ concurrency:
 jobs:
   # The secrets context is not allowed in a job's `if`, so the presence check runs in
   # a step. It only tests that the two values are non-empty and never prints them.
-  # Without them the deploy job is skipped, so the run is green, not failed.
+  # Without them the deploy job is skipped (green run) and the summary says so.
+  # A green run without a deploy summary line "Deployed" means nothing went live.
   secrets:
     name: Check deploy secrets
     runs-on: ubuntu-latest
@@ -46,7 +47,9 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Skipping the backend deploy."
+            echo "::warning::Deploy skipped: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Nothing was deployed; the backend is NOT live."
+            echo "### Deploy skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Cloudflare secrets are not set, so nothing was deployed. See backend/README.md, section Deploy." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   deploy:
@@ -92,6 +95,23 @@ jobs:
       - name: Backend checks
         run: bash backend/checks.sh
 
+      # Fails loudly (not a silent skip) when the KV id for this environment is missing.
+      # The KV ids are repository variables, not secrets: they are not credentials.
+      - name: Validate deploy setup
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KV_NAMESPACE_ID_STAGING: ${{ vars.KV_NAMESPACE_ID_STAGING }}
+          KV_NAMESPACE_ID_PRODUCTION: ${{ vars.KV_NAMESPACE_ID_PRODUCTION }}
+          TARGET: ${{ steps.target.outputs.env }}
+        run: |
+          if ! node scripts/deploy-config.ts "$TARGET"; then
+            echo "### Deploy could not run ($TARGET)" >> "$GITHUB_STEP_SUMMARY"
+            echo "A required setting is missing or invalid. Nothing was deployed. See backend/README.md." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
       # The only step that sees the Cloudflare secrets. Wrangler reads them from the environment.
       - name: Deploy Worker
         id: deploy
@@ -105,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/deploy.log"
-          npx wrangler deploy --env "$TARGET" 2>&1 | tee "$log"
+          npx wrangler deploy --config wrangler.generated.toml --env "$TARGET" 2>&1 | tee "$log"
           # The workers.dev URL that wrangler prints is the smoke-test target.
           url="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$log" | sed -n '1p')"
           if [ -z "$url" ]; then
@@ -118,3 +138,9 @@ jobs:
         env:
           BASE_URL: ${{ steps.deploy.outputs.url }}
         run: bash backend/scripts/smoke-health.sh "$BASE_URL"
+
+      - name: Summary
+        env:
+          TARGET: ${{ steps.target.outputs.env }}
+          BASE_URL: ${{ steps.deploy.outputs.url }}
+        run: echo "### Deployed $TARGET: $BASE_URL (health check passed)" >> "$GITHUB_STEP_SUMMARY"
