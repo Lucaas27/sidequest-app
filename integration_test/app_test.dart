@@ -1,5 +1,5 @@
 // Native iOS Simulator checks for #116, run by scripts/ios_sim_tests.sh (and the
-// `ios-simulator` CI job). Uses sample data and no keys. The real location
+// the simulator). Uses sample data and no keys. The real location
 // plugin runs: the script sets the simulator's permission and position with
 // `xcrun simctl privacy` and `xcrun simctl location` before each run, and
 // passes LOCATION_CASE (granted | denied) and SHOT_PREFIX (the device name).

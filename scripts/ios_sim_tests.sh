@@ -3,8 +3,7 @@
 # Simulators and save screenshots (#116). Boots each simulator, sets its location
 # permission and position with simctl, runs the tests, and shuts it down.
 #
-# Used by the `ios-simulator` CI job (a GitHub macOS runner boots its own
-# simulator, so it does not depend on a busy Mac) and by hand on a Mac.
+# Run by hand on a Mac. Not in CI: macOS minutes cost too much.
 #
 # Usage:
 #   bash scripts/ios_sim_tests.sh [--out <dir>] [--devices "<name>,<name>,..."]

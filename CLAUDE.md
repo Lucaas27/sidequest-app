@@ -92,10 +92,10 @@ unverified and name the evidence needed.
 
 **iOS checks (2026-12-09).** `flutter test` includes `test/ios_screens`, which
 renders the app at iPhone SE, 16 and 16 Pro Max sizes with safe-area insets and
-saves screenshots to `build/ios_screens`. Native checks run with
-`bash scripts/ios_sim_tests.sh` on a Mac, and in the `ios-simulator` CI job, which
-boots its own simulator. Reviewers use the CI artifacts instead of booting a
-simulator locally.
+saves screenshots to `build/ios_screens` (uploaded by CI as the
+`ios-widget-screenshots` artifact). Native simulator checks are not in CI (macOS
+minutes are too expensive): run `bash scripts/ios_sim_tests.sh` by hand on a Mac
+when a change needs native evidence.
 
 ## Verification rules (2026-12-04)
 
