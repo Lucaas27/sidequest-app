@@ -71,6 +71,21 @@ else:
 cands = sorted({(num(n), n, u) for _, n, u in rows if kind(n)}, reverse=True)
 if cands:
     print(f"{cands[0][1]}\t{cands[0][2]}"); sys.exit(0)
+# Not installed as a simulator: create one from a device type on the newest
+# iOS runtime (CI images ship the runtime but not every device).
+types = json.loads(subprocess.check_output(
+    ["xcrun", "simctl", "list", "devicetypes", "-j"]))["devicetypes"]
+runtimes = [r for r in json.loads(subprocess.check_output(
+    ["xcrun", "simctl", "list", "runtimes", "available", "-j"]))["runtimes"]
+    if r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS")]
+tkinds = sorted({(num(t["name"]), t["name"], t["identifier"]) for t in types
+                 if kind(t["name"])}, reverse=True)
+if tkinds and runtimes:
+    runtime = sorted(runtimes, key=lambda r: r["version"])[-1]["identifier"]
+    name, ident = tkinds[0][1], tkinds[0][2]
+    udid = subprocess.check_output(
+        ["xcrun", "simctl", "create", name, ident, runtime]).decode().strip()
+    print(f"{name}\t{udid}"); sys.exit(0)
 sys.exit(1)
 PY
 }
@@ -89,7 +104,11 @@ flutter pub get >/dev/null
 
 IFS=',' read -r -a names <<<"$devices"
 for want in "${names[@]}"; do
-  line="$(resolve "$want")" || die "no installed simulator close to '$want'"
+  line="$(resolve "$want")" || {
+    xcrun simctl list devices available >&2
+    xcrun simctl list devicetypes >&2
+    die "no simulator close to '$want'"
+  }
   name="${line%%$'\t'*}"; udid="${line##*$'\t'}"
   slug="$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')"
   echo "== $name ($udid)"
