@@ -257,7 +257,10 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 
   List<Activity> _visible(List<Activity> all, FilterState filters) => [
     for (final a in all)
-      if (_categories[_category].matches(a.category) &&
+      if ((_categories[_category].matches(a.category) ||
+              (widget.repository is ApiActivityRepository &&
+                  (a.category == ActivityKind.event.name ||
+                      a.category == ActivityKind.experience.name))) &&
           (widget.repository is ApiActivityRepository || filters.matches(a)))
         a,
   ];
