@@ -74,6 +74,170 @@ to rotate it.
   per environment with `npx wrangler secret put GEOAPIFY_API_KEY --env staging` (or
   `--env production`). A deploy keeps the secrets already set.
 
+## Provider accounts and staging checks
+
+Set up providers one at a time. These checks call the staging Worker with one small
+search near central London; they can use provider quota. The search request contains
+no credential. Do not run them until the account owner has approved the provider's
+terms and any spending. The generic `/v1/health` route only confirms that the Worker
+responds; it does not contact providers. A successful search response reports each
+source as `ok` (a live call succeeded), `cached` (a previous successful result was
+used), `off` (no Worker key is configured or the provider is paused), or `degraded`
+(the provider call failed). Only a source status of `ok` proves a live provider
+response; `items` with that provider's `source` identify returned listings. A `200`
+with an empty list is not proof that a provider returned data. A `503` means no
+configured provider supplied usable data.
+
+### Viator
+
+- Read the [affiliate API overview](https://partnerresources.viator.com/travel-commerce/affiliate/),
+  [access levels](https://partnerresources.viator.com/travel-commerce/levels-of-access/),
+  and [technical guide](https://docs.viator.com/partner-api/technical/). Create an
+  affiliate partner account for Basic Access; higher access requires approval, and
+  certification is required before going live. Basic affiliate bookings redirect to
+  Viator and may earn commission; do not choose merchant or booking access without
+  owner approval.
+- Before use, confirm partner qualification, exact access, current endpoint limits,
+  commission/link requirements, mobile image and attribution rules, and how long
+  product content may be cached. The technical guide currently asks partners to
+  limit use to 30 requests per minute; endpoint allowances and overall traffic caps
+  also apply.
+- Set `VIATOR_API_KEY` for staging (Worker API credentials are separate from the
+  Cloudflare deploy token):
+
+  ```sh
+  cd backend
+  npx wrangler secret put VIATOR_API_KEY --env staging
+  ```
+
+- Check staging health, then search once. Replace the host with the staging
+  `workers.dev` host shown by Wrangler; do not add a key to either URL:
+
+  ```sh
+  curl -fsS "$STAGING_URL/v1/health"
+  curl -sS -w '\nHTTP %{http_code}\n' "$STAGING_URL/v1/activities?lat=51.5074&lng=-0.1278&radius_mi=5&q=London"
+  ```
+
+  In the second response, look for `sources.viator` and any `items[].source` equal
+  to `viator`. `off`, `degraded`, HTTP 503, or no `ok` status is not a live success.
+  `ok` with no Viator item means the call succeeded but found no matching listing.
+
+### Ticketmaster
+
+- Register an app in the [developer portal](https://developer.ticketmaster.com/),
+  then use the [Discovery API getting-started guide](https://developer.ticketmaster.com/products-and-docs/apis/getting-started/)
+  and [event search reference](https://developer.ticketmaster.com/products-and-docs/apis/discovery/v2/).
+  Public Discovery access is available after registration; higher quotas are reviewed
+  case by case. The portal currently documents a default 5,000 calls/day and
+  2 requests/second (some portal pages state 5 requests/second; verify the account's
+  actual response headers and quota before increasing use).
+- Review the [Partner API terms](https://developer.ticketmaster.com/support/terms-of-use/partner/)
+  and branding guidance before display. Confirm permitted mobile presentation,
+  event-content cache duration (terms say only reasonable periods), links, image
+  usage, and whether the current app use is allowed. The search must remain on the
+  Worker; never expose the query-string key in a mobile app.
+- Add `TICKETMASTER_API_KEY` to staging:
+
+  ```sh
+  cd backend
+  npx wrangler secret put TICKETMASTER_API_KEY --env staging
+  ```
+
+- Run the same key-free staging health and search checks:
+
+  ```sh
+  curl -fsS "$STAGING_URL/v1/health"
+  curl -sS -w '\nHTTP %{http_code}\n' "$STAGING_URL/v1/activities?lat=51.5074&lng=-0.1278&radius_mi=5&q=London"
+  ```
+
+  Check `sources.ticketmaster` and `items[].source`. Only `ok` means a live response;
+  `off` means no configured key, `degraded` means the call failed, and no matching
+  Ticketmaster item means the successful search returned no listing.
+
+### Skiddle
+
+- Read [Skiddle's API page](https://www.skiddle.com/api/), [API key application and
+  terms](https://www.skiddle.com/api/join.php), and its linked API-client guidelines
+  before applying. A key requires an application. The published key terms expressly
+  restrict API use to non-commercial purposes and say clicking Apply accepts those
+  terms. They also require Skiddle name and logo credit and the unmodified event link.
+  **Owner decision required before applying:** is Sidequest's intended use compatible
+  with non-commercial use, and may the applicant accept those terms? Do not apply or
+  install a key until answered. The published limits are changeable daily and hourly
+  caps rather than a fixed public number; Skiddle may rate-limit or block excessive
+  requests. Its guidance asks clients to cache results, identify the app with a
+  stable User-Agent, and avoid parallel bursts. Confirm that the existing integration
+  meets those requirements and that the event data, logo, links and caching are
+  approved for mobile display.
+- If and only if approved, set `SKIDDLE_API_KEY` in staging:
+
+  ```sh
+  cd backend
+  npx wrangler secret put SKIDDLE_API_KEY --env staging
+  ```
+
+- Run a single staging check (do not repeat rapidly):
+
+  ```sh
+  curl -fsS "$STAGING_URL/v1/health"
+  curl -sS -w '\nHTTP %{http_code}\n' "$STAGING_URL/v1/activities?lat=51.5074&lng=-0.1278&radius_mi=5&q=London"
+  ```
+
+  Check `sources.skiddle` and `items[].source`. `off` is not configured, `degraded`
+  or HTTP 503 is unavailable, and only `ok` indicates a live response. An `ok`
+  response without a Skiddle listing means no matching result, not an outage.
+
+### Geoapify
+
+- Create a project and key using the [Places API guide](https://apidocs.geoapify.com/docs/places/)
+  and read the [Geoapify terms](https://www.geoapify.com/terms-and-conditions/).
+  The Places documentation currently gives 3,000 free credits per day and charges
+  one credit per 20 returned places; check the current plan and overage behavior
+  before using it. Confirm mobile display, caching and redistribution rights, and
+  required Geoapify and OpenStreetMap attribution. OpenStreetMap attribution is
+  always required; Geoapify attribution is also required on its free plan.
+- Add `GEOAPIFY_API_KEY` to staging:
+
+  ```sh
+  cd backend
+  npx wrangler secret put GEOAPIFY_API_KEY --env staging
+  ```
+
+- Check the health route and the existing reverse-geocoding route using a public
+  central London coordinate (the second command may consume provider quota):
+
+  ```sh
+  curl -fsS "$STAGING_URL/v1/health"
+  curl -sS -w '\nHTTP %{http_code}\n' "$STAGING_URL/v1/places/reverse?lat=51.5074&lng=-0.1278"
+  ```
+
+  A JSON place result with HTTP 200 is a live successful response. HTTP 500 with
+  “not configured” means the Worker secret is missing; HTTP 502 means Geoapify is
+  unavailable or rejected the call. The health response alone never proves this.
+  For Geoapify activity listings, use the shared activity search above and check
+  `sources.geoapify` plus `items[].source`.
+
+### Safe staging procedure
+
+Set `STAGING_URL` in your shell to the staging Worker origin, for example
+`https://sidequest-api-staging.<your-workers-subdomain>.workers.dev`. Do not put
+credentials in this variable. `wrangler secret put` prompts for the value; paste it
+directly into that prompt, never into a command, issue, chat, shell history, or file.
+Wrangler secrets are configured separately per environment. Confirm a provider's
+account approval and terms before setting its staging secret. Never run these checks
+against production: production verification is tracked in #112. Never enable paid
+usage or accept terms without the account owner's decision.
+
+### Owner questions before account setup
+
+- **Skiddle:** its API key application accepts terms limiting use to non-commercial
+  purposes. Is Sidequest's intended use eligible, and may the applicant accept those
+  terms? Until resolved, leave Skiddle unconfigured.
+- **All providers:** confirm permission for the planned mobile display, required
+  branding/attribution, data refresh and cache duration, and any affiliate disclosure
+  or link requirements. Do not treat account creation, an HTTP health response, or an
+  empty successful search as provider approval or verified real listings.
+
 Deploy by hand from a clean `main` checkout only when the workflow is unavailable:
 `cd backend && npx wrangler deploy --env staging`.
 
