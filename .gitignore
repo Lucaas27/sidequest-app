@@ -33,6 +33,7 @@ ios/build/
 # Build config with real keys (MAPS_API_KEY etc.): local only. The .example copies are tracked.
 /config/staging.json
 /config/production.json
+/ios/Flutter/Maps.xcconfig
 
 # Machine-specific Claude Code settings (.claude/settings.json is tracked on purpose)
 .claude/settings.local.json

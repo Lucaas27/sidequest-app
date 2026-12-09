@@ -1,0 +1,3 @@
+// Copy to Maps.xcconfig and paste the restricted iOS key after =.
+// This local file is ignored by Git. Never commit a real key.
+MAPS_API_KEY =

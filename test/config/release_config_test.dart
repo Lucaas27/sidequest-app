@@ -65,6 +65,14 @@ void main() {
       expect(gitignore, contains('ios/Flutter/Signing.xcconfig'));
     });
 
+    test('Google Maps key file is ignored and example stays empty', () {
+      expect(gitignore, contains('/ios/Flutter/Maps.xcconfig'));
+      final example = File('ios/Flutter/Maps.xcconfig.example')
+          .readAsStringSync();
+      expect(example, contains('MAPS_API_KEY ='));
+      expect(example, isNot(contains('AIza')));
+    });
+
     test('the iOS example files are tracked and hold placeholders only', () {
       final example = File('ios/Flutter/Signing.xcconfig.example')
           .readAsStringSync();
