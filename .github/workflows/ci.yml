@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +30,54 @@ jobs:
       # tests and the check that the checks leave the worktree clean.
       - name: Checks (Flutter, factory policy, non-mutating)
         run: bash factory/checks.sh
+      # The widget screenshot tests (test/ios_screens) write one PNG per screen
+      # and iPhone size here; no simulator needed.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-widget-screenshots
+          path: build/ios_screens
+          if-no-files-found: ignore
+
+  # Native iOS checks on a GitHub macOS runner that boots its own simulator, so
+  # they no longer depend on how busy the Mac is (#116). Pull requests that touch
+  # app code only, and by hand; macOS minutes cost more than Linux ones.
+  ios-simulator:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Does this change touch the app?
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '^(lib/|ios/|assets/|integration_test/|test_driver/|scripts/ios_sim_tests\.sh|pubspec\.|\.github/workflows/ci\.yml)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.app == 'true'
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - name: Native integration tests on iOS Simulators
+        if: steps.changes.outputs.app == 'true'
+        run: bash scripts/ios_sim_tests.sh --out "$RUNNER_TEMP/ios_sim_screens"
+      - uses: actions/upload-artifact@v7
+        if: always() && (steps.changes.outputs.app == 'true')
+        with:
+          name: ios-simulator-screenshots
+          path: ${{ runner.temp }}/ios_sim_screens
+          if-no-files-found: warn
 
   backend:
     runs-on: ubuntu-latest
