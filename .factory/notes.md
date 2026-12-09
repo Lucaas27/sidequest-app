@@ -29,6 +29,7 @@
 - Check iOS assets without Xcode builds: `xcrun ibtool --compile <dir> <storyboard>` and `xcrun actool --compile <dir> --platform iphoneos --minimum-deployment-target 13.0 --app-icon AppIcon <catalog>`. `--launch-image` wants a `.launchimage` set, not the `LaunchImage` imageset.
 - The pre-commit gitleaks hook blocks every commit until `brew install gitleaks` (8.30.1 matches CI).
 - Backend (`backend/`, Node 24): `bash backend/checks.sh` runs `npm ci`, `tsc` typecheck, the strict-flags lint pass and `vitest`. CI runs it in the `backend` job. Run `npx wrangler types` after editing `wrangler.toml`.
+- The approved user-data target is Supabase, but backend README/Wrangler files may still contain stale D1 storage declarations; confirm current issue decisions and merged setup work before describing bindings as live.
 - Deploys: `.github/workflows/deploy-backend.yml` (staging on push to main, production by dispatch from main). `secrets` can't appear in a job `if`, so a gate job tests presence. Smoke test: `bash backend/scripts/smoke-health.sh <url>`. `actionlint` installs with `brew install actionlint`.
 - Workers tests fail with `ERR_RUNTIME_FAILURE` when `compatibility_date` is newer than the installed workerd supports. Keep it at or below the newest date that the binary accepts.
 - `backend/openapi.yaml` is JSON syntax on purpose: the tests read it with no YAML dependency. Keep it in JSON syntax.
