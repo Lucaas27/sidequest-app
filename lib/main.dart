@@ -20,17 +20,29 @@ class SidequestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final error = config?.configurationError;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Sidequest',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: AppShell(
-        repository: config?.activitySource == ActivitySource.api
-            ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
-            : const SampleActivityRepository(),
-      ),
+      home: error != null
+          ? Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(error, textAlign: TextAlign.center),
+                  ),
+                ),
+              ),
+            )
+          : AppShell(
+              repository: config?.activitySource == ActivitySource.api
+                  ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
+                  : const SampleActivityRepository(),
+            ),
     );
   }
 }
