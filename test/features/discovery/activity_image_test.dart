@@ -38,7 +38,7 @@ void main() {
       ),
     );
     final image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<NetworkImage>());
+    expect(image.image, isA<ResizeImage>());
   });
 
   testWidgets('shows the asset when there is no imageUrl', (tester) async {

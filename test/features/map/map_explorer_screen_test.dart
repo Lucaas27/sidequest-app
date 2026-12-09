@@ -46,7 +46,7 @@ void main() {
     expect(find.text('£42'), findsWidgets);
     expect(find.byKey(const Key('selectedCard')), findsOneWidget);
     expect(find.text('Wheel-throwing pottery class'), findsOneWidget);
-    expect(find.byKey(const Key('cardPhotoPlaceholder')), findsOneWidget);
+    expect(find.byKey(const Key('selectedCardImage')), findsOneWidget);
   });
 
   testWidgets('tapping a pin swaps the selected card', (tester) async {

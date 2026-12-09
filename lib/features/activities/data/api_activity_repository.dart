@@ -11,7 +11,7 @@ import '../domain/activity_query.dart';
 import '../domain/activity_repository.dart';
 
 /// Worker-backed activities. Cached responses are keyed by the request URL.
-class ApiActivityRepository implements ActivityRepository {
+class ApiActivityRepository implements PagedActivityRepository {
   ApiActivityRepository({
     required this.baseUrl,
     http.Client? client,
@@ -32,7 +32,11 @@ class ApiActivityRepository implements ActivityRepository {
   Future<List<Activity>> getActivities() => search(const ActivityQuery());
 
   @override
-  Future<List<Activity>> search(ActivityQuery query) async {
+  Future<List<Activity>> search(ActivityQuery query) async =>
+      (await searchPage(query)).items;
+
+  @override
+  Future<ActivityPage> searchPage(ActivityQuery query, {String? cursor}) async {
     final point = query.location ?? _london;
     final params = <String, String>{
       'lat': point.latitude.toStringAsFixed(3),
@@ -43,6 +47,7 @@ class ApiActivityRepository implements ActivityRepository {
       if (query.moods.isNotEmpty)
         'moods': (query.moods.toList()..sort()).join(','),
       if (query.text?.isNotEmpty ?? false) 'q': query.text!,
+      'cursor': ?cursor,
     };
     final uri = _uri('/v1/activities', params);
     final data = await _load(uri);
@@ -62,7 +67,11 @@ class ApiActivityRepository implements ActivityRepository {
         /* Ignore malformed items. */
       }
     }
-    return result;
+    final next = map['cursor'];
+    return ActivityPage(
+      result,
+      next is String && next.isNotEmpty ? next : null,
+    );
   }
 
   @override
