@@ -2,41 +2,37 @@
 
 > Go off script.
 
-Documentation index: `docs/README.md`. Product vision is in `docs/PRODUCT_VISION.md`: approved items 1 to 5 (2026-12-04); visual direction Proposed, and selectable by the software factory under the 2026-12-04 delegation (see `CLAUDE.md`). This file stays the source of truth for MVP scope, edge cases and the product decision log.
+This is the current MVP scope. See [the documentation index](docs/README.md), [product vision](docs/PRODUCT_VISION.md), and the approved four-tab [Stitch design](DESIGN.md). Earlier quest specifications below are history, not instructions to build.
 
-## Purpose
+## Purpose and users
 
-Sidequest helps people find something worth doing nearby. It shows activities close to the user, filtered by time, budget and mood, and each activity links to its host to book or find out more.
+Sidequest helps adults discover activities nearby, decide what to do, and visit the provider to learn more or book. The market is the United Kingdom: prices are in GBP, distances in kilometres, and the market time zone is Europe/London. Device location is the intended starting point; London is the fallback until a city is selected when location is off, denied or unavailable ([#83](https://github.com/Lucaas27/sidequest-app/issues/83), [#92](https://github.com/Lucaas27/sidequest-app/issues/92)).
 
-Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. The quest concept, the Discover/Reveal/Log flow and the bundled quest dataset are superseded. The visual design is the Stitch project `14598455322806612663` (see `DESIGN.md`).
+## Approved activity discovery MVP
 
-## Users
+The current Stitch navigation has four tabs: **Explore**, **Mood Quiz**, **Saved**, and **Profile**. Explore offers activity discovery, search and filters for time, budget, mood and distance; the quiz applies mood, budget and distance to those filters. Map Explorer shows activities on a map. Activity details show available facts, source and photo credits, and a provider link when one exists. Booking happens on the provider's site, not in Sidequest; applicable affiliate links are disclosed. Saved spots can be revisited, and the profile identifies an anonymous user as **Guest**.
 
-- **Primary:** people looking for an activity near them (the Stitch design targets a city-wide, spontaneous audience).
-- **Test market:** not fixed by the design. Location and city scope are open decisions.
+The approved user-data backend is Supabase Auth and Supabase Postgres; Cloudflare Workers and KV remain the activity API and cache. The 2026-12-08 owner decision in [#83](https://github.com/Lucaas27/sidequest-app/issues/83) supersedes Firebase and D1 user-storage choices. `supabase_flutter` is approved; new paid services, additional SDKs, production changes and account provisioning require owner approval.
 
-## Redirect
+## Scope and delivery checklist
 
-- The primary action opens the activity's `bookingUrl` in the browser: Viator for experiences, Ticketmaster or Skiddle for events, and the place's own website for places. Sidequest does not take bookings itself. The button is hidden when there is no destination.
-- Detail pages identify the listing source and credit provider photography. Viator, Ticketmaster and Skiddle links may earn a commission; this is disclosed beside the action and explained in Profile under "About links".
-- Activities are loaded through the API, with sample data available for offline development and tests.
+A checked item describes approved scope or existing code, not proof of a live service or phone test.
 
-## Problems
+- [x] Activity feed, filters, quiz, map, details and four-tab navigation exist with sample data ([#59](https://github.com/Lucaas27/sidequest-app/issues/59), [#60](https://github.com/Lucaas27/sidequest-app/issues/60), [#61](https://github.com/Lucaas27/sidequest-app/issues/61), [#62](https://github.com/Lucaas27/sidequest-app/issues/62), [#63](https://github.com/Lucaas27/sidequest-app/issues/63), [#66](https://github.com/Lucaas27/sidequest-app/issues/66)).
+- [x] Local saved spots, Guest profile, provider links and an activity API integration have code ([#95](https://github.com/Lucaas27/sidequest-app/issues/95), [#105](https://github.com/Lucaas27/sidequest-app/issues/105), [#94](https://github.com/Lucaas27/sidequest-app/issues/94), [#91](https://github.com/Lucaas27/sidequest-app/issues/91)). Sample data remains available for development and tests.
+- [ ] Automatic device location and city fallback, live search and filters, and live map results remain tracked in [#92](https://github.com/Lucaas27/sidequest-app/issues/92), [#93](https://github.com/Lucaas27/sidequest-app/issues/93) and [#103](https://github.com/Lucaas27/sidequest-app/issues/103).
+- [ ] Supabase guest sign-in and user-data sync are tracked in [#96](https://github.com/Lucaas27/sidequest-app/issues/96) and [#97](https://github.com/Lucaas27/sidequest-app/issues/97); saved-spot sync removal is tracked in [#167](https://github.com/Lucaas27/sidequest-app/issues/167).
+- [ ] Account and provider setup and a real iPhone check with live data are separate work ([#170](https://github.com/Lucaas27/sidequest-app/issues/170), [#171](https://github.com/Lucaas27/sidequest-app/issues/171), [#172](https://github.com/Lucaas27/sidequest-app/issues/172), [#112](https://github.com/Lucaas27/sidequest-app/issues/112)). Fixture tests and implemented code do not establish live or device verification.
+- [ ] Push notifications are deferred ([#98](https://github.com/Lucaas27/sidequest-app/issues/98)); a Firebase-free crash-reporting choice is pending ([#113](https://github.com/Lucaas27/sidequest-app/issues/113)). Usage analytics are not in the MVP ([#106](https://github.com/Lucaas27/sidequest-app/issues/106)).
+- [ ] The old quest reveal, acceptance, completion and quest log flow is superseded. Booking and payments in the app are outside the MVP.
 
-- Deciding what to do takes longer than doing it.
-- Activity directories give options, not decisions.
-- Ideas are forgotten unless saved somewhere easy to find.
+## Distribution
 
-## Core loop
+The approved initial route is iPhone installation from Xcode on the owner's Mac using a free personal team ([#106](https://github.com/Lucaas27/sidequest-app/issues/106), [#109](https://github.com/Lucaas27/sidequest-app/issues/109)). The app must be reinstalled after seven days; push delivery is unavailable and App Attest is expected to be unavailable on that team. Push is deferred and API protection is being reconsidered without Firebase ([#98](https://github.com/Lucaas27/sidequest-app/issues/98), [#99](https://github.com/Lucaas27/sidequest-app/issues/99)). TestFlight requires a later paid-team decision. Public launch is a later decision, with trademark clearance still open ([#72](https://github.com/Lucaas27/sidequest-app/issues/72)).
 
-1. Set time, budget and mood on Discover.
-2. Reveal a quest.
-3. Accept, skip or save it.
-4. Complete the accepted quest and see it in the Quest Log.
+## Historical quest specification — superseded
 
-## Current scope (MVP)
-
-> **Superseded 2026-12-04.** The quest scope below belongs to the earlier concept. It is kept as history. The new MVP scope is the Stitch screen list in `DESIGN.md` and the implementation issues on GitHub. Do not build from this section.
+The following section records the earlier quest concept. It is not the current MVP, screen inventory, scope, or backlog. The activity discovery decisions above replace conflicting statements.
 
 **Quest categories**
 
@@ -65,7 +61,7 @@ Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. 
 
 **Storage:** local only, via `shared_preferences` (using `SharedPreferencesAsync` where appropriate). Persistence is verified with integration tests on real storage, plus real-device checks.
 
-## Out of scope (MVP)
+### Historical: Out of scope (MVP)
 
 - Accounts, sign-in and cloud sync.
 - Device location and city selection.
@@ -75,7 +71,7 @@ Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. 
 - Multi-language support. (Dark mode, once listed here, was added in #67: it follows the device setting.)
 - Solo and friend-group modes.
 
-## Screen inventory
+### Historical: Screen inventory
 
 | Screen | Purpose |
 |---|---|
@@ -88,7 +84,7 @@ Decision (2026-12-04, user): this replaces the earlier quest-revealing purpose. 
 
 Sheets: Replace current quest?, Abandon this quest?
 
-## Edge cases
+### Historical: Edge cases
 
 - **No matches:** explain, and offer one-tap relaxed filters.
 - **Pool exhausted by skips:** explain, and offer to reset the session.
@@ -97,18 +93,21 @@ Sheets: Replace current quest?, Abandon this quest?
 - **Maps unavailable:** fall back to the browser version of the search URL.
 - **Quest removed from a later dataset:** saved and logged quests keep their stored copy, so nothing breaks.
 
-## Success measures (initial, to refine)
+### Historical: Success measures (initial, to refine)
 
 - Users reach an accepted quest within one minute of opening the app.
 - Users return to Discover within a week of their first completion.
 - Ratio of accepted to skipped quests, by mood and budget.
 
-## Open questions
+### Historical: Open questions
 
 - Are the success measures trackable without analytics in the MVP? If not, we measure them through manual testing with couples.
 - Is the Surprise me behaviour above right, or should it ignore time and budget too? (Current definition is in Features; change it only through a decision.)
 
-## Decisions
+
+## Historical decision log
+
+Earlier decisions are retained as a record; the current scope and the 2026-12-08 owner decision above supersede conflicts.
 
 | Date | Decision | Reason |
 |---|---|---|
@@ -139,16 +138,3 @@ Sheets: Replace current quest?, Abandon this quest?
 | 2026-12-04 | Approved: Sidequest is a premium, playful lifestyle and experience discovery app for adults, encouraging curiosity, spontaneity and adventure; experience first, configuration second | Approved by the user. Visual expression is Proposed in `docs/DESIGN_DIRECTION.md` |
 | 2026-12-04 | Approved as an ambition only: contextual, location-aware quest recommendations. Not approval to implement or to commit to any backend architecture; each feature needs its own approved issue | Long-term direction set by the user. Current scope unchanged |
 | 2026-12-04 | Still reserved to the user: golden baseline regeneration, production licensing choices (imagery, fonts), new dependencies, and genuine device checks that browser testing cannot show | Set by the user when delegating visual decisions to the software factory (rules in `CLAUDE.md`). Other product decisions are unchanged |
-
-## Backlog
-
-Tracked on GitHub with milestones (one per theme below) and labels for type, area, priority and workflow. Dependencies are listed in each issue.
-
-1. Foundation: theme, navigation, CI and on-demand preview.
-2. Visual prototype with sample data (Discover and Quest Reveal).
-3. Dataset and filtering logic.
-4. Active quest and completion.
-5. Persistence, Saved and Quest Log.
-6. Maps integration.
-7. Full curated dataset.
-8. Polish and accessibility.
