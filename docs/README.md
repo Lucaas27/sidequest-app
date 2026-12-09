@@ -26,6 +26,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Known engine log messages (cause, verdict, re-check steps) | [`docs/ENGINE_LOGS.md`](ENGINE_LOGS.md) | Investigated 2026-12-07 (issue #79) |
 | Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
 | Secrets: where they live, rotation, secret scanning and the pre-commit hook | [`docs/SECRETS.md`](SECRETS.md) | Approved (#106, #114). Enable the hook with `git config core.hooksPath scripts/hooks` |
+| Safe Cloudflare and Supabase MCP setup for Claude Code and Codex | [`docs/CLOUD_MCP.md`](CLOUD_MCP.md) | Read-only development connections and approval boundaries (#169) |
 | Release builds: dart-define environments, personal-team signing, obfuscated builds | [`docs/RELEASE.md`](RELEASE.md) | Approved (#108). Keys stay in untracked files; see `config/*.example` and `ios/Flutter/Signing.xcconfig.example` |
 | Coordination with ChatGPT (holds, allow-listed login, merge conditions) | [`docs/COORDINATION.md`](COORDINATION.md) | Approved for activation (2026-12-04). Takes effect only when the global protocol is installed and verified and the local delegation record exists. Holds on #9 and #11 are superseded for the factory on 2026-12-04 |
 
