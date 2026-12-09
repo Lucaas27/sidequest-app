@@ -49,9 +49,11 @@ void main() {
   );
   test('success, detail and rounded request coordinates', () async {
     final requests = <Uri>[];
+    final buildHeaders = <String?>[];
     final r = repo(
       MockClient((request) async {
         requests.add(request.url);
+        buildHeaders.add(request.headers['X-App-Build']);
         return http.Response(
           request.url.path.endsWith('activities')
               ? page([item])
@@ -70,6 +72,7 @@ void main() {
     expect(requests.single.queryParameters['lat'], '51.123');
     expect(requests.single.queryParameters['lng'], '-0.124');
     expect((await r.getActivity('place:one'))?.id, 'place:one');
+    expect(buildHeaders, everyElement('1'));
   });
   test('empty and malformed items', () async {
     var calls = 0;
