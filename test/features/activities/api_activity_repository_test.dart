@@ -10,7 +10,6 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:sidequest/features/activities/data/api_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_query.dart';
-import 'package:sidequest/features/activities/domain/activity_repository.dart';
 
 final item = <String, Object?>{
   'id': 'place:one',
