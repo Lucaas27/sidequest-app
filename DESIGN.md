@@ -24,8 +24,8 @@ Warm, editorial, photography-led cards with tactile pill filters. Light and dark
 |---|---|---|
 | `primary` | `#B6201B` | Primary CTAs, active mood/filter selections, key highlights |
 | `primary-container` | `#D93B30` | Pressed states and the primary gradient end (solid in app) |
-| `secondary` | `#006A63` | Distance and location tags, verified host badges, "Free / under $20" |
-| `secondary-container` | `#99EFE5` | Filter chips that are on (e.g. "Within 2 mi") |
+| `secondary` | `#006A63` | Distance and location tags, verified host badges, "Free / under £20" |
+| `secondary-container` | `#99EFE5` | Filter chips that are on (e.g. "Within 2 km") |
 | `tertiary` | `#006583` | Informational accents |
 | `background` / `surface` | `#FFF8F7` | Page background |
 | `surface-container-lowest` | `#FFFFFF` | Elevated cards |
@@ -46,7 +46,7 @@ From the Stitch "Discovery Feed (Dark)" screen and the `dark` tokens in `design/
 | `primary` | `#FFB4AA` | Primary CTAs, active selections, key highlights |
 | `on-primary` | `#690003` | Text and icons on `primary` |
 | `primary-container` | `#D93B30` | Pressed states |
-| `secondary` | `#80D5CB` | Distance and location tags, "Free / under $20", spots left |
+| `secondary` | `#80D5CB` | Distance and location tags, "Free / under £20", spots left |
 | `secondary-container` | `#007068` | Filter chips that are on |
 | `on-secondary-container` | `#9AF0E5` | Text on `secondary-container` |
 | `tertiary` | `#77D2F9` | Informational accents |
@@ -104,17 +104,17 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 
 ## Components (from the Stitch screens)
 
-- **Search bar:** full pill, leading search icon, trailing filter icon button. Text: "San Francisco · Under $50 · Any mood" (location, budget, mood summary).
+- **Search bar:** full pill, leading search icon, trailing filter icon button. Text: "London · Under £50 · Any mood" (location, budget, mood summary).
 - **Category chips:** full pill, icon plus label. "All spots" is selected (dark brown fill). The feed offers four: All spots, Creative, Outdoors, Food and drink. "Creative" is not a data category: it matches activities in the Craft and Music categories.
-- **Filter summary chips:** teal `secondary-container` fill, e.g. "Within 2 mi", "Under $45".
+- **Filter summary chips:** teal `secondary-container` fill, e.g. "Within 2 km", "Under £45".
 - **Quiz prompt card:** tonal card with a short prompt and a red "Take quiz" pill button.
-- **Activity card:** 20 px radius, image on top with a category tag (pill, top-left) and a favourite button (white circle, top-right); below: title (title-lg), meta line (distance, neighbourhood, group size), price (`$42 / person`) and a status line (spots left, time, open until).
+- **Activity card:** 20 px radius, image on top with a category tag (pill, top-left) and a favourite button (white circle, top-right); below: title (title-lg), meta line (distance, neighbourhood, group size), price (`£42 / person`) and a status line (spots left, time, open until).
 - **Map pill:** floating dark pill "Map" above the bottom bar.
 - **Bottom navigation:** four items with icon and label: Explore, Mood Quiz, Saved, Profile. The active item uses the primary colour.
 - **Detail header:** back, share and favourite circle buttons over the hero image; image counter pill "1 / 5".
 - **Detail facts:** three columns of Duration, Group size, Skill level in a tonal card.
 - **Host row:** avatar (initials, not a photo), "Hosted by …", a verified badge.
-- **Booking bar:** price, host domain, and the primary CTA "Visit host site" with an external-link icon. It opens the host's own page (see PRODUCT.md "Redirect").
+- **Booking bar:** price, host domain, and the primary CTA "Visit host site" with an external-link icon. It opens the host's own page (see PRODUCT.md "Approved activity discovery MVP").
 - **Time slots:** selectable tiles with time and spots left; the selected tile has a primary border.
 - **Header lockup:** Loop mark, "Sidequest" wordmark and the motto "Go Off Script." (the Stitch screens do not show it; the app adds it).
 
@@ -147,7 +147,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 5. **Dark theme:** built in #67. It follows the system setting; there is no in-app toggle yet.
 6. **Brand:** the app is "Sidequest", with the Loop mark, the wordmark and the motto "Go Off Script."; VibeSpot text in the Stitch screens is not used.
 
-## Open decisions
+## Open decisions and follow-up
 
 - Trademark clearance for the name "Sidequest" and the Loop mark.
-- Backend and API choice (later phase, issue #68).
+- Live backend and account setup remain tracked in #170, #171 and #112; the approved services are documented in PRODUCT.md.

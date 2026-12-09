@@ -17,7 +17,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Topic | Source of truth | Status |
 |---|---|---|
 | Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
-| Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved for items 1 to 5 (2026-12-04). The location-aware ambition is approved as an ambition only. Visual expression is Proposed. |
+| Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved identity and current activity discovery scope; additional location-aware recommendations remain an ambition. |
 | Design system: tokens, type, spacing, components, screens (Stitch) | [`DESIGN.md`](../DESIGN.md) with `design/stitch/` and `design/stitch.json` | Approved (2026-12-04). Stitch project `14598455322806612663` |
 | Design direction, per-screen specs, earlier decisions | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md), [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md), [`docs/DECISIONS.md`](DECISIONS.md) | Superseded by the Stitch design (2026-12-04). Kept as history |
 | Prototypes and mockups | none | Removed 2026-12-04. Stitch is the design tool |
@@ -42,8 +42,8 @@ Dependabot (`.github/dependabot.yml`) opens update PRs weekly for three ecosyste
 Read the documents for your role at the start of every session. Establish context from the repository, not from earlier chat history.
 
 - **Product agents:** `PRODUCT.md`, `docs/PRODUCT_VISION.md`.
-- **Designers:** `docs/PRODUCT_VISION.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md`, `DESIGN.md`.
-- **Developers (before UI work):** `DESIGN.md`, `docs/SCREEN_SPECIFICATIONS.md` for the screen you touch, and `CLAUDE.md`.
-- **Reviewers:** `CLAUDE.md`, `docs/DESIGN_DIRECTION.md`, `docs/SCREEN_SPECIFICATIONS.md` when the change touches UI.
+- **Designers:** `docs/PRODUCT_VISION.md`, `DESIGN.md`; earlier design documents are history.
+- **Developers (before UI work):** `DESIGN.md` and `CLAUDE.md`; the earlier screen specifications are historical.
+- **Reviewers:** `CLAUDE.md` and `DESIGN.md` when the change touches UI.
 
 The documentation rules were in `AGENTS.md`, removed from `main` on 2026-12-04. This index is the current reference.
