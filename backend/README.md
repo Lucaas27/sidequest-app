@@ -21,7 +21,7 @@ npm run dev          # wrangler dev, serves on http://localhost:8787
 curl http://localhost:8787/v1/health
 ```
 
-Local bindings (KV `CACHE`, D1 `DB`) are simulated by Wrangler and are empty.
+Local bindings (KV `CACHE`) are simulated by Wrangler and are empty.
 
 ## Local secrets
 
@@ -46,39 +46,105 @@ to rotate it.
 
 `wrangler.toml` declares the bindings by name only:
 
-- `GEOAPIFY_API_KEY`: Worker secret for the places provider (never in `wrangler.toml`)
-- `CACHE`: KV namespace (search cache, #89)
-- `DB`: D1 database (saved spots, preferences, devices)
+- `CACHE`: KV namespace (search cache, #89). The staging and production ids are
+  placeholders in the file. They are filled in at deploy time from the variables
+  `KV_NAMESPACE_ID_STAGING` and `KV_NAMESPACE_ID_PRODUCTION` and written to
+  `wrangler.generated.toml`, which is git-ignored. Staging and production use
+  different namespaces.
 - `API_VERSION`: returned by `/v1/health`
+- Worker secrets, set per environment, never in the file: `GEOAPIFY_API_KEY`
+  (places), `VIATOR_API_KEY` (experiences), `TICKETMASTER_API_KEY` and
+  `SKIDDLE_API_KEY` (events).
+- There is no D1 binding. Nothing in the Worker used it. Saved spots and
+  preferences go to Supabase, set up in [#170](https://github.com/Lucaas27/sidequest-app/issues/170).
 - `MIN_BUILD` and `LATEST_BUILD`: supported app build thresholds (plain worker variables)
 - `UPDATE_MESSAGE`: optional copy shown in update prompts
 - `STORE_URL`: TestFlight or app store destination shown by the update button
-- `[env.staging]` and `[env.production]`: deploy targets. Resource IDs are
-  created in the owner's Cloudflare account and are not committed.
 
 ## Deploy
 
-`.github/workflows/deploy-backend.yml` deploys the Worker.
+Real deployment is an owner step, tracked in #112. Nothing here creates or pays
+for anything on its own. All commands run from `backend/` after `npm ci`.
 
-- **Staging:** every push to `main` that touches `backend/`. The run executes
-  `backend/checks.sh`, then `wrangler deploy --env staging`.
-- **Production:** a manual run. In the Actions tab choose *Deploy backend*, then
-  *Run workflow*, and keep `environment` set to `production`. The run fails unless
-  it is started from `main`.
-- **Smoke test:** after each deploy, `backend/scripts/smoke-health.sh` calls
-  `GET /v1/health` on the workers.dev URL that wrangler prints. Any answer other than
-  `200` fails the run. The check retries for about 25 seconds while the version
-  propagates.
-- **Secrets:** the workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`. Without them the deploy job is skipped, so the run stays
-  green. Pull requests and forks never reach the secrets. The workflow has no
-  `pull_request` trigger.
-- **Worker secrets are not deployed by the workflow.** Set `GEOAPIFY_API_KEY` once
-  per environment with `npx wrangler secret put GEOAPIFY_API_KEY --env staging` (or
-  `--env production`). A deploy keeps the secrets already set.
+### 1. Log in and create the KV namespaces (once)
 
-Deploy by hand from a clean `main` checkout only when the workflow is unavailable:
-`cd backend && npx wrangler deploy --env staging`.
+```bash
+npx wrangler login                                   # opens a browser to link your Cloudflare account
+npx wrangler kv namespace create CACHE --env staging       # prints an id for staging
+npx wrangler kv namespace create CACHE --env production    # prints a different id for production
+```
+
+Each command creates an empty key-value store in your account (KV has a free
+tier; check Cloudflare's pricing page). Copy the 32-character `id` it prints.
+
+### 2. Give GitHub the settings
+
+Create an API token in the Cloudflare dashboard (My Profile, API Tokens, template
+*Edit Cloudflare Workers*) and find your account id on the Workers overview page.
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN            # paste the token when asked (a credential: stays a secret)
+gh secret set CLOUDFLARE_ACCOUNT_ID           # paste the account id
+gh variable set KV_NAMESPACE_ID_STAGING --body <staging-id>        # ids are not credentials
+gh variable set KV_NAMESPACE_ID_PRODUCTION --body <production-id>
+```
+
+### 3. Set the Worker secrets (once per environment)
+
+Each command asks you to paste the key, then stores it on the Worker. Do all four,
+for staging and again for production (use separate keys if the provider allows):
+
+```bash
+for name in GEOAPIFY_API_KEY VIATOR_API_KEY TICKETMASTER_API_KEY SKIDDLE_API_KEY; do
+  npx wrangler secret put "$name" --env staging
+done
+```
+
+A provider without a key is skipped by the Worker, so the others still answer.
+Secret values never go in Git, the workflow or this file (see `docs/SECRETS.md`).
+
+### 4. Check your setup before deploying
+
+```bash
+export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... KV_NAMESPACE_ID_STAGING=<id>
+npm run deploy:config -- staging --check
+```
+
+It lists every missing or malformed setting and exits non-zero. It deploys
+nothing and never prints a value.
+
+### 5. Deploy staging and check the URL
+
+Push to `main` (touching `backend/`) or run the workflow by hand. The workflow
+`.github/workflows/deploy-backend.yml` then:
+
+1. **Skips with a warning** if the Cloudflare secrets are missing. The run is
+   green but the summary says "Deploy skipped": nothing is live. A green run
+   without a "Deployed ..." line in the summary is not a deployment.
+2. **Fails** if a KV id for that environment is missing or malformed ("Deploy
+   could not run").
+3. Runs `backend/checks.sh`, generates `wrangler.generated.toml`, runs
+   `wrangler deploy --config wrangler.generated.toml --env <environment>`, then
+   smoke-tests `GET /v1/health` on the printed workers.dev URL (retries for about
+   25 seconds; any answer other than `200` fails).
+
+Check it yourself:
+
+```bash
+bash scripts/smoke-health.sh https://sidequest-api-staging.<subdomain>.workers.dev
+curl -s "https://sidequest-api-staging.<subdomain>.workers.dev/v1/health"
+```
+
+### 6. Prepare production
+
+Repeat steps 3 (with `--env production`) and 4 (with `KV_NAMESPACE_ID_PRODUCTION`,
+target `production --check`). Then in the Actions tab choose *Deploy backend*,
+*Run workflow*, `environment` = `production`. It fails unless started from `main`.
+Pull requests and forks never reach the secrets: the workflow has no
+`pull_request` trigger. Normal CI (`backend` job) needs no keys.
+
+Manual deploy, only if the workflow is unavailable (same variables exported):
+`npm run deploy:config -- staging && npx wrangler deploy --config wrangler.generated.toml --env staging`.
 
 ## Rollback
 
@@ -94,8 +160,7 @@ npx wrangler deployments list --env production   # confirm the rolled-back versi
 bash scripts/smoke-health.sh https://sidequest-api.<subdomain>.workers.dev
 ```
 
-Use `--env staging` for staging. Rolling back the code does not undo D1 or KV
-changes. A schema change needs its own fix-forward migration.
+Use `--env staging` for staging. Rolling back the code does not undo KV changes.
 
 Because the workflow always deploys the current `main`, a rollback is temporary. Fix
 the cause on `main` and deploy again, or revert the commit on `main` so the next

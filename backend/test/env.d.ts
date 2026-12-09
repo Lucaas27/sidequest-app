@@ -9,3 +9,13 @@ declare module '*.dart?raw' {
   const contents: string;
   export default contents;
 }
+
+declare module '*.toml?raw' {
+  const contents: string;
+  export default contents;
+}
+
+declare module '*.yml?raw' {
+  const contents: string;
+  export default contents;
+}

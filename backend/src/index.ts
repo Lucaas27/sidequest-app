@@ -9,7 +9,6 @@ import { getActivity, searchActivities } from './activities';
 
 export interface Env {
   CACHE: KVNamespace;
-  DB: D1Database;
   API_VERSION: string;
   MIN_BUILD?: string;
   LATEST_BUILD?: string;

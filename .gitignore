@@ -52,3 +52,4 @@ backend/dist/
 # Local secrets for `wrangler dev` (never commit; see backend/README.md)
 .dev.vars
 .dev.vars.*
+backend/wrangler.generated.toml
