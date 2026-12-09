@@ -6,18 +6,32 @@ import 'features/activities/data/api_activity_repository.dart';
 import 'features/activities/data/sample_activity_repository.dart';
 import 'features/shell/presentation/app_shell.dart';
 import 'features/location/location_service.dart';
+import 'features/location/location_service.dart';
 
 void main() {
   // Resolves the build config before the first frame: a bad ACTIVITY_SOURCE
   // stops the app here, not on a screen.
   final config = AppConfig.fromEnvironment();
-  runApp(SidequestApp(config: config));
+  runApp(
+    SidequestApp(
+      config: config,
+      locationService: GeolocatorLocationService(),
+      showLocationRationale: true,
+    ),
+  );
 }
 
 class SidequestApp extends StatelessWidget {
-  const SidequestApp({this.config, super.key});
+  const SidequestApp({
+    this.config,
+    this.locationService,
+    this.showLocationRationale = false,
+    super.key,
+  });
 
   final AppConfig? config;
+  final LocationService? locationService;
+  final bool showLocationRationale;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +54,8 @@ class SidequestApp extends StatelessWidget {
               ),
             )
           : AppShell(
-              locationService: GeolocatorLocationService(),
-              showLocationRationale: true,
+              locationService: locationService,
+              showLocationRationale: showLocationRationale,
               repository: config?.activitySource == ActivitySource.api
                   ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
                   : const SampleActivityRepository(),
