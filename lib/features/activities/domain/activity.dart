@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/market/market.dart';
 
 /// What kind of listing an [Activity] is.
@@ -207,4 +209,47 @@ class Activity {
   /// For example "All levels".
   final String? skillLevel;
   final bool? hostVerified;
+
+  /// Returns this listing with its straight-line distance from [point].
+  Activity fromPoint(GeoPoint point) {
+    final lat1 = point.latitude * math.pi / 180;
+    final lat2 = latitude * math.pi / 180;
+    final dLat = lat2 - lat1;
+    final dLng = (longitude - point.longitude) * math.pi / 180;
+    final h =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(lat1) * math.cos(lat2) * math.pow(math.sin(dLng / 2), 2);
+    final km = 6371 * 2 * math.asin(math.sqrt(h.clamp(0.0, 1.0)));
+    return Activity(
+      id: id,
+      title: title,
+      category: category,
+      neighbourhood: neighbourhood,
+      kind: kind,
+      source: source,
+      startsAt: startsAt,
+      endsAt: endsAt,
+      venue: venue,
+      openingHours: openingHours,
+      latitude: latitude,
+      longitude: longitude,
+      distanceKm: km,
+      price: price,
+      duration: duration,
+      groupSize: groupSize,
+      rating: rating,
+      statusLine: statusLine,
+      imageAsset: imageAsset,
+      imageUrl: imageUrl,
+      imageCredit: imageCredit,
+      bookingUrl: bookingUrl,
+      hostName: hostName,
+      hostUrl: hostUrl,
+      timeSlots: timeSlots,
+      description: description,
+      inclusions: inclusions,
+      skillLevel: skillLevel,
+      hostVerified: hostVerified,
+    );
+  }
 }

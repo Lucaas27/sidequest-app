@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
+import 'package:sidequest/features/activities/domain/activity_query.dart';
 
 void main() {
   const repository = SampleActivityRepository();
@@ -54,5 +55,14 @@ void main() {
     expect(event.venue, isNotNull);
     expect(event.startsAt!.isAfter(DateTime.now()), isTrue);
     expect(place.openingHours, isNotNull);
+  });
+
+  test('search distances are measured from the selected city centre', () async {
+    const point = GeoPoint(latitude: 55.9533, longitude: -3.1883);
+    final original = (await repository.getActivities()).first;
+    final result = (await repository.search(ActivityQuery(location: point)))
+        .firstWhere((activity) => activity.id == original.id);
+
+    expect(result.distanceKm, greaterThan(original.distanceKm));
   });
 }

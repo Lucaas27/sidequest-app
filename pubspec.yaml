@@ -21,6 +21,8 @@ dependencies:
   # Map Explorer tiles (approved 2026-12-04, issue #66). The key comes from --dart-define only.
   google_maps_flutter: ^2.12.0
   http: ^1.6.0
+  # Device location for nearby activity searches (approved in #83).
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

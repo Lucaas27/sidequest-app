@@ -102,7 +102,7 @@ void main() {
       expect(find.text(t), findsOneWidget);
     }
     expect(find.text('4 spots'), findsOneWidget);
-    expect(find.text('London · Under £50 · Any mood'), findsOneWidget);
+    expect(find.text('Near you · Under £50 · Any mood'), findsOneWidget);
     expect(find.text('4.8'), findsOneWidget);
   });
 
