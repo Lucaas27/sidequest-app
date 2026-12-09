@@ -210,8 +210,11 @@ class SampleActivityRepository implements ActivityRepository {
 
   @override
   Future<List<Activity>> search(ActivityQuery query) async => [
-    for (final a in _activities)
-      if (query.matches(a)) a,
+    for (final activity in _activities)
+      if (query.matches(
+        query.location == null ? activity : activity.fromPoint(query.location!),
+      ))
+        query.location == null ? activity : activity.fromPoint(query.location!),
   ];
 
   @override

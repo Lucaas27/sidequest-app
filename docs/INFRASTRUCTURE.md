@@ -1,0 +1,103 @@
+# Sidequest infrastructure
+
+**Checked against the repository on 2026-12-09.** This guide describes the intended shape and what the checked-in code can demonstrate. A workflow, binding, key name, or open setup issue does not prove that an account resource exists or that a deployment succeeded. Where there is no evidence, the status below says **not yet verified**.
+
+## The short version
+
+Sidequest is an iPhone app. It can show bundled sample activities without an internet connection. In API mode, it asks a Cloudflare Worker for nearby activities. The Worker asks activity providers and can cache results in Cloudflare KV, a small fast store. Supabase is the approved home for Guest identity and personal saved spots and preferences, but that integration is **planned, not implemented** in this checkout. Until it exists, saved spots and preferences are stored only on the phone.
+
+The approved split is Cloudflare Workers + KV for activity search and cache, and Supabase Auth + Postgres for identity and personal data. Older D1 and Firebase references are historical or stale; they do not change that decision ([#83](https://github.com/Lucaas27/sidequest-app/issues/83), [#106](https://github.com/Lucaas27/sidequest-app/issues/106), [#168](https://github.com/Lucaas27/sidequest-app/issues/168)). The design and provider tracker is [#68](https://github.com/Lucaas27/sidequest-app/issues/68).
+
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  subgraph Runtime[When someone uses the iPhone app]
+    Phone[Flutter app on iPhone\nSample data and local storage]
+    Worker[Cloudflare Worker\nActivity API]
+    KV[Cloudflare KV\nActivity cache]
+    Viator[Viator]
+    TM[Ticketmaster]
+    Skiddle[Skiddle]
+    Geo[Geoapify]
+    SupaAuth[Supabase Auth\nGuest identity - planned]
+    PG[Supabase Postgres\nSaved spots and preferences - planned]
+    Maps[Google Maps display\nNative iOS setup not verified]
+    Booking[Provider booking page]
+    Phone -->|Public app config: source and API base URL| Worker
+    Worker <--> |Read and write cached search data| KV
+    Worker -->|Private server credentials stay here| Viator
+    Worker --> TM
+    Worker --> Skiddle
+    Worker --> Geo
+    Phone -.->|Future sign-in and personal data requests| SupaAuth
+    SupaAuth -.->|Future protected user data| PG
+    Phone -->|Map display; current iOS build uses fallback| Maps
+    Phone -->|Open external link| Booking
+  end
+  subgraph Delivery[Development and delivery - separate from app runtime]
+    Mac[Owner's Mac\nFlutter and Xcode]
+    GH[GitHub\nCode and pull requests]
+    CI[GitHub Actions\nChecks]
+    Factory[Software factory\nIssue work and reviews]
+    MCP[MCP connections\nScoped tools, when configured]
+    CF[Cloudflare account\nWorker environments]
+    SB[Supabase projects\nNot verified configured]
+    Mac -->|Build and install over cable or paired Wi-Fi| Phone
+    Factory -->|Change code on a branch| GH
+    GH -->|Pull request triggers checks| CI
+    CI -->|After merge: staging deploy; manual workflow: production| CF
+    Factory -.->|Authorized setup or inspection only| MCP
+    MCP -.-> CF
+    MCP -.-> SB
+  end
+```
+
+Solid arrows are existing or intended user-facing flows; dotted arrows are future or conditional access. The phone's `ACTIVITY_SOURCE`, `API_BASE_URL`, and restricted map configuration are **public app configuration**: anything shipped in an app can be inspected, so none is a server secret. Provider API keys and Cloudflare deploy credentials belong in Worker secrets or GitHub's protected secret store, never in the app, source files, or logs. Supabase's publishable key may be in the app only alongside strict database access policies; privileged service-role keys must stay server-side. No actual key or URL is included here.
+
+The runtime path (top) is separate from the delivery path (bottom). A factory MCP connection is a tool used during development, not something the installed app uses. MCP access depends on owner sign-in, project scoping and permissions; it is not evidence of production access.
+
+## Everyday flows
+
+1. **Open the app and find nearby activities.** A development build defaults to bundled sample data. In API mode, the app sends the configured base URL and search filters to the Worker. The Worker combines configured providers, normalizes and ranks results, and uses KV for cached results where available. The current Worker implements activity search and detail code, but setup and live provider responses still need verification. The iOS app currently has no wired real Google Maps display: it shows the fallback map.
+2. **Save a spot and use it offline.** Today, saving writes an activity snapshot to phone storage; it remains available offline on that installation. **Syncing that save between devices through Supabase is planned and not implemented.** The `/v1/me/saved` Worker route still returns “not implemented”; do not expect account backup yet.
+3. **Open a booking link.** When an activity supplies a booking or host link, the detail screen opens it outside Sidequest. The provider handles availability, checkout and payment; Sidequest does not process the booking.
+4. **A provider or internet connection fails.** The Worker has time limits, per-provider error handling, cache fallback and retry hints in its code. If there is no usable cached result and no network, API mode can fail; it does not silently substitute sample data. Sample mode works without network. A failed external booking page is outside Sidequest's control.
+5. **Update backend and install a new iPhone build.** A change is reviewed in a GitHub pull request and checked by Actions. After merge to `main`, backend changes can trigger staging deployment if deployment credentials/resources are configured. Production is a separate manual workflow. To install a phone build, the owner runs the documented Mac script with Xcode and a chosen config; CI does not install it. Free Apple personal-team signing expires after 7 days, so reinstall is needed ([Apple account guide](https://developer.apple.com/help/account/basics/about-your-developer-account/)). See [Release builds](RELEASE.md).
+
+## Environments and delivery
+
+| Environment | App and data | How changes get there | Evidence in this checkout |
+|---|---|---|---|
+| Development | `config/dev.json` selects sample data. Local Worker bindings are empty Wrangler simulations. Phone preferences/saves are local. | Developer runs Flutter and `wrangler dev`; no cloud account is needed for these local checks. | Implemented local code; actual Mac/device use is owner-verified. |
+| Staging | Intended Worker/KV resources are separate from production. The app can be built with ignored `config/staging.json`. Supabase development project/configuration is not verified. | A staging workflow exists for backend changes merged to `main`; account-resource validation/ID support is proposed in unmerged [#177](https://github.com/Lucaas27/sidequest-app/pull/177). App config guide: [#165](https://github.com/Lucaas27/sidequest-app/issues/165). | Workflow/config exists; resource readiness and a live successful deploy are **not verified here**. |
+| Production | Intended separate Worker/KV resources and ignored `config/production.json`. Production Supabase project and provider credentials are not verified. | A manual production workflow exists for `main`; it depends on account resources and deploy secrets. A new iPhone build is still manually built and installed by the owner. | Workflow/config exists; resource readiness, production deployment and account data are **not verified here**. |
+
+The D1 binding was removed from the Wrangler file in #164; D1 is not the approved user-data destination and nothing used it. Deploy setup is in the [backend README](../backend/README.md#deploy). The same old Firebase setup row remains in [Secrets](SECRETS.md), despite Firebase approval being superseded. This mismatch is flagged for review alongside [#168](https://github.com/Lucaas27/sidequest-app/issues/168).
+
+## Services at a glance
+
+Status meanings: **implemented in code** means repository code exists; **configured** means a repository/workflow declares a setting, not that an account is ready; **live verified** requires successful evidence from the real service; **not yet verified** means evidence is missing; **planned** means the approved behaviour is not implemented.
+
+| Service | Purpose and environment | Status | Costs, limits and how to verify |
+|---|---|---|---|
+| Flutter / iPhone local storage | App screens, sample activities, saved snapshots and preferences on device. | Implemented in code. First real phone install remains unverified (#111). | Free personal-team profiles expire after 7 days; Apple also applies free-team app/device limits whose exact account state is unknown. Check Xcode signing and reinstall on the owner's iPhone. |
+| Cloudflare Worker | Activity API and provider coordination; local, staging and production targets declared. | Implemented in code; deploy workflow exists, but readiness work in [#177](https://github.com/Lucaas27/sidequest-app/pull/177) is unmerged; live status not yet verified. | Cloudflare plan and request usage determine cost/limits. Check the [official Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and actual account usage. Confirm a deployment in Actions and call its health check. |
+| Cloudflare KV | Cache and scheduled provider reference refresh. Cron is declared for daily 03:00 UTC; scheduled handler refreshes Viator destinations. | Code/configured; live namespace and successful scheduled run not yet verified. | KV has plan-specific operation/storage limits. Check [official KV limits and pricing](https://developers.cloudflare.com/kv/platform/limits/) and account usage. Verify namespace binding and scheduled invocation in Cloudflare. |
+| Supabase Auth + Postgres | Approved Guest identity and saved spots/preferences with row access policies and migrations. | Planned; not implemented/configured/live verified in this checkout. | Do not infer a project or price. Check the [Supabase pricing page](https://supabase.com/pricing) and project usage before setup. Setup remains owner-gated in [#170](https://github.com/Lucaas27/sidequest-app/issues/170); migrations/access work is tracked by [#97](https://github.com/Lucaas27/sidequest-app/issues/97). |
+| Viator, Ticketmaster, Skiddle | Experiences and event listings through Worker adapters. | Adapter code implemented; provider keys/accounts, live data and current terms not verified. | Quotas/approval/commercial terms are provider-specific and may change. Check official [Viator partner](https://www.viator.com/partner), [Ticketmaster developer](https://developer.ticketmaster.com/products-and-docs/apis/getting-started/), and [Skiddle API](https://www.skiddle.com/api/) materials and each account dashboard. Setup guide: [#171](https://github.com/Lucaas27/sidequest-app/issues/171). |
+| Geoapify | Place search and reverse lookup for a coordinate. | Adapter code implemented; key/account and live response not verified. | Check [Geoapify pricing](https://www.geoapify.com/pricing/) and account quota. Configure/test only through the provider setup steps in #171. |
+| Google Maps | Map tiles in the app. | Fallback map implemented; real native iOS map setup not yet verified (the current map guide says iOS is not wired). | Usage/billing depends on enabled Google Maps products; see [official pricing](https://developers.google.com/maps/billing-and-pricing/pricing). Verify only after owner configures the restricted key and checks it on a device; see [#172](https://github.com/Lucaas27/sidequest-app/issues/172) and [map key guide](MAPS_API_KEY.md). |
+| GitHub Actions | Flutter/backend checks, secret scanning and backend deployment workflow. | Workflow implemented; successful checks are evidenced per run. Account secrets and deploy success are not assumed. | GitHub plan limits can apply; inspect repository Actions and billing/settings. A green check alone does not prove a deploy occurred: the deploy job may be skipped when secrets are missing. |
+| Software factory and MCP | Factory works issues/branches/PRs; optional Cloudflare/Supabase MCP access supports scoped account inspection/setup. | Factory integration exists; external MCP connections and account permissions are not verified. | No service/account provisioning is implied. Owner connects and checks scoped read-only access using [#169](https://github.com/Lucaas27/sidequest-app/issues/169). |
+| Mac, Flutter and Xcode | Build and manually install the iPhone app. | Build/install recipe implemented; first install unverified. | Requires the owner's Mac, Xcode, Apple ID and connected/paired phone. Free profile expiry is 7 days; see [Apple's guide](https://developer.apple.com/help/account/basics/about-your-developer-account/) and [release steps](RELEASE.md). |
+| Push and crash reporting | Future notifications and crash visibility. | Push is deferred ([#98](https://github.com/Lucaas27/sidequest-app/issues/98)); crash reporting choice is pending in [#113](https://github.com/Lucaas27/sidequest-app/issues/113). | No push or crash-reporting service should be described as live. |
+
+**Pricing checked 2026-12-09.** The linked official pricing pages are the source of current rates; this guide records no estimated bill because account plans, usage and negotiated/provider terms are not available here. Recheck before enabling or increasing usage. Setup tracking: Cloudflare readiness [#164](https://github.com/Lucaas27/sidequest-app/issues/164), app environment config [#165](https://github.com/Lucaas27/sidequest-app/issues/165), MCP [#169](https://github.com/Lucaas27/sidequest-app/issues/169), Supabase project [#170](https://github.com/Lucaas27/sidequest-app/issues/170), providers [#171](https://github.com/Lucaas27/sidequest-app/issues/171), and Maps [#172](https://github.com/Lucaas27/sidequest-app/issues/172). These guides/issues explain owner account actions; the factory can edit code and run local checks, but cannot infer live resources or perform owner-only setup.
+
+## Security and ownership
+
+- Keep app configuration limited to non-privileged values. API base addresses and mobile map keys are visible in a shipped app; restrict keys to the relevant app/API.
+- Keep provider keys in Cloudflare Worker secrets, and Cloudflare deployment credentials in GitHub Actions secrets. The app never receives provider keys. Never commit or paste secret values.
+- Supabase's client-facing publishable key is not a substitute for access control. Once implemented, every user's rows must be protected by database row policies; privileged service keys stay on a trusted server. Apply migrations to development first and verify policies before any production change.
+- Owner actions include signing into provider/cloud accounts, approving any project/cost, configuring restricted credentials, verifying live deployments and installing on the physical phone. The factory can document, change repository code, run local tests, and use explicitly authorized scoped tools. Account setup issues remain the checklist; this guide does not repeat their steps.

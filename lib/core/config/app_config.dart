@@ -30,6 +30,25 @@ class AppConfig {
   /// Base URL of the activities API. Used by the API source.
   final String apiBaseUrl;
 
+  /// Returns a user-facing explanation when API mode cannot be used.
+  String? get configurationError {
+    if (activitySource != ActivitySource.api) return null;
+    final raw = apiBaseUrl.trim();
+    final uri = Uri.tryParse(raw);
+    if (raw.isEmpty ||
+        raw != apiBaseUrl ||
+        uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      return 'Set API_BASE_URL to your backend’s HTTPS base URL in the build config (for example, https://your-backend.example). Rebuild the app after changing it.';
+    }
+    return null;
+  }
+
   factory AppConfig.fromEnvironment() => AppConfig(
     activitySource: ActivitySource.parse(
       const String.fromEnvironment('ACTIVITY_SOURCE'),

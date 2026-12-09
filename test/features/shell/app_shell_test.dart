@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
+import 'package:sidequest/features/shell/data/app_update_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpShell(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 800);
@@ -13,8 +15,97 @@ Future<void> pumpShell(WidgetTester tester, {double width = 390}) async {
   await tester.pumpAndSettle();
 }
 
+class FakeUpdateClient implements AppUpdateClient {
+  FakeUpdateClient(this.result);
+  final Future<AppUpdateInfo> Function() result;
+  @override
+  Future<AppUpdateInfo> fetch() => result();
+}
+
 void main() {
   const labels = ['Explore', 'Mood Quiz', 'Saved', 'Profile'];
+
+  testWidgets('blocks old builds and shows a dismissible banner once', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AppShell(
+          buildNumber: 2,
+          updateClient: FakeUpdateClient(
+            () async => const AppUpdateInfo(minBuild: 3, latestBuild: 4),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Update Sidequest'), findsOneWidget);
+    expect(find.text('Update now'), findsOneWidget);
+  });
+
+  testWidgets('shows and remembers dismissal of an optional update banner', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AppShell(
+          buildNumber: 2,
+          updateClient: FakeUpdateClient(
+            () async => const AppUpdateInfo(minBuild: 1, latestBuild: 4),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A new Sidequest update is available.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Dismiss update'));
+    await tester.pumpAndSettle();
+    expect(find.text('A new Sidequest update is available.'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AppShell(
+          buildNumber: 2,
+          updateClient: FakeUpdateClient(
+            () async => const AppUpdateInfo(minBuild: 1, latestBuild: 4),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A new Sidequest update is available.'), findsNothing);
+  });
+
+  testWidgets('a failed update check leaves the app available', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AppShell(
+          updateClient: FakeUpdateClient(
+            () async => throw StateError('offline'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All spots'), findsOneWidget);
+    expect(find.text('Update Sidequest'), findsNothing);
+  });
 
   Color? labelColor(WidgetTester tester, String label) => tester
       .widget<Text>(

@@ -27,10 +27,10 @@ final item = <String, Object?>{
   'address': null,
   'openingHours': null,
 };
-String page(List<Object?> items) => jsonEncode({
+String page(List<Object?> items, {String? cursor}) => jsonEncode({
   'items': items,
   'sources': {},
-  'cursor': null,
+  'cursor': cursor,
   'attribution': [],
 });
 
@@ -49,9 +49,11 @@ void main() {
   );
   test('success, detail and rounded request coordinates', () async {
     final requests = <Uri>[];
+    final buildHeaders = <String?>[];
     final r = repo(
       MockClient((request) async {
         requests.add(request.url);
+        buildHeaders.add(request.headers['X-App-Build']);
         return http.Response(
           request.url.path.endsWith('activities')
               ? page([item])
@@ -70,6 +72,22 @@ void main() {
     expect(requests.single.queryParameters['lat'], '51.123');
     expect(requests.single.queryParameters['lng'], '-0.124');
     expect((await r.getActivity('place:one'))?.id, 'place:one');
+    expect(buildHeaders, everyElement('1'));
+  });
+  test('passes and returns the next page cursor', () async {
+    Uri? requested;
+    final r = repo(
+      MockClient((request) async {
+        requested = request.url;
+        return http.Response(page([item], cursor: 'next-page'), 200);
+      }),
+    );
+
+    final result = await r.searchPage(const ActivityQuery(), cursor: 'page-2');
+
+    expect(requested?.queryParameters['cursor'], 'page-2');
+    expect(result.items.single.id, 'place:one');
+    expect(result.cursor, 'next-page');
   });
   test('empty and malformed items', () async {
     var calls = 0;

@@ -11,7 +11,7 @@ import '../domain/activity_query.dart';
 import '../domain/activity_repository.dart';
 
 /// Worker-backed activities. Cached responses are keyed by the request URL.
-class ApiActivityRepository implements ActivityRepository {
+class ApiActivityRepository implements PagedActivityRepository {
   ApiActivityRepository({
     required this.baseUrl,
     http.Client? client,
@@ -32,7 +32,11 @@ class ApiActivityRepository implements ActivityRepository {
   Future<List<Activity>> getActivities() => search(const ActivityQuery());
 
   @override
-  Future<List<Activity>> search(ActivityQuery query) async {
+  Future<List<Activity>> search(ActivityQuery query) async =>
+      (await searchPage(query)).items;
+
+  @override
+  Future<ActivityPage> searchPage(ActivityQuery query, {String? cursor}) async {
     final point = query.location ?? _london;
     final params = <String, String>{
       'lat': point.latitude.toStringAsFixed(3),
@@ -43,6 +47,7 @@ class ApiActivityRepository implements ActivityRepository {
       if (query.moods.isNotEmpty)
         'moods': (query.moods.toList()..sort()).join(','),
       if (query.text?.isNotEmpty ?? false) 'q': query.text!,
+      'cursor': ?cursor,
     };
     final uri = _uri('/v1/activities', params);
     final data = await _load(uri);
@@ -62,7 +67,29 @@ class ApiActivityRepository implements ActivityRepository {
         /* Ignore malformed items. */
       }
     }
-    return result;
+    final next = map['cursor'];
+    return ActivityPage(
+      result,
+      next is String && next.isNotEmpty ? next : null,
+    );
+  }
+
+  /// Returns the nearest known area for the feed header, when the backend has it.
+  Future<String?> reversePlace(GeoPoint point) async {
+    try {
+      final data = await _load(
+        _uri('/v1/places/reverse', {
+          'lat': point.latitude.toStringAsFixed(3),
+          'lng': point.longitude.toStringAsFixed(3),
+        }),
+      );
+      final place = data as Map<String, dynamic>;
+      final neighbourhood = place['neighbourhood'] as String?;
+      final city = place['city'] as String?;
+      return neighbourhood?.isNotEmpty == true ? neighbourhood : city;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -91,7 +118,9 @@ class ApiActivityRepository implements ActivityRepository {
     Object? failure;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        final response = await _client.get(uri).timeout(timeout);
+        final response = await _client
+            .get(uri, headers: {'X-App-Build': appBuild})
+            .timeout(timeout);
         if (response.statusCode == 404) throw _NotFound();
         if (response.statusCode >= 500) throw _Retryable();
         if (response.statusCode != 200) {
@@ -198,6 +227,11 @@ class ApiActivityRepository implements ActivityRepository {
     return 12742 * math.asin(math.sqrt(a.clamp(0, 1)));
   }
 }
+
+const appBuild = String.fromEnvironment(
+  'FLUTTER_BUILD_NUMBER',
+  defaultValue: '1',
+);
 
 class _NotFound implements Exception {}
 
