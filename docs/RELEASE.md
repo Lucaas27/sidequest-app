@@ -19,8 +19,68 @@ are `ACTIVITY_SOURCE`, `API_BASE_URL` and `MAPS_API_KEY`.
 | `config/staging.json` | no, copy `staging.json.example` | Staging builds |
 | `config/production.json` | no, copy `production.json.example` | Production builds |
 
-Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts `sample` or `api`; any other value stops the app at startup. For `api`, set `API_BASE_URL` to the Worker’s base URL. API errors never use sample data.
-`MAPS_API_KEY` empty draws the fallback map (see `docs/MAPS_API_KEY.md`).
+Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts `sample`
+or `api`; any other value stops the app at startup. In `api` mode,
+`API_BASE_URL` must be an HTTPS origin (host and optional port, no path,
+credentials, query or fragment). A missing or invalid URL shows an error on
+launch; API failures never fall back to sample data. Previously fetched API
+results may be shown with an offline notice.
+
+`MAPS_API_KEY` is optional: an empty value uses the fallback map. Use a
+platform-restricted key when supported; iOS Maps is not wired yet, so even a
+key in this file does not enable Google tiles on iPhone. See
+[Maps key setup](MAPS_API_KEY.md). Never commit a real key or URL.
+
+### Try real activities on an iPhone
+
+Complete the first-time signing setup below and use an already deployed staging
+backend. This walkthrough does not deploy anything. From the repo root:
+
+1. Copy the example to the ignored local file, then edit it privately:
+
+   ```bash
+   cp config/staging.json.example config/staging.json
+   open -e config/staging.json
+   ```
+
+   Keep `ACTIVITY_SOURCE` as `api`. Set `API_BASE_URL` to the staging backend's
+   HTTPS origin, for example `https://your-backend.example` (no trailing path).
+   Enter a restricted Maps key in `MAPS_API_KEY` if you have one, or leave it
+   empty; iPhone currently uses the fallback map either way. The example's
+   empty URL deliberately produces an error until filled in. The file is
+   ignored by Git; don't paste real values into tracked files or issues.
+
+2. Check the backend is reachable, replacing the example with the same origin:
+
+   ```bash
+   bash backend/scripts/smoke-health.sh https://your-backend.example
+   ```
+
+   This requests the health endpoint and should print `health ok: 200`. If it
+   fails, check the URL and backend before continuing.
+
+3. Unlock and connect the iPhone, then build and install the staging release:
+
+   ```bash
+   bash scripts/install_ios.sh --config config/staging.json
+   ```
+
+   The script requires a clean tracked worktree, builds with the local settings,
+   signs the app and installs it. Choose the phone if prompted. Open Sidequest,
+   tap the search bar, select a mood such as Outdoors in the filters, and
+   apply them. Check the returned activities; an empty result or loading error
+   is possible when the backend has no matching activities. Live provider and
+   device verification is tracked in #112.
+
+4. Return to the key-free sample build and install it:
+
+   ```bash
+   bash scripts/install_ios.sh --config config/dev.json
+   ```
+
+   This rebuilds and replaces the installed app with the sample-data version.
+   Settings are baked into each build, so editing the JSON alone does not switch
+   the app already on the phone.
 
 ## Version and build number
 
