@@ -3,7 +3,7 @@
   "info": {
     "title": "Sidequest API",
     "version": "1.0.0",
-    "description": "Activity search and detail, reverse place lookup, app update configuration, saved spots, preferences and push devices. Every v1 request may include X-App-Build; builds below minBuild receive 426. Design and provider mapping: GitHub issue #68. This file is JSON-compatible YAML (every YAML 1.2 parser reads it); keep it in JSON syntax so the Worker's tests can parse it without a YAML dependency."
+    "description": "Activity search and detail, reverse place lookup and app update configuration. The /me operations below are historical placeholders: they return 501 and their proposed success responses are not an implemented contract. Supabase is the approved direction for identity and user data (#83, #96, #97); push is deferred (#98). Every v1 request may include X-App-Build; builds below minBuild receive 426. Design and provider mapping: GitHub issue #68. This file is JSON-compatible YAML; keep it in JSON syntax so the Worker's tests can parse it without a YAML dependency."
   },
   "servers": [
     { "url": "https://api.sidequest.example/v1", "description": "Placeholder. Set the real host when the custom domain exists." }
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "listSaved",
         "summary": "Saved activities for the signed-in user",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "responses": {
           "200": {
             "description": "Saved activity IDs",
@@ -120,7 +120,7 @@
       "put": {
         "operationId": "saveActivity",
         "summary": "Save an activity",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "responses": {
           "204": { "description": "Saved" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -130,7 +130,7 @@
       "delete": {
         "operationId": "unsaveActivity",
         "summary": "Remove a saved activity",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "responses": {
           "204": { "description": "Removed" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -142,7 +142,7 @@
       "get": {
         "operationId": "getPreferences",
         "summary": "Vibe defaults and alert settings",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "responses": {
           "200": {
             "description": "Preferences",
@@ -155,7 +155,7 @@
       "put": {
         "operationId": "putPreferences",
         "summary": "Replace the preferences",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
@@ -173,12 +173,12 @@
     },
     "/me/devices/{token}": {
       "parameters": [
-        { "name": "token", "in": "path", "required": true, "description": "Firebase Cloud Messaging registration token", "schema": { "type": "string", "minLength": 1 } }
+        { "name": "token", "in": "path", "required": true, "description": "Historical push token placeholder; delivery is deferred (#98)", "schema": { "type": "string", "minLength": 1 } }
       ],
       "put": {
         "operationId": "registerDevice",
         "summary": "Register a push token for weekend event alerts",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [],
         "responses": {
           "204": { "description": "Registered" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -188,9 +188,6 @@
     }
   },
   "components": {
-    "securitySchemes": {
-      "firebaseIdToken": { "type": "http", "scheme": "bearer", "description": "Firebase ID token from anonymous sign-in" }
-    },
     "parameters": {
       "AppBuild": { "name": "X-App-Build", "in": "header", "required": false, "description": "Installed app build; missing values are treated as current.", "schema": { "type": "integer", "minimum": 0 } }
     },

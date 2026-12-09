@@ -8,12 +8,15 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 
 | Secret | Lives in | Rotate by |
 |---|---|---|
-| Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` or the shell environment, passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
-| Firebase config (`google-services.json`, `GoogleService-Info.plist`) | Local untracked files, or a GitHub secret for release builds | Firebase console: re-download the config after rotating the linked API key in Google Cloud Console; restrict the key by app |
-| Cloudflare API token | Worker secret (`wrangler secret put <NAME>`) and a GitHub secret for deploys. Never in `wrangler.toml` | Cloudflare dashboard > My Profile > API Tokens: roll the token, then run `wrangler secret put` and update the GitHub secret |
-| App Store Connect API key (`AuthKey_<id>.p8`, key id, issuer id) | GitHub secrets only. Local copy outside the repo | App Store Connect > Users and Access > Integrations: revoke the key, create a new one, update the GitHub secrets |
-| Android upload keystore and its passwords | GitHub secrets (base64 keystore, passwords). Local copy outside the repo, with a backup | Request an upload key reset in Play Console, create a new keystore, update the GitHub secrets |
-| iOS signing certificate and provisioning profile | GitHub secrets. Local copy in the keychain | Apple Developer account: revoke the certificate, create a new one, regenerate the profile, update the GitHub secrets |
+| Google Maps API key | Optional restricted app configuration, supplied locally as described in [Maps key setup](MAPS_API_KEY.md). An empty value uses the fallback map. | Google Cloud Console > APIs & Services > Credentials: replace the restricted key and update local configuration. App configuration is inspectable, so restrict its use. |
+| Cloudflare API token | GitHub Actions secret for deployment, or a local environment variable for authorized manual use. Never in `wrangler.toml`. | Cloudflare dashboard > My Profile > API Tokens: roll the token and update the places that use it. |
+| Activity provider keys | Worker secrets; local development values stay in ignored files as described in the [backend guide](../backend/README.md). | Rotate with the relevant provider and update the Worker secret and any local copy. |
+| iOS signing material | Managed locally by Xcode and the personal team; the local signing configuration is ignored. See [Release builds](RELEASE.md). | Revoke and replace compromised signing material through Apple and Xcode. |
+
+Firebase is not the approved identity or user-data solution. Supabase setup is
+tracked in [#170](https://github.com/Lucaas27/sidequest-app/issues/170); its
+privileged keys must stay server-side. App Store Connect and Android signing
+are not needed for the current free iPhone installation route.
 
 Local untracked files must be covered by `.gitignore`. Check with
 `git check-ignore -v <file>` before you create one.

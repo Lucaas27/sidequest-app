@@ -1,6 +1,8 @@
 # Sidequest visual exploration
 
-**Proposed.** [Compare the interactive prototypes](../../design/prototypes/index.html). All four use the same quests. The extension screens show how each system would carry into the rest of the experience.
+**Historical and superseded.** These notes describe earlier quest-app prototypes,
+which have been removed. The approved activity discovery design is in
+[DESIGN.md](../../DESIGN.md); the descriptions and links below are archival.
 
 ## Review round 1
 
