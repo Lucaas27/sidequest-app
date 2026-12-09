@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sidequest/features/discovery/presentation/discovery_feed.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 // ignore: depend_on_referenced_packages
@@ -107,6 +109,30 @@ void main() {
       uri!.queryParameters,
       containsPair('until', '2026-12-14T03:00:00.000Z'),
     );
+  });
+  testWidgets('category chips keep API events without a category label', (
+    t,
+  ) async {
+    final event = {
+      ...item,
+      'id': 'tm:event',
+      'kind': 'event',
+      'source': 'ticketmaster',
+      'title': 'A concert',
+      'category': null,
+    };
+    final r = repo(MockClient((_) async => http.Response(page([event]), 200)));
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: DiscoveryFeed(repository: r)),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('A concert'), findsOneWidget);
+    await t.tap(find.byKey(const Key('category-Creative')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pumpAndSettle();
+    expect(find.text('A concert'), findsOneWidget);
   });
   test('passes and returns the next page cursor', () async {
     Uri? requested;
