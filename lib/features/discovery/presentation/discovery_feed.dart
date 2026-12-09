@@ -8,6 +8,7 @@ import '../../activities/data/api_activity_repository.dart';
 import '../../../core/market/market.dart';
 import '../../../core/market/market_format.dart';
 import '../../activities/domain/activity.dart';
+import '../../activities/domain/activity_query.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
 import '../application/saved_controller.dart';
@@ -16,6 +17,7 @@ import 'discovery_destinations.dart';
 import 'feed_chip.dart';
 import '../../profile/application/recently_viewed_controller.dart';
 import 'filters_sheet.dart';
+import '../../location/location_controller.dart';
 
 class _Category {
   const _Category(this.label, this.icon, this.matches);
@@ -48,6 +50,8 @@ class DiscoveryFeed extends StatefulWidget {
     this.filters,
     this.saved,
     this.recent,
+    this.location,
+    this.onChooseCity,
     super.key,
   });
 
@@ -61,16 +65,60 @@ class DiscoveryFeed extends StatefulWidget {
 
   /// Records the activities opened from the feed.
   final RecentlyViewedController? recent;
+  final LocationController? location;
+  final VoidCallback? onChooseCity;
 
   @override
   State<DiscoveryFeed> createState() => _DiscoveryFeedState();
 }
 
 class _DiscoveryFeedState extends State<DiscoveryFeed> {
-  late Future<List<Activity>> _activities = widget.repository.getActivities();
+  String? _areaName;
+  bool _locationLoaded = false;
+  late Future<List<Activity>> _activities = widget.location == null
+      ? widget.repository.getActivities()
+      : _loadAtLocation();
 
-  void _retry() =>
-      setState(() => _activities = widget.repository.getActivities());
+  Future<List<Activity>> _loadAtLocation() async {
+    final location = widget.location!;
+    await location.ready;
+    final results = await widget.repository.search(
+      ActivityQuery(location: location.point),
+    );
+    if (widget.repository is ApiActivityRepository &&
+        location.devicePoint != null) {
+      final area = await (widget.repository as ApiActivityRepository)
+          .reversePlace(location.point);
+      if (mounted && area != _areaName) setState(() => _areaName = area);
+    }
+    if (widget.repository is SampleActivityRepository ||
+        widget.repository is ApiActivityRepository) {
+      return [
+        for (final activity in results) activity.fromPoint(location.point),
+      ];
+    }
+    return results;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.location?.addListener(_locationChanged);
+  }
+
+  void _locationChanged() {
+    if (!_locationLoaded) {
+      _locationLoaded = true;
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _activities = _loadAtLocation();
+      });
+    }
+  }
+
+  void _retry() => setState(() => _activities = _loadAtLocation());
   int _category = 0;
   FilterController? _ownFilters;
   SavedController? _ownSaved;
@@ -85,6 +133,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   void dispose() {
     _ownFilters?.dispose();
     _ownSaved?.dispose();
+    widget.location?.removeListener(_locationChanged);
     super.dispose();
   }
 
@@ -134,7 +183,8 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       for (final m in FilterOptions.moods)
         if (f.moods.contains(m)) m,
     ];
-    return '${launchMarket.city} · $budget · '
+    final city = widget.location?.city ?? launchMarket.city;
+    return '${widget.location?.devicePoint == null ? city : (_areaName ?? 'Near you')} · $budget · '
         '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
   }
 
@@ -221,6 +271,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
             child: _SearchBar(
               text: _searchText(filters),
               onFilters: () => _openFilters(all),
+              onLocation: widget.onChooseCity,
             ),
           ),
           const SizedBox(height: AppSpacing.x4),
@@ -337,10 +388,15 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.text, required this.onFilters});
+  const _SearchBar({
+    required this.text,
+    required this.onFilters,
+    this.onLocation,
+  });
 
   final String text;
   final VoidCallback onFilters;
+  final VoidCallback? onLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -371,6 +427,13 @@ class _SearchBar extends StatelessWidget {
                 ),
               ),
             ),
+            if (onLocation != null)
+              IconButton(
+                key: const Key('locationPickerButton'),
+                tooltip: 'Choose city',
+                onPressed: onLocation,
+                icon: const Icon(LucideIcons.mapPin),
+              ),
             Semantics(
               container: true,
               button: true,

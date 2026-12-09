@@ -14,6 +14,9 @@ import '../../profile/application/preferences_controller.dart';
 import '../../profile/application/recently_viewed_controller.dart';
 import '../../profile/application/vibe_defaults_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
+import '../../location/location_controller.dart';
+import '../../location/location_service.dart';
+import '../../../core/market/launch_cities.dart';
 import 'app_header.dart';
 import 'tab_placeholder.dart';
 
@@ -25,6 +28,8 @@ class AppShell extends StatefulWidget {
   const AppShell({
     this.repository = const SampleActivityRepository(),
     this.preferences,
+    this.locationService,
+    this.showLocationRationale = false,
     super.key,
   });
 
@@ -32,6 +37,8 @@ class AppShell extends StatefulWidget {
 
   /// Profile preferences. The shell creates and owns one when null.
   final PreferencesController? preferences;
+  final LocationService? locationService;
+  final bool showLocationRationale;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -49,17 +56,124 @@ class _AppShellState extends State<AppShell> {
   final SavedController _saved = SavedController();
   late final PreferencesController _preferences =
       widget.preferences ?? PreferencesController();
+  late final LocationController _location = LocationController(
+    service: widget.locationService ?? const PreviewLocationService(),
+  );
   final RecentlyViewedController _recent = RecentlyViewedController();
   final VibeDefaultsController _defaults = VibeDefaultsController();
   int _selectedIndex = 0;
+  bool _locationPreferenceReady = false;
+  bool _lastLocationEnabled = true;
 
   @override
   void initState() {
     super.initState();
     _preferences.load();
+    _preferences.addListener(_locationPreferenceChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prepareLocation());
     _saved.load();
     _recent.load();
     _loadDefaults();
+  }
+
+  Future<void> _prepareLocation() async {
+    await _preferences.load();
+    var chooseCity = !_preferences.locationServices;
+    if (widget.showLocationRationale &&
+        _preferences.locationServices &&
+        mounted) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Find activities near you'),
+          content: const Text(
+            'Allow location while using Sidequest to search nearby. You can choose a city instead.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Choose a city'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) {
+        chooseCity = true;
+        await _preferences.setLocationServices(false);
+      }
+    }
+    await _location.load(enabled: _preferences.locationServices);
+    _lastLocationEnabled = _preferences.locationServices;
+    _locationPreferenceReady = true;
+    if (mounted &&
+        (_location.needsCityPicker ||
+            (chooseCity && !_location.hasChosenCity))) {
+      _showCityPicker();
+    }
+  }
+
+  void _locationPreferenceChanged() {
+    if (!_locationPreferenceReady ||
+        _lastLocationEnabled == _preferences.locationServices) {
+      return;
+    }
+    _lastLocationEnabled = _preferences.locationServices;
+    _syncLocationPreference();
+  }
+
+  Future<void> _syncLocationPreference() async {
+    final enabled = _preferences.locationServices;
+    if (enabled && widget.showLocationRationale && mounted) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Find activities near you'),
+          content: const Text(
+            'Allow location while using Sidequest to search nearby. You can choose a city instead.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Choose a city'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) {
+        await _preferences.setLocationServices(false);
+        await _location.refresh(enabled: false);
+        _showCityPicker();
+        return;
+      }
+    }
+    await _location.refresh(enabled: enabled);
+    if (!enabled && mounted) _showCityPicker();
+    if (enabled && _location.needsCityPicker && mounted) _showCityPicker();
+  }
+
+  Future<void> _showCityPicker() async {
+    final city = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Choose your city'),
+        children: [
+          for (final city in launchCities.keys)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, city),
+              child: Text(city),
+            ),
+        ],
+      ),
+    );
+    if (city != null) await _location.selectCity(city);
   }
 
   /// Applies the stored defaults to the feed, unless the user already changed
@@ -72,7 +186,9 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _preferences.removeListener(_locationPreferenceChanged);
     _preferences.dispose();
+    _location.dispose();
     _filters.dispose();
     _saved.dispose();
     _recent.dispose();
@@ -105,6 +221,8 @@ class _AppShellState extends State<AppShell> {
                         filters: _filters,
                         saved: _saved,
                         recent: _recent,
+                        location: _location,
+                        onChooseCity: _showCityPicker,
                       ),
                       TabPlaceholder(title: _tabs[1].label),
                       SavedSpotsScreen(

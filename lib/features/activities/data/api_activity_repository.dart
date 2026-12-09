@@ -65,6 +65,24 @@ class ApiActivityRepository implements ActivityRepository {
     return result;
   }
 
+  /// Returns the nearest known area for the feed header, when the backend has it.
+  Future<String?> reversePlace(GeoPoint point) async {
+    try {
+      final data = await _load(
+        _uri('/v1/places/reverse', {
+          'lat': point.latitude.toStringAsFixed(3),
+          'lng': point.longitude.toStringAsFixed(3),
+        }),
+      );
+      final place = data as Map<String, dynamic>;
+      final neighbourhood = place['neighbourhood'] as String?;
+      final city = place['city'] as String?;
+      return neighbourhood?.isNotEmpty == true ? neighbourhood : city;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<Activity?> getActivity(String id) async {
     final uri = _uri('/v1/activities/${Uri.encodeComponent(id)}', {});
