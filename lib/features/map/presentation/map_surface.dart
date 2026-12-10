@@ -1,8 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/market/market.dart';
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_typography.dart';
@@ -30,6 +31,8 @@ typedef MapSurfaceBuilder = Widget Function(
   List<Activity> visible,
   String? selectedId,
   ValueChanged<String> onSelect,
+  ValueNotifier<GeoPoint> centre,
+  void Function(GeoPoint centre, double widthKm, double radiusKm) onMove,
 );
 
 Widget defaultMapSurface(
@@ -38,98 +41,134 @@ Widget defaultMapSurface(
   List<Activity> visible,
   String? selectedId,
   ValueChanged<String> onSelect,
+  ValueNotifier<GeoPoint> centre,
+  void Function(GeoPoint, double, double) onMove,
 ) => mapsApiKey.isEmpty
     ? FallbackMapSurface(
-        all: all,
         visible: visible,
         selectedId: selectedId,
         onSelect: onSelect,
+        centre: centre,
+        onMove: onMove,
       )
     : GoogleMapSurface(
         visible: visible,
         selectedId: selectedId,
         onSelect: onSelect,
+        centre: centre,
+        onMove: onMove,
       );
 
-/// Map-like surface without any network: a faint street grid with the pins
-/// placed from the activity coordinates.
-class FallbackMapSurface extends StatelessWidget {
+/// An interactive, network-free map used for previews and tests.
+class FallbackMapSurface extends StatefulWidget {
   const FallbackMapSurface({
-    required this.all,
     required this.visible,
     required this.selectedId,
     required this.onSelect,
+    required this.centre,
+    required this.onMove,
     super.key,
   });
-
-  final List<Activity> all;
   final List<Activity> visible;
   final String? selectedId;
   final ValueChanged<String> onSelect;
-
-  // Keeps pins clear of the controls and the bottom card.
-  static const double _side = 56;
-  static const double _top = 32;
-  static const double _bottom = 220;
+  final ValueNotifier<GeoPoint> centre;
+  final void Function(GeoPoint, double, double) onMove;
   static const double _pinHeight = 44;
 
-  static double _min(Iterable<double> v) =>
-      v.isEmpty ? 0 : v.reduce((a, b) => a < b ? a : b);
-  static double _max(Iterable<double> v) =>
-      v.isEmpty ? 0 : v.reduce((a, b) => a > b ? a : b);
+  @override
+  State<FallbackMapSurface> createState() => _FallbackMapSurfaceState();
+}
+
+class _FallbackMapSurfaceState extends State<FallbackMapSurface> {
+  static const widthKm = 20.0;
+  late GeoPoint point = widget.centre.value;
+  @override
+  void initState() {
+    super.initState();
+    widget.centre.addListener(_recenter);
+  }
+
+  @override
+  void dispose() {
+    widget.centre.removeListener(_recenter);
+    super.dispose();
+  }
+
+  void _recenter() {
+    setState(() => point = widget.centre.value);
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Bounds come from every activity so pins don't move when filtering.
-    final minLat = _min(all.map((a) => a.latitude));
-    final maxLat = _max(all.map((a) => a.latitude));
-    final minLng = _min(all.map((a) => a.longitude));
-    final maxLng = _max(all.map((a) => a.longitude));
-    // Selected pin is drawn last so it stays on top.
-    final ordered = [
-      for (final a in visible)
-        if (a.id != selectedId) a,
-      for (final a in visible)
-        if (a.id == selectedId) a,
-    ];
     return LayoutBuilder(
       builder: (context, box) {
-        final w = (box.maxWidth - 2 * _side).clamp(1.0, double.infinity);
-        final h = (box.maxHeight - _top - _bottom).clamp(1.0, double.infinity);
-        double fx(double lng) =>
-            maxLng == minLng ? 0.5 : (lng - minLng) / (maxLng - minLng);
-        double fy(double lat) =>
-            maxLat == minLat ? 0.5 : (maxLat - lat) / (maxLat - minLat);
-        return Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Positioned.fill(
-              child: Semantics(
-                label: 'Map of ${launchMarket.city} neighbourhoods',
-                child: CustomPaint(
-                  painter: _GridPainter(
-                    background: scheme.surfaceContainer,
-                    line: scheme.outlineVariant,
+        final kmPerPixel = widthKm / box.maxWidth;
+        final longitudeKm =
+            111.32 *
+            math.cos(point.latitude * math.pi / 180).abs().clamp(0.01, 1.0);
+        final ordered = [
+          ...widget.visible.where((a) => a.id != widget.selectedId),
+          ...widget.visible.where((a) => a.id == widget.selectedId),
+        ];
+        return GestureDetector(
+          key: const Key('fallbackMap'),
+          onPanUpdate: (d) {
+            setState(
+              () => point = GeoPoint(
+                latitude: (point.latitude + d.delta.dy * kmPerPixel / 111.32)
+                    .clamp(-85, 85),
+                longitude:
+                    (point.longitude - d.delta.dx * kmPerPixel / longitudeKm)
+                        .clamp(-180, 180),
+              ),
+            );
+            widget.onMove(
+              point,
+              widthKm,
+              math.sqrt(
+                    widthKm * widthKm + math.pow(box.maxHeight * kmPerPixel, 2),
+                  ) /
+                  2,
+            );
+          },
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned.fill(
+                child: Semantics(
+                  label: 'Map',
+                  child: CustomPaint(
+                    painter: _GridPainter(
+                      background: scheme.surfaceContainer,
+                      line: scheme.outlineVariant,
+                    ),
                   ),
                 ),
               ),
-            ),
-            for (final a in ordered)
-              Positioned(
-                left: _side + fx(a.longitude) * w,
-                top: _top + fy(a.latitude) * h,
-                child: FractionalTranslation(
-                  translation: const Offset(-0.5, -0.5),
-                  child: _PricePin(
-                    key: Key('pin-${a.id}'),
-                    activity: a,
-                    selected: a.id == selectedId,
-                    onTap: () => onSelect(a.id),
+              for (final a in ordered)
+                Positioned(
+                  left:
+                      box.maxWidth / 2 +
+                      (a.longitude - point.longitude) *
+                          longitudeKm /
+                          kmPerPixel,
+                  top:
+                      box.maxHeight / 2 -
+                      (a.latitude - point.latitude) * 111.32 / kmPerPixel,
+                  child: FractionalTranslation(
+                    translation: const Offset(-0.5, -0.5),
+                    child: _PricePin(
+                      key: Key('pin-${a.id}'),
+                      activity: a,
+                      selected: a.id == widget.selectedId,
+                      onTap: () => widget.onSelect(a.id),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -234,43 +273,91 @@ class _GridPainter extends CustomPainter {
 }
 
 /// Real Google Maps tiles. Only built when [mapsApiKey] is set.
-class GoogleMapSurface extends StatelessWidget {
+class GoogleMapSurface extends StatefulWidget {
   const GoogleMapSurface({
     required this.visible,
     required this.selectedId,
     required this.onSelect,
+    required this.centre,
+    required this.onMove,
     super.key,
   });
-
   final List<Activity> visible;
   final String? selectedId;
   final ValueChanged<String> onSelect;
+  final ValueNotifier<GeoPoint> centre;
+  final void Function(GeoPoint, double, double) onMove;
+  @override
+  State<GoogleMapSurface> createState() => _GoogleMapSurfaceState();
+}
+
+class _GoogleMapSurfaceState extends State<GoogleMapSurface> {
+  gm.GoogleMapController? controller;
+  late GeoPoint point = widget.centre.value;
+  @override
+  void initState() {
+    super.initState();
+    widget.centre.addListener(_recenter);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return gm.GoogleMap(
-      initialCameraPosition: const gm.CameraPosition(
-        target: gm.LatLng(37.7749, -122.4194),
-        zoom: 11.5,
-      ),
-      zoomControlsEnabled: false,
-      myLocationButtonEnabled: false,
-      mapToolbarEnabled: false,
-      markers: {
-        for (final a in visible)
-          gm.Marker(
-            markerId: gm.MarkerId(a.id),
-            position: gm.LatLng(a.latitude, a.longitude),
-            zIndexInt: a.id == selectedId ? 1 : 0,
-            icon: gm.BitmapDescriptor.defaultMarkerWithHue(
-              a.id == selectedId
-                  ? gm.BitmapDescriptor.hueRed
-                  : gm.BitmapDescriptor.hueAzure,
-            ),
-            infoWindow: gm.InfoWindow(title: pinLabel(a)),
-            onTap: () => onSelect(a.id),
-          ),
-      },
+  void dispose() {
+    widget.centre.removeListener(_recenter);
+    controller?.dispose();
+    super.dispose();
+  }
+
+  void _recenter() {
+    final p = widget.centre.value;
+    controller?.animateCamera(
+      gm.CameraUpdate.newLatLng(gm.LatLng(p.latitude, p.longitude)),
     );
   }
+
+  Future<void> _idle() async {
+    final c = controller;
+    if (c == null) return;
+    final bounds = await c.getVisibleRegion();
+    if (!mounted) return;
+    var longitudeSpan =
+        (bounds.northeast.longitude - bounds.southwest.longitude).abs();
+    if (longitudeSpan > 180) longitudeSpan = 360 - longitudeSpan;
+    final width =
+        longitudeSpan * 111.32 * math.cos(point.latitude * math.pi / 180).abs();
+    final height =
+        (bounds.northeast.latitude - bounds.southwest.latitude).abs() * 111.32;
+    widget.onMove(point, width, math.sqrt(width * width + height * height) / 2);
+  }
+
+  @override
+  Widget build(BuildContext context) => gm.GoogleMap(
+    initialCameraPosition: gm.CameraPosition(
+      target: gm.LatLng(point.latitude, point.longitude),
+      zoom: 11.5,
+    ),
+    onMapCreated: (c) => controller = c,
+    onCameraMove: (camera) => point = GeoPoint(
+      latitude: camera.target.latitude,
+      longitude: camera.target.longitude,
+    ),
+    onCameraIdle: _idle,
+    zoomControlsEnabled: false,
+    myLocationButtonEnabled: false,
+    mapToolbarEnabled: false,
+    markers: {
+      for (final a in widget.visible)
+        gm.Marker(
+          markerId: gm.MarkerId(a.id),
+          position: gm.LatLng(a.latitude, a.longitude),
+          zIndexInt: a.id == widget.selectedId ? 1 : 0,
+          icon: gm.BitmapDescriptor.defaultMarkerWithHue(
+            a.id == widget.selectedId
+                ? gm.BitmapDescriptor.hueRed
+                : gm.BitmapDescriptor.hueAzure,
+          ),
+          infoWindow: gm.InfoWindow(title: pinLabel(a)),
+          onTap: () => widget.onSelect(a.id),
+        ),
+    },
+  );
 }

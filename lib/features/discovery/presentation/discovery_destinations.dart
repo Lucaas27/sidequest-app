@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
+import '../../location/location_controller.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
 import '../../map/presentation/map_explorer_screen.dart';
@@ -51,6 +52,9 @@ void openMap(
   ActivityRepository repository,
   SavedController saved, {
   RecentlyViewedController? recent,
+  LocationController? location,
+  String? searchText,
+  String? category,
 }) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -59,6 +63,9 @@ void openMap(
         filters: filters,
         saved: saved,
         recent: recent,
+        location: location,
+        searchText: searchText,
+        category: category,
       ),
     ),
   );
