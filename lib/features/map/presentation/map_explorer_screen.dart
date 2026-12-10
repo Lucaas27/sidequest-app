@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/market/market.dart';
+import '../../../core/market/launch_cities.dart';
+import '../../activities/domain/activity_query.dart';
+import '../../location/location_controller.dart';
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -40,6 +45,9 @@ class MapExplorerScreen extends StatefulWidget {
     required this.filters,
     required this.saved,
     this.recent,
+    this.location,
+    this.searchText,
+    this.category,
     this.surfaceBuilder = defaultMapSurface,
     super.key,
   });
@@ -48,6 +56,9 @@ class MapExplorerScreen extends StatefulWidget {
   final FilterController filters;
   final SavedController saved;
   final RecentlyViewedController? recent;
+  final LocationController? location;
+  final String? searchText;
+  final String? category;
   final MapSurfaceBuilder surfaceBuilder;
 
   @override
@@ -55,15 +66,101 @@ class MapExplorerScreen extends StatefulWidget {
 }
 
 class _MapExplorerScreenState extends State<MapExplorerScreen> {
-  late final Future<List<Activity>> _activities = widget.repository
-      .getActivities();
+  late final ValueNotifier<GeoPoint> _centre = ValueNotifier(
+    widget.location?.point ?? launchCities[launchMarket.city]!,
+  );
+  late GeoPoint _searchedCentre = _centre.value;
+  late GeoPoint _cameraCentre = _centre.value;
+  double _radius = 15;
+  bool _moved = false;
+  bool _loading = true;
+  Object? _error;
+  List<Activity> _activities = [];
+  int _generation = 0;
   int _mood = 0;
   String? _selectedId;
 
+  @override
+  void initState() {
+    super.initState();
+    _initialSearch();
+  }
+
+  Future<void> _initialSearch() async {
+    await widget.location?.ready;
+    if (!mounted) return;
+    final point = widget.location?.point ?? _centre.value;
+    _centre.value = point;
+    _cameraCentre = point;
+    await _search(point, null);
+  }
+
+  @override
+  void dispose() {
+    _centre.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search(GeoPoint point, double? radius) async {
+    final generation = ++_generation;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _moved = false;
+      _searchedCentre = point;
+    });
+    var state = widget.filters.state;
+    if (widget.category != null && state.moods.isEmpty) {
+      state = state.copyWith(moods: {widget.category!});
+    }
+    final base = state.toQuery(
+      location: point,
+      text: widget.searchText,
+      category: widget.category,
+    );
+    final query = ActivityQuery(
+      location: point,
+      radiusKm: radius ?? base.radiusKm,
+      from: base.from,
+      until: base.until,
+      maxPrice: base.maxPrice,
+      currency: base.currency,
+      moods: base.moods,
+      text: base.text,
+      neighbourhoods: base.neighbourhoods,
+      category: base.category,
+    );
+    try {
+      final results = await widget.repository.search(query);
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _activities = results;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  void _onMove(GeoPoint point, double width, double radius) {
+    _cameraCentre = point;
+    _radius = radius;
+    final lat = (point.latitude - _searchedCentre.latitude) * 111.32;
+    final lng =
+        (point.longitude - _searchedCentre.longitude) *
+        111.32 *
+        math.cos(point.latitude * math.pi / 180);
+    final moved = width > 0 && math.sqrt(lat * lat + lng * lng) > width / 3;
+    if (moved != _moved) setState(() => _moved = moved);
+  }
+
   List<Activity> _visible(List<Activity> all) => [
     for (final a in all)
-      if (_moods[_mood].matches(a.category) && widget.filters.state.matches(a))
-        a,
+      if (_moods[_mood].matches(a.category)) a,
   ];
 
   String _searchText(FilterState f) {
@@ -74,7 +171,7 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
       for (final m in FilterOptions.moods)
         if (f.moods.contains(m)) m,
     ];
-    return '${launchMarket.city} · $budget · '
+    return '${widget.location?.devicePoint != null ? 'Near you' : (widget.location?.city ?? launchMarket.city)} · $budget · '
         '${moods.isEmpty ? 'Any mood' : moods.join(', ')}';
   }
 
@@ -85,20 +182,9 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
       backgroundColor: scheme.surface,
       body: SafeArea(
         bottom: false,
-        child: FutureBuilder<List<Activity>>(
-          future: _activities,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: CircularProgressIndicator(key: Key('mapLoading')),
-              );
-            }
-            final all = snapshot.data ?? const <Activity>[];
-            return ListenableBuilder(
-              listenable: Listenable.merge([widget.filters, widget.saved]),
-              builder: (context, _) => _buildBody(context, all),
-            );
-          },
+        child: ListenableBuilder(
+          listenable: Listenable.merge([widget.filters, widget.saved]),
+          builder: (context, _) => _buildBody(context, _activities),
         ),
       ),
     );
@@ -133,9 +219,60 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                       visible,
                       selectedId,
                       (id) => setState(() => _selectedId = id),
+                      _centre,
+                      _onMove,
                     ),
                   ),
-                  if (visible.isEmpty)
+                  if (_moved)
+                    Positioned(
+                      top: AppSpacing.x4,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: FeedChip(
+                          key: const Key('searchThisArea'),
+                          label: 'Search this area',
+                          fill: scheme.onSurface,
+                          foreground: scheme.surface,
+                          icon: LucideIcons.search,
+                          onTap: () => _search(_cameraCentre, _radius),
+                        ),
+                      ),
+                    ),
+                  if (widget.location?.devicePoint != null)
+                    Positioned(
+                      right: AppSpacing.x4,
+                      top: AppSpacing.x4,
+                      child: IconButton.filledTonal(
+                        key: const Key('mapMyLocation'),
+                        tooltip: 'My location',
+                        onPressed: () {
+                          _centre.value = widget.location!.devicePoint!;
+                        },
+                        icon: const Icon(LucideIcons.locateFixed),
+                      ),
+                    ),
+                  if (_loading)
+                    const Center(
+                      child: CircularProgressIndicator(key: Key('mapLoading')),
+                    )
+                  else if (_error != null)
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Could not load spots',
+                            key: Key('mapError'),
+                          ),
+                          TextButton(
+                            onPressed: () => _search(_searchedCentre, _radius),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (visible.isEmpty)
                     Positioned(
                       left: AppSpacing.pageMargin,
                       right: AppSpacing.pageMargin,

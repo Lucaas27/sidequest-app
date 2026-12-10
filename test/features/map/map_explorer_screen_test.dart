@@ -4,6 +4,10 @@ import 'package:sidequest/core/theme/app_theme.dart';
 
 import '../activities/experience_samples.dart';
 
+import 'package:sidequest/features/activities/domain/activity.dart';
+import 'package:sidequest/features/activities/domain/activity_query.dart';
+import 'package:sidequest/features/activities/domain/activity_repository.dart';
+
 import 'package:sidequest/features/discovery/application/filter_controller.dart';
 import 'package:sidequest/features/discovery/application/saved_controller.dart';
 import 'package:sidequest/features/map/presentation/map_explorer_screen.dart';
@@ -32,7 +36,63 @@ Future<FilterController> pumpMap(
   return f;
 }
 
+class _RecordingRepository implements ActivityRepository {
+  final queries = <ActivityQuery>[];
+  @override
+  Future<List<Activity>> search(ActivityQuery query) async {
+    queries.add(query);
+    final all = await const ExperienceSampleRepository().getActivities();
+    return queries.length == 1 ? all.take(2).toList() : all.skip(2).toList();
+  }
+
+  @override
+  Future<List<Activity>> getActivities() =>
+      const ExperienceSampleRepository().getActivities();
+  @override
+  Future<Activity?> getActivity(String id) =>
+      const ExperienceSampleRepository().getActivity(id);
+}
+
 void main() {
+  testWidgets(
+    'moving the fallback map searches only when requested and replaces pins',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repository = _RecordingRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: MapExplorerScreen(
+            repository: repository,
+            filters: FilterController(),
+            saved: SavedController(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.queries, hasLength(1));
+      expect(find.byKey(const Key('pin-pottery-wheel')), findsOneWidget);
+      await tester.drag(
+        find.byKey(const Key('fallbackMap')),
+        const Offset(-160, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.queries, hasLength(1));
+      expect(find.byKey(const Key('searchThisArea')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('searchThisArea')));
+      await tester.pumpAndSettle();
+      expect(repository.queries, hasLength(2));
+      expect(
+        repository.queries.last.location!.longitude,
+        greaterThan(repository.queries.first.location!.longitude),
+      );
+      expect(repository.queries.last.radiusKm, greaterThan(0));
+      expect(find.byKey(const Key('pin-pottery-wheel')), findsNothing);
+      expect(find.byKey(const Key('pin-lake-kayak')), findsOneWidget);
+    },
+  );
   testWidgets('shows a pin per activity and selects the first', (tester) async {
     await pumpMap(tester);
     for (final id in [
