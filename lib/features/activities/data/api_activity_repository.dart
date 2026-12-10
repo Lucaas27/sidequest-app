@@ -16,6 +16,7 @@ class ApiActivityRepository implements PagedActivityRepository {
     required this.baseUrl,
     http.Client? client,
     SharedPreferencesAsync? storage,
+    this.accessToken,
     this.timeout = const Duration(seconds: 8),
   }) : _client = client ?? http.Client(),
        _storage = storage ?? SharedPreferencesAsync();
@@ -24,6 +25,7 @@ class ApiActivityRepository implements PagedActivityRepository {
   final http.Client _client;
   final SharedPreferencesAsync _storage;
   final Duration timeout;
+  final Future<String?> Function()? accessToken;
   bool offline = false;
   final Map<String, GeoPoint> _origins = {};
   static const _london = GeoPoint(latitude: 51.5074, longitude: -0.1278);
@@ -121,8 +123,17 @@ class ApiActivityRepository implements PagedActivityRepository {
     Object? failure;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
+        final token = uri.path.startsWith('/v1/me/')
+            ? await accessToken?.call()
+            : null;
         final response = await _client
-            .get(uri, headers: {'X-App-Build': appBuild})
+            .get(
+              uri,
+              headers: {
+                'X-App-Build': appBuild,
+                if (token != null) 'Authorization': 'Bearer $token',
+              },
+            )
             .timeout(timeout);
         if (response.statusCode == 404) throw _NotFound();
         if (response.statusCode >= 500) throw _Retryable();

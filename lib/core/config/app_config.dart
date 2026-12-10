@@ -23,15 +23,33 @@ enum ActivitySource {
 ///
 /// `MAPS_API_KEY` is read where it is used (`map_surface.dart`), not here.
 class AppConfig {
-  const AppConfig({required this.activitySource, this.apiBaseUrl = ''});
+  const AppConfig({
+    required this.activitySource,
+    this.apiBaseUrl = '',
+    this.supabaseUrl = '',
+    this.supabasePublishableKey = '',
+  });
 
   final ActivitySource activitySource;
 
   /// Base URL of the activities API. Used by the API source.
   final String apiBaseUrl;
+  final String supabaseUrl;
+  final String supabasePublishableKey;
+
+  bool get hasSupabaseConfig =>
+      supabaseUrl.trim().isNotEmpty && supabasePublishableKey.trim().isNotEmpty;
 
   /// Returns a user-facing explanation when API mode cannot be used.
   String? get configurationError {
+    if (supabaseUrl.trim().isNotEmpty !=
+        supabasePublishableKey.trim().isNotEmpty) {
+      return 'Set both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the build config, or leave both empty.';
+    }
+    if (supabasePublishableKey.startsWith('sb_secret_') ||
+        supabasePublishableKey == 'service_role') {
+      return 'Use the Supabase publishable key in the app, never a secret or service-role key.';
+    }
     if (activitySource != ActivitySource.api) return null;
     final raw = apiBaseUrl.trim();
     final uri = Uri.tryParse(raw);
@@ -54,5 +72,9 @@ class AppConfig {
       const String.fromEnvironment('ACTIVITY_SOURCE'),
     ),
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
+    supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
+    supabasePublishableKey: const String.fromEnvironment(
+      'SUPABASE_PUBLISHABLE_KEY',
+    ),
   );
 }

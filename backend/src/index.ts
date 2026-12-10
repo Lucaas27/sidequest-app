@@ -6,6 +6,7 @@ import { SkiddleProvider } from './providers/skiddle';
 import { ProviderError } from './providers/adapter';
 import type { ActivityProvider } from './providers/adapter';
 import { getActivity, searchActivities } from './activities';
+import { isAuthorized } from './auth';
 
 export interface Env {
   CACHE: KVNamespace;
@@ -19,6 +20,8 @@ export interface Env {
   VIATOR_API_KEY?: string;
   TICKETMASTER_API_KEY?: string;
   SKIDDLE_API_KEY?: string;
+  // Public project URL; token keys are fetched from the Supabase JWKS endpoint.
+  SUPABASE_URL?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -187,6 +190,7 @@ export default {
     const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));
     if (planned.length > 0) {
       if (planned.some((route) => route.method === request.method)) {
+        if (!(await isAuthorized(request, env))) return errorResponse(401, 'unauthorized', 'Missing or invalid access token');
         return errorResponse(501, 'not_implemented', 'This route is part of v1 and is not built yet');
       }
       return errorResponse(405, 'method_not_allowed', `Method ${request.method} is not allowed here`);

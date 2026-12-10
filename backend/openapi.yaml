@@ -105,7 +105,7 @@
       "get": {
         "operationId": "listSaved",
         "summary": "Saved activities for the signed-in user",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "200": {
             "description": "Saved activity IDs",
@@ -123,7 +123,7 @@
       "put": {
         "operationId": "saveActivity",
         "summary": "Save an activity",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "204": { "description": "Saved" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -133,7 +133,7 @@
       "delete": {
         "operationId": "unsaveActivity",
         "summary": "Remove a saved activity",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "204": { "description": "Removed" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -145,7 +145,7 @@
       "get": {
         "operationId": "getPreferences",
         "summary": "Vibe defaults and alert settings",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "200": {
             "description": "Preferences",
@@ -158,7 +158,7 @@
       "put": {
         "operationId": "putPreferences",
         "summary": "Replace the preferences",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
@@ -176,12 +176,12 @@
     },
     "/me/devices/{token}": {
       "parameters": [
-        { "name": "token", "in": "path", "required": true, "description": "Firebase Cloud Messaging registration token", "schema": { "type": "string", "minLength": 1 } }
+        { "name": "token", "in": "path", "required": true, "description": "Push registration token", "schema": { "type": "string", "minLength": 1 } }
       ],
       "put": {
         "operationId": "registerDevice",
         "summary": "Register a push token for weekend event alerts",
-        "security": [{ "firebaseIdToken": [] }],
+        "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "204": { "description": "Registered" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -192,7 +192,7 @@
   },
   "components": {
     "securitySchemes": {
-      "firebaseIdToken": { "type": "http", "scheme": "bearer", "description": "Firebase ID token from anonymous sign-in" }
+      "supabaseAccessToken": { "type": "http", "scheme": "bearer", "description": "Supabase access token from anonymous Guest sign-in" }
     },
     "parameters": {
       "AppBuild": { "name": "X-App-Build", "in": "header", "required": false, "description": "Installed app build; missing values are treated as current.", "schema": { "type": "integer", "minimum": 0 } }

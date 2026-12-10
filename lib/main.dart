@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/auth/guest_auth.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'features/activities/data/api_activity_repository.dart';
@@ -8,13 +10,23 @@ import 'features/shell/presentation/app_shell.dart';
 import 'features/location/location_service.dart';
 import 'features/shell/data/app_update_client.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // Resolves the build config before the first frame: a bad ACTIVITY_SOURCE
   // stops the app here, not on a screen.
   final config = AppConfig.fromEnvironment();
+  GuestAuth? guestAuth;
+  if (config.hasSupabaseConfig) {
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      anonKey: config.supabasePublishableKey,
+    );
+    guestAuth = GuestAuth(Supabase.instance.client);
+  }
   runApp(
     SidequestApp(
       config: config,
+      guestAuth: guestAuth,
       locationService: GeolocatorLocationService(),
       showLocationRationale: true,
     ),
@@ -24,12 +36,14 @@ void main() {
 class SidequestApp extends StatelessWidget {
   const SidequestApp({
     this.config,
+    this.guestAuth,
     this.locationService,
     this.showLocationRationale = false,
     super.key,
   });
 
   final AppConfig? config;
+  final GuestAuth? guestAuth;
   final LocationService? locationService;
   final bool showLocationRationale;
 
@@ -60,7 +74,10 @@ class SidequestApp extends StatelessWidget {
                   ? HttpAppUpdateClient(baseUrl: config!.apiBaseUrl)
                   : null,
               repository: config?.activitySource == ActivitySource.api
-                  ? ApiActivityRepository(baseUrl: config!.apiBaseUrl)
+                  ? ApiActivityRepository(
+                      baseUrl: config!.apiBaseUrl,
+                      accessToken: guestAuth?.accessToken,
+                    )
                   : const SampleActivityRepository(),
             ),
     );

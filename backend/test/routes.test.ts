@@ -47,13 +47,13 @@ describe('planned v1 routes', () => {
     ['GET', '/v1/me/preferences'],
     ['PUT', '/v1/me/preferences'],
     ['PUT', '/v1/me/devices/some-token'],
-  ])('%s %s answers 501 with an error body', async (method, path) => {
+  ])('%s %s rejects unauthenticated requests', async (method, path) => {
     const response = await SELF.fetch(`https://example.test${path}`, { method });
 
-    expect(response.status).toBe(501);
+    expect(response.status).toBe(401);
     const body: unknown = await response.json();
     expect(validateAgainstContract('Error', body)).toEqual([]);
-    expect(body).toMatchObject({ error: { code: 'not_implemented' } });
+    expect(body).toMatchObject({ error: { code: 'unauthorized' } });
   });
 
   it('answers 405 for a method the contract does not define on a planned route', async () => {

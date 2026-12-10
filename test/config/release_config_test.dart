@@ -8,7 +8,13 @@ import 'package:sidequest/main.dart';
 /// Checks the release configuration without signing material or keys. Keys live
 /// in untracked files: config/staging.json, config/production.json and
 /// ios/Flutter/Signing.xcconfig.
-const _keys = {'ACTIVITY_SOURCE', 'API_BASE_URL', 'MAPS_API_KEY'};
+const _keys = {
+  'ACTIVITY_SOURCE',
+  'API_BASE_URL',
+  'MAPS_API_KEY',
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+};
 
 Map<String, dynamic> _readJson(String path) {
   final decoded = jsonDecode(File(path).readAsStringSync());
@@ -81,6 +87,24 @@ void main() {
       },
     );
 
+    test('Supabase settings are a public key configured as a pair', () {
+      expect(
+        const AppConfig(
+          activitySource: ActivitySource.sample,
+          supabaseUrl: 'https://example.supabase.co',
+        ).configurationError,
+        contains('Set both SUPABASE_URL'),
+      );
+      expect(
+        const AppConfig(
+          activitySource: ActivitySource.sample,
+          supabaseUrl: 'https://example.supabase.co',
+          supabasePublishableKey: 'sb_secret_private',
+        ).configurationError,
+        contains('never a secret'),
+      );
+    });
+
     testWidgets(
       'invalid API settings show an actionable error instead of samples',
       (tester) async {
@@ -101,6 +125,8 @@ void main() {
       expect(dev.keys.toSet(), _keys);
       expect(dev['ACTIVITY_SOURCE'], 'sample');
       expect(dev['MAPS_API_KEY'], isEmpty);
+      expect(dev['SUPABASE_URL'], isEmpty);
+      expect(dev['SUPABASE_PUBLISHABLE_KEY'], isEmpty);
     });
 
     test('each untracked config has a tracked example with the same keys', () {
@@ -110,6 +136,8 @@ void main() {
         expect(example['ACTIVITY_SOURCE'], 'api');
         expect(example['API_BASE_URL'], isEmpty);
         expect(example['MAPS_API_KEY'], isEmpty);
+        expect(example['SUPABASE_URL'], isEmpty);
+        expect(example['SUPABASE_PUBLISHABLE_KEY'], isEmpty);
       }
     });
   });

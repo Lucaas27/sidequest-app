@@ -11,7 +11,8 @@ automatically: no hook, CI job or schedule.
 ## Build environments
 
 Each environment is one JSON file passed with `--dart-define-from-file`. The keys
-are `ACTIVITY_SOURCE`, `API_BASE_URL` and `MAPS_API_KEY`.
+are `ACTIVITY_SOURCE`, `API_BASE_URL`, `MAPS_API_KEY`, `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY`.
 
 | File | Tracked | Use |
 |---|---|---|
@@ -30,6 +31,11 @@ results may be shown with an offline notice.
 platform-restricted key when supported; iOS Maps is not wired yet, so even a
 key in this file does not enable Google tiles on iPhone. See
 [Maps key setup](MAPS_API_KEY.md). Never commit a real key or URL.
+
+Supabase settings are optional for sample builds. Set both values in the local
+staging or production config to enable automatic Guest sign-in. The publishable
+key is public; never use a Supabase secret or service-role key in the app. See
+[Guest sign-in setup](GUEST_AUTH.md), including the required Auth abuse controls.
 
 ### Try real activities on an iPhone
 
