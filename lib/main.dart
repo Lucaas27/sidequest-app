@@ -19,7 +19,7 @@ Future<void> main() async {
   if (config.hasSupabaseConfig) {
     await Supabase.initialize(
       url: config.supabaseUrl,
-      anonKey: config.supabasePublishableKey,
+      publishableKey: config.supabasePublishableKey,
     );
     guestAuth = GuestAuth(Supabase.instance.client);
   }
