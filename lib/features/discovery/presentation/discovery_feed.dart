@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,13 +83,41 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   bool _loadingMore = false;
   bool _moreFailed = false;
   int _generation = 0;
-  ActivityQuery get _activityQuery =>
-      ActivityQuery(location: widget.location?.point);
+  Timer? _debounce;
+  ActivityQuery? _loadedQuery;
+  String _search = '';
+  ActivityQuery get _activityQuery {
+    var state = _filters.state;
+    final category = _category == 0
+        ? null
+        : switch (_category) {
+            1 => 'Creative',
+            2 => 'Outdoors',
+            _ => 'Food & coffee',
+          };
+    if (category != null && state.moods.isEmpty) {
+      state = state.copyWith(moods: {category});
+    }
+    return state.toQuery(
+      location: widget.location?.point,
+      text: _search.trim(),
+      category: category,
+    );
+  }
+
+  void _scheduleSearch() {
+    _debounce?.cancel();
+    ++_generation;
+    _cursor = null;
+    _loadingMore = false;
+    _debounce = Timer(const Duration(milliseconds: 400), _reload);
+  }
 
   @override
   void initState() {
     super.initState();
     widget.location?.addListener(_locationChanged);
+    _filters.addListener(_scheduleSearch);
     _reload();
   }
 
@@ -99,10 +129,9 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     if (mounted) _reload();
   }
 
-  Future<(List<Activity>, String?)> _fetchFirst() async {
+  Future<(List<Activity>, String?)> _fetchFirst(ActivityQuery query) async {
     await widget.location?.ready;
     final repo = widget.repository;
-    final query = _activityQuery;
     late final List<Activity> activities;
     String? cursor;
     if (repo is PagedActivityRepository) {
@@ -137,9 +166,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   Future<void> _reload() async {
     final gen = ++_generation;
     try {
-      final (items, cursor) = await _fetchFirst();
+      await widget.location?.ready;
+      final query = _activityQuery;
+      final (items, cursor) = await _fetchFirst(query);
       if (!mounted || gen != _generation) return;
       setState(() {
+        _loadedQuery = query;
         _items = items;
         _cursor = cursor;
         _error = null;
@@ -175,7 +207,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       _moreFailed = false;
     });
     try {
-      final page = await repo.searchPage(_activityQuery, cursor: cursor);
+      final page = await repo.searchPage(_loadedQuery!, cursor: cursor);
       if (!mounted || gen != _generation) return;
       setState(() {
         final seen = {for (final a in _items!) a.id};
@@ -218,6 +250,8 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _filters.removeListener(_scheduleSearch);
     _ownFilters?.dispose();
     _ownSaved?.dispose();
     widget.location?.removeListener(_locationChanged);
@@ -226,18 +260,33 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
 
   List<Activity> _visible(List<Activity> all, FilterState filters) => [
     for (final a in all)
-      if (_categories[_category].matches(a.category) && filters.matches(a)) a,
+      if ((filters.neighbourhoods.isEmpty ||
+              filters.neighbourhoods.contains(a.neighbourhood)) &&
+          (widget.repository is ApiActivityRepository ||
+              (_categories[_category].matches(a.category) &&
+                  filters.matches(a))))
+        a,
   ];
 
   void _clearFilters() {
+    final categoryChanged = _category != 0;
+    final oldFilters = _filters.state;
     setState(() => _category = 0);
     _filters.reset();
+    if (categoryChanged && oldFilters == _filters.state) _scheduleSearch();
   }
 
   void _openFilters(List<Activity> all) => showFiltersSheet(
     context,
     controller: _filters,
     countFor: (draft) => _visible(all, draft).length,
+    neighbourhoods: widget.repository is ApiActivityRepository
+        ? []
+        : ({
+            for (final a in all)
+              if (a.neighbourhood.isNotEmpty) a.neighbourhood,
+            ..._filters.state.neighbourhoods,
+          }.toList()..sort()),
   );
 
   /// One summary chip per active dimension: label and the state without it.
@@ -251,7 +300,7 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       (_budget(f), f.copyWith(maxPrice: FilterOptions.defaultPrice)),
     for (final m in FilterOptions.moods)
       if (f.moods.contains(m)) (m, f.copyWith(moods: {...f.moods}..remove(m))),
-    for (final n in FilterOptions.neighbourhoods)
+    for (final n in f.neighbourhoods)
       if (f.neighbourhoods.contains(n))
         (n, f.copyWith(neighbourhoods: {...f.neighbourhoods}..remove(n))),
     if (f.when != null) (f.when!, f.copyWith(when: () => null)),
@@ -361,6 +410,10 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                 child: _SearchBar(
                   text: _searchText(filters),
                   onFilters: () => _openFilters(all),
+                  onSearch: (value) {
+                    _search = value;
+                    _scheduleSearch();
+                  },
                   onLocation: widget.onChooseCity,
                 ),
               ),
@@ -385,7 +438,11 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                         foreground: i == _category
                             ? scheme.surface
                             : scheme.onSurface,
-                        onTap: () => setState(() => _category = i),
+                        onTap: () {
+                          if (_category == i) return;
+                          setState(() => _category = i);
+                          _scheduleSearch();
+                        },
                       ),
                     ],
                   ],
@@ -512,11 +569,13 @@ class _SearchBar extends StatelessWidget {
   const _SearchBar({
     required this.text,
     required this.onFilters,
+    required this.onSearch,
     this.onLocation,
   });
 
   final String text;
   final VoidCallback onFilters;
+  final ValueChanged<String> onSearch;
   final VoidCallback? onLocation;
 
   @override
@@ -541,11 +600,17 @@ class _SearchBar extends StatelessWidget {
             Icon(LucideIcons.search, size: 20, color: scheme.onSurfaceVariant),
             const SizedBox(width: AppSpacing.x2),
             Expanded(
-              child: Text(
-                text,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+              child: TextField(
+                key: const Key('discoverSearch'),
+                onChanged: onSearch,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  hintText: text,
+                  border: InputBorder.none,
+                  counterText: '',
+                  isDense: true,
                 ),
+                style: theme.textTheme.bodyMedium,
               ),
             ),
             if (onLocation != null)

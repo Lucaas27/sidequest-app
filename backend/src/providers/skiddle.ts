@@ -3,7 +3,7 @@ import { ProviderError, type ActivityProvider, type ProviderContext } from './ad
 import { LAUNCH_CURRENCY } from './market';
 import { getJson } from './http';
 import { ProviderPacer } from './pacer';
-import { lastDayOf, londonDay, londonInstant, windowFor } from './dates';
+import { lastDayOf, londonDay, londonInstant, queryWindow } from './dates';
 import { coordinatesFrom, httpUrl, isObject, number, text } from './normalize';
 
 // Skiddle events search (UK events). Docs: https://www.skiddle.com/api/ and the
@@ -52,7 +52,7 @@ export class SkiddleProvider implements ActivityProvider {
 
   // Sorted by distance. Mood does not narrow Skiddle: its genre filter is not part of this adapter yet.
   async search(query: ActivityQuery, ctx: ProviderContext): Promise<ActivitySummary[]> {
-    const window = windowFor(query.when, ctx.now);
+    const window = queryWindow(query, ctx.now);
     const params = new URLSearchParams({
       latitude: String(query.lat),
       longitude: String(query.lng),

@@ -1,9 +1,10 @@
 import type { ActivityDetail, ActivityQuery, ActivitySummary, ProviderId, SourceStatus } from './types';
 import type { ActivityProvider } from './providers/adapter';
 import { geohash } from './providers/geohash';
-import { windowFor } from './providers/dates';
+import { queryWindow } from './providers/dates';
 import { dedupeEvents } from './providers/dedupe';
 import { distanceMetres } from './providers/normalize';
+import { matchesMoodTitle, ticketmasterSegmentsFor } from './providers/moods';
 
 export const ACTIVITY_CONFIG = {
   providerBudgetMs: 2500,
@@ -31,8 +32,8 @@ export interface ActivityServices {
 }
 
 function keyFor(provider: ProviderId, query: ActivityQuery, now: Date): string {
-  const window = windowFor(query.when, now);
-  return `activity:search:${provider}:${geohash(query.lat, query.lng, 5)}:${window.from.toISOString().slice(0, 10)}:${window.to.toISOString().slice(0, 10)}:${query.radiusMi ?? ''}:${query.maxPrice ?? ''}:${[...query.moods].sort().join(',')}`;
+  const window = queryWindow(query, now);
+  return `activity:search:${provider}:${geohash(query.lat, query.lng, 5)}:${(query.from ?? window.from.toISOString().slice(0, 10))}:${(query.until ?? window.to.toISOString().slice(0, 10))}:${query.radiusMi ?? ''}:${query.maxPrice ?? ''}:${[...query.moods].sort().join(',')}:${encodeURIComponent(query.q?.trim().toLowerCase() ?? '')}`;
 }
 
 async function cached<T>(store: Store, key: string): Promise<Cached<T> | null> {
@@ -142,7 +143,7 @@ function offsetOf(cursor: string | null, key: string): number | null {
 
 export async function searchActivities(query: ActivityQuery, cursor: string | null, services: ActivityServices): Promise<{ status: number; body: unknown; retryAfter?: string }> {
   const now = services.now ?? new Date();
-  const pageKey = JSON.stringify([geohash(query.lat, query.lng, 5), query.radiusMi, query.when, query.maxPrice, [...query.moods].sort(), query.q?.trim().toLowerCase()]);
+  const pageKey = JSON.stringify([geohash(query.lat, query.lng, 5), query.radiusMi, query.when, query.from, query.until, query.maxPrice, [...query.moods].sort(), query.q?.trim().toLowerCase(), query.category]);
   const offset = offsetOf(cursor, pageKey);
   if (offset === null) return { status: 400, body: { error: { code: 'bad_request', message: 'Invalid cursor for this query' } } };
   const results = await Promise.all(services.providers.map((provider) => searchOne(provider, query, services, now)));
@@ -151,7 +152,13 @@ export async function searchActivities(query: ActivityQuery, cursor: string | nu
   if (!results.some((result) => result.usable)) return { status: 503, body: { error: { code: 'internal', message: 'Activity providers unavailable; retry shortly' } }, retryAfter: '60' };
   const q = query.q?.trim().toLowerCase();
   const items = rank(dedupeEvents(results.flatMap((result) => result.items))
-    .filter((item) => !q || item.title.toLowerCase().includes(q) || item.category?.toLowerCase().includes(q)), query);
+    .filter((item) => !q || item.title.toLowerCase().includes(q) || item.category?.toLowerCase().includes(q))
+    .filter((item) => query.radiusMi === undefined || !item.coordinates || distanceMetres({ lat: query.lat, lng: query.lng }, item.coordinates) <= query.radiusMi * 1609.344)
+    .filter((item) => query.maxPrice === undefined || item.price.kind !== 'range' || item.price.from === null || item.price.currency !== 'GBP' || item.price.from <= query.maxPrice)
+    .filter((item) => query.moods.length === 0 || item.source === 'geoapify' ||
+      (item.source === 'ticketmaster' && ticketmasterSegmentsFor(query.moods).length > 0) ||
+      matchesMoodTitle(query.moods, item.title, item.category))
+    .filter((item) => !query.category || matchesMoodTitle([query.category], item.title, item.category)), query);
   const page = items.slice(offset, offset + ACTIVITY_CONFIG.pageSize);
   return { status: 200, body: { items: page, sources, cursor: offset + page.length < items.length ? cursorOf(offset + page.length, pageKey) : null,
     attribution: items.some((item) => item.source === 'geoapify') ? ['© OpenStreetMap contributors'] : [] } };

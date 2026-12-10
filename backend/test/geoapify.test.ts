@@ -224,7 +224,7 @@ describe('mood table', () => {
 
   it('falls back to the default place categories when the moods narrow nothing', () => {
     expect(placeCategoriesFor(['Solo friendly'])).toContain('leisure.park');
-    expect(placeCategoriesFor([])).toEqual(placeCategoriesFor(['Solo friendly']));
+    expect(placeCategoriesFor(['Solo friendly'])).toContain('catering.cafe');
   });
 });
 

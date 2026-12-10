@@ -216,6 +216,7 @@ describe('segment table', () => {
   });
 
   it('narrows nothing when the moods have no segment', () => {
-    expect(ticketmasterSegmentsFor(['Solo friendly'])).toEqual([]);
+    expect(ticketmasterSegmentsFor(['Food & coffee'])).toEqual([]);
+    expect(ticketmasterSegmentsFor(['Solo friendly'])).toEqual(['Arts & Theatre']);
   });
 });

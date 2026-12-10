@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { windowFor, londonInstant } from '../src/providers/dates';
+import { windowFor, londonInstant, queryWindow } from '../src/providers/dates';
 import { geohash } from '../src/providers/geohash';
 import { ProviderPacer } from '../src/providers/pacer';
 import { ProviderError } from '../src/providers/adapter';
@@ -36,6 +36,14 @@ describe('windows in London time', () => {
     const window = windowFor(undefined, NOW);
 
     expect(window.to.getTime() - window.from.getTime()).toBe(30 * 86400000);
+  });
+});
+
+describe('device date window', () => {
+  it('preserves the supplied instants', () => {
+    const window = queryWindow({ lat: 0, lng: 0, moods: [], from: '2026-12-11T03:00:00.000Z', until: '2026-12-14T03:00:00.000Z' }, NOW);
+    expect(window.from.toISOString()).toBe('2026-12-11T03:00:00.000Z');
+    expect(window.to.toISOString()).toBe('2026-12-14T03:00:00.000Z');
   });
 });
 

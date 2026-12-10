@@ -44,9 +44,12 @@ class ApiActivityRepository implements PagedActivityRepository {
       if (query.radiusKm != null)
         'radius_mi': (query.radiusKm! / 1.609344).toString(),
       if (query.maxPrice != null) 'max_price': query.maxPrice.toString(),
+      if (query.from != null) 'from': query.from!.toUtc().toIso8601String(),
+      if (query.until != null) 'until': query.until!.toUtc().toIso8601String(),
       if (query.moods.isNotEmpty)
         'moods': (query.moods.toList()..sort()).join(','),
       if (query.text?.isNotEmpty ?? false) 'q': query.text!,
+      if (query.category != null) 'category': query.category!,
       'cursor': ?cursor,
     };
     final uri = _uri('/v1/activities', params);
