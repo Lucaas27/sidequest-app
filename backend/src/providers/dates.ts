@@ -1,4 +1,4 @@
-import type { When } from '../types';
+import type { ActivityQuery, When } from '../types';
 import { LAUNCH_TIME_ZONE } from './market';
 
 // Date windows for event searches, worked out in the launch time zone
@@ -107,4 +107,10 @@ export function londonDay(instant: Date): string {
 
 export function lastDayOf(window: DateWindow): string {
   return londonDay(new Date(window.to.getTime() - 1));
+}
+
+// Explicit UTC instants preserve the device's local calendar window.
+export function queryWindow(query: ActivityQuery, now: Date): DateWindow {
+  if (query.from && query.until) return { from: new Date(query.from), to: new Date(query.until) };
+  return windowFor(query.when, now);
 }

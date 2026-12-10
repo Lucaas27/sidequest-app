@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sidequest/features/discovery/presentation/discovery_feed.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 // ignore: depend_on_referenced_packages
@@ -73,6 +75,64 @@ void main() {
     expect(requests.single.queryParameters['lng'], '-0.124');
     expect((await r.getActivity('place:one'))?.id, 'place:one');
     expect(buildHeaders, everyElement('1'));
+  });
+  test('serializes search filters and UTC date instants', () async {
+    Uri? uri;
+    final r = repo(
+      MockClient((request) async {
+        uri = request.url;
+        return http.Response(page([]), 200);
+      }),
+    );
+    await r.search(
+      ActivityQuery(
+        radiusKm: 1.609344,
+        maxPrice: 15,
+        moods: const {'Cozy night', 'Solo friendly'},
+        text: 'art',
+        from: DateTime.utc(2026, 12, 11, 3),
+        until: DateTime.utc(2026, 12, 14, 3),
+      ),
+    );
+    expect(uri!.queryParameters, containsPair('radius_mi', '1.0'));
+    expect(uri!.queryParameters, containsPair('max_price', '15.0'));
+    expect(
+      uri!.queryParameters,
+      containsPair('moods', 'Cozy night,Solo friendly'),
+    );
+    expect(uri!.queryParameters, containsPair('q', 'art'));
+    expect(
+      uri!.queryParameters,
+      containsPair('from', '2026-12-11T03:00:00.000Z'),
+    );
+    expect(
+      uri!.queryParameters,
+      containsPair('until', '2026-12-14T03:00:00.000Z'),
+    );
+  });
+  testWidgets('category chips keep API events without a category label', (
+    t,
+  ) async {
+    final event = {
+      ...item,
+      'id': 'tm:event',
+      'kind': 'event',
+      'source': 'ticketmaster',
+      'title': 'A concert',
+      'category': null,
+    };
+    final r = repo(MockClient((_) async => http.Response(page([event]), 200)));
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: DiscoveryFeed(repository: r)),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('A concert'), findsOneWidget);
+    await t.tap(find.byKey(const Key('category-Creative')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pumpAndSettle();
+    expect(find.text('A concert'), findsOneWidget);
   });
   test('passes and returns the next page cursor', () async {
     Uri? requested;

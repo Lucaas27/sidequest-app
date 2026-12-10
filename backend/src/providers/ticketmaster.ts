@@ -5,7 +5,7 @@ import { ticketmasterSegmentsFor } from './moods';
 import { geohash } from './geohash';
 import { getJson } from './http';
 import { ProviderPacer } from './pacer';
-import { windowFor, utcSeconds } from './dates';
+import { queryWindow, utcSeconds } from './dates';
 import { coordinatesFrom, httpUrl, isObject, number, text } from './normalize';
 
 // Ticketmaster Discovery API v2, events search. Docs:
@@ -49,7 +49,7 @@ export class TicketmasterProvider implements ActivityProvider {
   }
 
   async search(query: ActivityQuery, ctx: ProviderContext): Promise<ActivitySummary[]> {
-    const window = windowFor(query.when, ctx.now);
+    const window = queryWindow(query, ctx.now);
     const params = new URLSearchParams({
       geoPoint: geohash(query.lat, query.lng, GEOHASH_PRECISION),
       radius: String(Math.max(1, Math.round(query.radiusMi ?? DEFAULT_RADIUS_MI))),

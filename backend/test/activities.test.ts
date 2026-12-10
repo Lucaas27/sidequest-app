@@ -27,6 +27,37 @@ function summaryOf(detail: ActivityDetail): ActivitySummary {
 }
 
 describe('activities aggregator', () => {
+  it('approximates moods from titles when providers cannot filter types', async () => {
+    const base = summaryOf(experienceFixture);
+    const p = provider('viator', [
+      { ...base, id: 'viator:art', title: 'Pottery workshop', category: null },
+      { ...base, id: 'viator:food', title: 'Coffee tasting', category: null },
+      { ...base, id: 'viator:other', title: 'Airport transfer', category: null },
+    ]);
+    const result = await searchActivities({ ...query, moods: ['Creative', 'Food & coffee'] }, null, { store: store(), providers: [p], now });
+    expect((result.body as { items: ActivitySummary[] }).items.map((item) => item.id).sort()).toEqual(['viator:art', 'viator:food']);
+  });
+
+  it('applies a category independently of the selected moods', async () => {
+    const base = summaryOf(experienceFixture);
+    const p = provider('viator', [
+      { ...base, id: 'viator:art', title: 'Art workshop', category: null },
+      { ...base, id: 'viator:coffee', title: 'Coffee tasting', category: null },
+    ]);
+    const result = await searchActivities({ ...query, moods: ['Creative', 'Food & coffee'], category: 'Creative' }, null, { store: store(), providers: [p], now });
+    expect((result.body as { items: ActivitySummary[] }).items.map((item) => item.id)).toEqual(['viator:art']);
+  });
+
+  it('enforces known price and distance when a provider does not', async () => {
+    const base = summaryOf(eventFixture);
+    const p = provider('skiddle', [
+      { ...base, id: 'skiddle:near', coordinates: { lat: query.lat, lng: query.lng }, price: { kind: 'free', from: 0, to: 0, currency: 'GBP' } },
+      { ...base, id: 'skiddle:far', coordinates: { lat: query.lat + 1, lng: query.lng }, price: { kind: 'free', from: 0, to: 0, currency: 'GBP' } },
+      { ...base, id: 'skiddle:expensive', coordinates: { lat: query.lat, lng: query.lng }, price: { kind: 'range', from: 50, to: null, currency: 'GBP' } },
+    ]);
+    const result = await searchActivities({ ...query, radiusMi: 2, maxPrice: 20 }, null, { store: store(), providers: [p], now });
+    expect((result.body as { items: ActivitySummary[] }).items.map((item) => item.id)).toEqual(['skiddle:near']);
+  });
   it('returns successful sources when another times out', async () => {
     vi.useFakeTimers();
     try {

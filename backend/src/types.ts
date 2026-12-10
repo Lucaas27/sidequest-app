@@ -62,9 +62,12 @@ export interface ActivityQuery {
   lng: number;
   radiusMi?: number;
   when?: When;
+  from?: string;
+  until?: string;
   maxPrice?: number;
   moods: string[];
   q?: string;
+  category?: string;
 }
 
 export interface ErrorBody {

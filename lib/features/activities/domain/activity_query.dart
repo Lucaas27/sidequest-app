@@ -1,13 +1,13 @@
 import '../../../core/market/market.dart';
 import 'activity.dart';
 
-/// Activity categories each mood stands for. "Cozy night" and "Solo friendly"
-/// are not listed: no [Activity] field matches them, so they never change a
-/// result.
+/// Approximate sample-data categories for each mood.
 const Map<String, Set<String>> activityMoodCategories = {
   'Creative': {'Craft', 'Music'},
   'Outdoors': {'Outdoors'},
   'Food & coffee': {'Food and drink'},
+  'Cozy night': {'Food and drink', 'Music'},
+  'Solo friendly': {'Food and drink', 'Craft', 'Outdoors'},
 };
 
 /// What to search for. Every field is optional; null or empty means no limit.
@@ -23,6 +23,7 @@ class ActivityQuery {
     this.moods = const {},
     this.text,
     this.neighbourhoods = const {},
+    this.category,
   });
 
   final GeoPoint? location;
@@ -40,6 +41,7 @@ class ActivityQuery {
   final Set<String> moods;
   final String? text;
   final Set<String> neighbourhoods;
+  final String? category;
 
   /// Whether [a] satisfies the query. Distance uses [Activity.distanceKm],
   /// so [location] only matters to repositories that measure it themselves.
@@ -59,7 +61,7 @@ class ActivityQuery {
     if (from == null && until == null) return true;
     bool inside(DateTime start, DateTime? end) =>
         (from == null || !(end ?? start).isBefore(from!)) &&
-        (until == null || !start.isAfter(until!));
+        (until == null || start.isBefore(until!));
     final start = a.startsAt;
     if (start != null) return inside(start, a.endsAt);
     final dated = [

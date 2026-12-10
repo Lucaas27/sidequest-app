@@ -100,14 +100,21 @@ async function activityRoute(url: URL, env: Env, context: ExecutionContext): Pro
   const maxPrice = nonnegative(url, 'max_price');
   const when = url.searchParams.get('when');
   const q = url.searchParams.get('q');
+  const category = url.searchParams.get('category');
+  if (category && !['Creative', 'Outdoors', 'Food & coffee'].includes(category)) return errorResponse(400, 'bad_request', 'Invalid activity category');
+  const from = url.searchParams.get('from');
+  const until = url.searchParams.get('until');
+  if ((from === null) !== (until === null) || (from && until && (!Number.isFinite(Date.parse(from)) || !Number.isFinite(Date.parse(until)) || Date.parse(from) >= Date.parse(until)))) return errorResponse(400, 'bad_request', 'Invalid activity date window');
   if (lat === null || lng === null || radiusMi === null || maxPrice === null || (when && !['tonight', 'tomorrow', 'weekend'].includes(when)) || (q && q.length > 200)) {
     return errorResponse(400, 'bad_request', 'Invalid activity search filters');
   }
-  const query: ActivityQuery = { lat, lng, moods: (url.searchParams.get('moods') ?? '').split(',').map((mood) => mood.trim().toLowerCase()).filter(Boolean) };
+  const query: ActivityQuery = { lat, lng, moods: (url.searchParams.get('moods') ?? '').split(',').map((mood) => mood.trim()).filter(Boolean) };
   if (radiusMi !== undefined) query.radiusMi = radiusMi;
   if (maxPrice !== undefined) query.maxPrice = maxPrice;
   if (when) query.when = when as NonNullable<ActivityQuery['when']>;
   if (q) query.q = q;
+  if (category) query.category = category;
+  if (from && until) { query.from = from; query.until = until; }
   const result = await searchActivities(query, url.searchParams.get('cursor'), services);
   return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
 }
