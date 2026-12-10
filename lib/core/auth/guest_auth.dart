@@ -7,6 +7,16 @@ class GuestAuth {
 
   final SupabaseClient _client;
 
+  /// Starts automatic guest sign-in without blocking the first app frame.
+  Future<void> ensureGuestSession() async {
+    try {
+      await accessToken();
+    } on Object {
+      // Keep the app usable during a temporary auth outage; API access retries
+      // session creation when the user later needs a personal route.
+    }
+  }
+
   Future<String?> accessToken() async {
     var session = _client.auth.currentSession;
     if (session == null) {
