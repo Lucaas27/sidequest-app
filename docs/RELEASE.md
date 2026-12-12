@@ -8,6 +8,10 @@ key in the repo.
 Installing is always started by you. Nothing runs `scripts/install_ios.sh`
 automatically: no hook, CI job or schedule.
 
+CI does run an unsigned iOS build (`flutter build ios --debug --no-codesign`)
+with no keys, to catch build breaks. It never signs or installs. Signing and
+installing on the phone stay manual on the owner's Mac.
+
 ## Build environments
 
 Each environment is one JSON file passed with `--dart-define-from-file`. The keys

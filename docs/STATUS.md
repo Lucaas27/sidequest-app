@@ -1,0 +1,43 @@
+# Project status
+
+Written 2026-12-12. Update this page in the same pull request that changes any status below.
+
+GitHub CLI was not signed in when this page was written, so the issue states below are **unverified**. The issue numbers come from the phase order recorded on 2026-12-12.
+
+## Built
+
+- Discover feed with search and filters (time, budget, mood).
+- Mood Quiz (its own tab and the Explore quiz card share the same filters).
+- Saved activities, kept on the phone.
+- Profile with the preferences that work.
+- Map search of the visible area, with a fallback map.
+- Activity detail that opens the host's own site.
+- Cloudflare Worker activity API with Geoapify, Skiddle, Ticketmaster and Viator providers, and a KV cache.
+- Sample data fallback when no API is set.
+- CI: Flutter checks, factory tests, backend checks, secret scan and an unsigned iOS build.
+
+Signing the app and installing it on the phone stay manual, on the owner's Mac (see [Release builds](RELEASE.md)).
+
+## Pending, in phase order
+
+| Phase | Work | Issue |
+|---|---|---|
+| 1. Setup guides and decisions | Supabase project setup guide | #170 |
+| | Provider accounts and keys guide | #171 |
+| | Google Maps key guide | #172 |
+| | Pending decision | #113 |
+| | Push notifications (deferred; weekend alerts come back with it) | #98 |
+| 2. Guest sign-in | Supabase Guest identity | #96 |
+| 3. API protection and monitoring | Protect the Worker API | #99 |
+| | Monitoring | #100 |
+| 4. Sync | Sync saved spots and preferences | #97 |
+| | Sync follow-up | #167 |
+| 5. Privacy and deletion | Privacy and account deletion | #110 |
+
+All issue states above are unverified. Phases are planned one after another: do not start Supabase code before the setup guide exists.
+
+## Left out on purpose
+
+- #68: a tracker, not a piece of work.
+- #112: a manual check on a real phone (owner).
+- #116: needs a Mac with Xcode.

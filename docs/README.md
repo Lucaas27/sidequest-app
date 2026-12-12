@@ -16,6 +16,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 
 | Topic | Source of truth | Status |
 |---|---|---|
+| What is built, what is pending, and the issue for each | [`docs/STATUS.md`](STATUS.md) | Current as of 2026-12-12. Update it in the PR that changes a status |
 | Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
 | Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved identity and current activity discovery scope; additional location-aware recommendations remain an ambition. |
 | Design system: tokens, type, spacing, components, screens (Stitch) | [`DESIGN.md`](../DESIGN.md) with `design/stitch/` and `design/stitch.json` | Approved (2026-12-04). Stitch project `14598455322806612663` |
