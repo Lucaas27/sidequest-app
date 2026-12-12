@@ -43,7 +43,7 @@ class ActivityPrice {
   /// Highest price when the provider gives a range.
   final double? to;
 
-  /// ISO 4217 code, for example "USD" or "GBP".
+  /// ISO 4217 code, for example "GBP" (the launch market) or "USD".
   final String currency;
 
   bool get isFree => _kind == _PriceKind.free;

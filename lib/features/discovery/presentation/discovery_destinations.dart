@@ -12,8 +12,8 @@ import '../../profile/application/recently_viewed_controller.dart';
 import 'activity_detail_screen.dart';
 import 'mood_quiz_screen.dart';
 
-// Each destination is pushed from one function, so a later issue can swap
-// the placeholder screen for the real one in a single place.
+// Each destination is pushed from one function, so a screen can be replaced
+// in a single place.
 
 void openActivityDetail(
   BuildContext context,
@@ -71,7 +71,8 @@ void openMap(
   );
 }
 
-/// Stand-in for a screen that a later issue builds.
+/// A titled blank screen with a back button. No screen uses it today; tests
+/// check that none is shown.
 class DestinationPlaceholder extends StatelessWidget {
   const DestinationPlaceholder({required this.title, super.key});
 
