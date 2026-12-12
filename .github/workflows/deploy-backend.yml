@@ -143,4 +143,5 @@ jobs:
         env:
           TARGET: ${{ steps.target.outputs.env }}
           BASE_URL: ${{ steps.deploy.outputs.url }}
-        run: echo "### Deployed $TARGET: $BASE_URL (health check passed)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### Deployed $TARGET: $BASE_URL (health check passed)" >> "$GITHUB_STEP_SUMMARY"

@@ -40,6 +40,12 @@ describe('deploy config', () => {
     expect(wrangler).not.toContain('d1_databases');
   });
 
+  // GitHub cannot read the whole workflow if an unquoted one-line value holds ": " or " #", and then no deploy runs.
+  it('has no one-line command that YAML would misread', () => {
+    const misread = workflow.split('\n').filter((line) => /^\s*(- )?run: (?![|>'"]).*(: | #)/.test(line));
+    expect(misread).toEqual([]);
+  });
+
   it('is wired into the workflow, which says when it skips', () => {
     expect(workflow).toContain('deploy-config.ts');
     expect(workflow).toContain('Deploy skipped');
