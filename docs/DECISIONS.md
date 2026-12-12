@@ -1,5 +1,7 @@
 # Design decisions
 
+> **History.** This is still the design decision log for new decisions, but quest-era entries below (quests, Quest Reveal, prototypes under `docs/design/`) are kept as history. They are superseded by `DESIGN.md` and the Stitch design (`design/stitch.json`). Do not build from them.
+
 This log records design decisions and their rationale. It holds design decisions only.
 
 - Product decisions (identity, audience, long-term ambition, scope, data, architecture, storage, testing, mood vocabulary) are in the decision log in `PRODUCT.md`. The product vision text is in `PRODUCT_VISION.md`.

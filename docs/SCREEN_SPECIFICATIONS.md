@@ -1,3 +1,5 @@
+> **History.** This document is kept as history. It describes the superseded quest concept (see `PRODUCT.md`), and it is superseded by `DESIGN.md` and the Stitch design (`design/stitch.json`). Do not build from it. Its screen names and Quest flows no longer match the app.
+
 # Sidequest: screen specifications
 
 Each screen has two parts:
@@ -47,7 +49,7 @@ Screen names follow the inventory in `PRODUCT.md`. The Quest Completion screen i
 
 ## Proposed visual prototypes
 
-[Compare the three concepts across all six screens](../design/prototypes/index.html).
+The prototype comparison page was removed on 2026-12-04.
 
 ## Changing a screen
 

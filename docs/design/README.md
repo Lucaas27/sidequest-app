@@ -1,6 +1,8 @@
+> **History.** This index describes quest-era prototype work. It is kept as history and is superseded by `DESIGN.md` and the Stitch design (`design/stitch.json`). The prototype files were removed on 2026-12-04. Do not build from it.
+
 # Design prototypes and mockups
 
-Review the three proposed directions in the comparison page.
+The comparison page and prototypes were removed on 2026-12-04.
 
 Prototypes and mockups may be created before visual approval. Their purpose is to give the user something concrete to review. They are Proposed, and they are separate from the Flutter app. The app does not import them.
 
@@ -17,16 +19,7 @@ When files are added here:
 
 | File | Screen | Status |
 |---|---|---|
-| [Compare the concepts](../../design/prototypes/index.html) | All six screens | **Proposed** |
-| [Editorial lifestyle](../../design/prototypes/concept-1-editorial/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
-| [Urban adventure](../../design/prototypes/concept-2-urban/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
-| [Modern discovery](../../design/prototypes/concept-3-discovery/index.html) | Interactive Discover and Quest Reveal | **Proposed** |
-| [Contemporary Adventure v1](../../design/prototypes/concept-4-contemporary/index.html) | Interactive Discover and Quest Reveal with extension previews | **Proposed** |
-| [Contemporary Adventure visual refinement](../../design/prototypes/concept-4-refined/index.html) | Three art directions with the same interaction model | **Proposed** |
-| [Detour mark](../../design/prototypes/concept-4-refined/assets/detour.svg) and [Open Door mark](../../design/prototypes/concept-4-refined/assets/door.svg) | Brand symbols | **Proposed** |
-| [Cobalt & orange v2](../../design/prototypes/concept-4-cobalt-v2/index.html) | Focused refinement of B with two brand marks | **Proposed** |
-| [Prototype guide](../../design/prototypes/README.md) | Opening and testing | **Proposed** |
-| [Screenshot checklist](../../design/prototypes/screenshots/README.md) | iPhone visual review | **Proposed** |
+| Prototype HTML, brand marks and screenshot checklists | Removed on 2026-12-04 | Removed |
 | [Exploration notes](EXPLORATION.md) | Design rationale, assets and recommendation | **Proposed** |
 
 ## Cobalt v2 in Flutter (issue #54)
