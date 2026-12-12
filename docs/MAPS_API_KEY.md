@@ -8,7 +8,9 @@ use that path.
   fallback.
 - **Android:** the manifest reads `MAPS_API_KEY` from the environment or from
   `~/.gradle/gradle.properties` (`MAPS_API_KEY=...`). Both are outside the repo.
-- **iOS and web:** not wired. They need native setup (`GMSServices.provideAPIKey`,
+- **iOS and web:** not wired. To create an iOS-restricted key and store it in
+  ignored config, follow [the iOS key guide](setup/GOOGLE_MAPS_IOS.md). The key
+  alone does not show real tiles on iPhone yet. They need native setup (`GMSServices.provideAPIKey`,
   the Maps JavaScript script in `web/index.html`) with a key from untracked
   config. Do not pass the define for those targets until that is done.
 
