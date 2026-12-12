@@ -23,7 +23,7 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 | Phase | Work | Issue |
 |---|---|---|
 | 1. Setup guides and decisions | Supabase project setup guide | #170 |
-| | Provider accounts and keys guide | #171 |
+| | Provider accounts and keys guide (written: [setup/PROVIDERS.md](setup/PROVIDERS.md); the owner still has to sign up and set the keys) | #171 |
 | | Google Maps key guide | #172 |
 | | Pending decision | #113 |
 | | Push notifications (deferred; weekend alerts come back with it) | #98 |

@@ -101,6 +101,8 @@ done
 ```
 
 A provider without a key is skipped by the Worker, so the others still answer.
+For sign-up steps, which key to copy and a safe check per provider, follow
+[docs/setup/PROVIDERS.md](../docs/setup/PROVIDERS.md).
 Secret values never go in Git, the workflow or this file (see `docs/SECRETS.md`).
 
 ### 4. Check your setup before deploying
