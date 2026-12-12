@@ -14,7 +14,8 @@ read-only access. Keep production credentials and data out of these sessions.
    screen cannot limit the grant to read-only access, stop and use the CLI fallback
    below for read-only inspection.
 2. Sign in to [Supabase](https://supabase.com/dashboard) and use an existing
-   dedicated development project. Copy its project reference from the project
+   dedicated development project (made with the
+   [Supabase setup guide](setup/SUPABASE.md)). Copy its project reference from the project
    settings; it is an identifier, not a credential. Do not create an account,
    project, branch, or paid resource as part of MCP setup. Ask an administrator to
    provision the development project and grant the narrowest suitable project

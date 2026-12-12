@@ -22,7 +22,7 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 
 | Phase | Work | Issue |
 |---|---|---|
-| 1. Setup guides and decisions | Supabase project setup guide | #170 |
+| 1. Setup guides and decisions | Supabase project setup guide: guide written ([setup/SUPABASE.md](setup/SUPABASE.md)), waiting for the owner to follow it | #170 |
 | | Provider accounts and keys guide | #171 |
 | | Google Maps key guide | #172 |
 | | Pending decision | #113 |
