@@ -1,5 +1,5 @@
 name: sidequest
-description: A decision-first adventure app.
+description: A Flutter app for finding activities nearby by time, budget and mood.
 publish_to: 'none'
 version: 0.1.0+1
 
