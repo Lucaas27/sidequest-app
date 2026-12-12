@@ -1,7 +1,7 @@
 name: Dependabot auto-merge
 # Squash-merges a Dependabot PR once the CI workflow has passed on its current head commit.
 # It waits for CI itself (workflow_run) instead of relying on required checks, because branch
-# protection and "auto-merge" are not available for private repos on the free plan.
+# protection and "auto-merge" may not be available on this plan.
 # Nothing from the PR is checked out or executed here; the token only reads PR metadata and merges.
 on:
   workflow_run:
