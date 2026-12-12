@@ -28,6 +28,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
 | Secrets: where they live, rotation, secret scanning and the pre-commit hook | [`docs/SECRETS.md`](SECRETS.md) | Approved (#106, #114). Enable the hook with `git config core.hooksPath scripts/hooks` |
 | Safe Cloudflare and Supabase MCP setup for Claude Code and Codex | [`docs/CLOUD_MCP.md`](CLOUD_MCP.md) | Read-only development connections and approval boundaries (#169) |
+| Supabase development project setup (owner guide: project, anonymous sign-in, signing keys, JWKS check) | [`docs/setup/SUPABASE.md`](setup/SUPABASE.md) | Guide written, waiting for the owner (#170) |
 | Activity provider accounts (Viator, Ticketmaster, Skiddle, Geoapify) and staging Worker secrets | [`docs/setup/PROVIDERS.md`](setup/PROVIDERS.md) | Owner guide (#171). Placeholders only; checks print a status or count, never a key |
 | Owner guide: Google Maps key for iOS (restricted key, budget alert, ignored config) | [`docs/setup/GOOGLE_MAPS_IOS.md`](setup/GOOGLE_MAPS_IOS.md) | Guide only (#172). iOS native wiring is not done; real tiles on iPhone are unverified |
 | Weekend alerts push plan: APNs from the Worker, no Firebase, owner-only items | [`docs/proposals/WEEKEND_ALERTS_PUSH.md`](proposals/WEEKEND_ALERTS_PUSH.md) | Proposed (#98). Nothing built; toggle stays hidden without a paid Apple team |

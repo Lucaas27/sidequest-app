@@ -17,6 +17,10 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 | App Store Connect API key (`AuthKey_<id>.p8`, key id, issuer id) | GitHub secrets only. Local copy outside the repo | App Store Connect > Users and Access > Integrations: revoke the key, create a new one, update the GitHub secrets |
 | Android upload keystore and its passwords | GitHub secrets (base64 keystore, passwords). Local copy outside the repo, with a backup | Request an upload key reset in Play Console, create a new keystore, update the GitHub secrets |
 | iOS signing certificate and provisioning profile | GitHub secrets. Local copy in the keychain | Apple Developer account: revoke the certificate, create a new one, regenerate the profile, update the GitHub secrets |
+| Supabase database password (development project) | Password manager only. Never in the repo | Supabase dashboard > Project Settings > Database: reset the password, then update the password manager |
+| Supabase service-role or secret key | Nowhere in the app or repo. Only if a later task needs it: a Worker secret or GitHub secret. Never logged | Supabase dashboard > Project Settings > API Keys: create a new secret key, update the Worker or GitHub secret, then delete the old key |
+| Supabase publishable key (public, but kept out of git) | Ignored `config/staging.json` or `config/production.json`, passed with `--dart-define-from-file` | Supabase dashboard > Project Settings > API Keys: create a new publishable key, update the ignored config, rebuild, then delete the old key |
+| Supabase project URL and JWKS URL (public, not secrets) | Project URL in the same ignored config. JWKS URL as a Worker var | Change only if the project is replaced. Setup guide: [setup/SUPABASE.md](setup/SUPABASE.md) |
 
 Local untracked files must be covered by `.gitignore`. Check with
 `git check-ignore -v <file>` before you create one.
