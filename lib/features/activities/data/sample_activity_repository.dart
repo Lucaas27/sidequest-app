@@ -2,7 +2,8 @@ import '../domain/activity.dart';
 import '../domain/activity_query.dart';
 import '../domain/activity_repository.dart';
 
-/// Sample data until a real API exists. No network.
+/// Bundled sample activities for development, tests and offline use. Makes no
+/// network calls; ApiActivityRepository serves live data from the Worker.
 class SampleActivityRepository implements ActivityRepository {
   const SampleActivityRepository();
 
