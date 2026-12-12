@@ -22,11 +22,11 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 
 | Phase | Work | Issue |
 |---|---|---|
-| 1. Setup guides and decisions | Supabase project setup guide | #170 |
-| | Provider accounts and keys guide | #171 |
-| | Google Maps key guide | #172 |
+| 1. Setup guides and decisions | Supabase project setup guide: guide written ([setup/SUPABASE.md](setup/SUPABASE.md)), waiting for the owner to follow it | #170 |
+| | Provider accounts and keys guide (written: [setup/PROVIDERS.md](setup/PROVIDERS.md); the owner still has to sign up and set the keys) | #171 |
+| | Google Maps iOS key guide written ([setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)); iOS native wiring still to do, real tiles on iPhone unverified | #172 |
 | | Crash reporting: recommendation written ([proposal](proposals/CRASH_REPORTING.md)), waiting for the owner; no SDK added | #113 |
-| | Push notifications (deferred; weekend alerts come back with it) | #98 |
+| | Weekend alerts push plan written, Proposed ([proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md)); push is not built and needs a paid Apple team, so the alerts toggle stays hidden | #98 |
 | 2. Guest sign-in | Supabase Guest identity | #96 |
 | 3. API protection and monitoring | Protect the Worker API | #99 |
 | | Monitoring | #100 |

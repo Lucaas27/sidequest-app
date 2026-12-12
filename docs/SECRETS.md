@@ -8,11 +8,19 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 
 | Secret | Lives in | Rotate by |
 |---|---|---|
-| Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` or the shell environment, passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
+| Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` (Android), the shell environment, or ignored `config/staging.json` / `config/production.json` (iOS key: see [setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)), passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
 | Cloudflare API token | Worker secret (`wrangler secret put <NAME>`) and a GitHub secret for deploys. Never in `wrangler.toml` | Cloudflare dashboard > My Profile > API Tokens: roll the token, then run `wrangler secret put` and update the GitHub secret |
+| Viator API key (`VIATOR_API_KEY`) | Worker secret per environment (`npx wrangler secret put VIATOR_API_KEY --env staging`). Local: `backend/.dev.vars` (ignored). Never in `wrangler.toml` | Create a new key in the Viator partner dashboard, run `secret put` with the same name, then revoke the old key. See [setup/PROVIDERS.md](setup/PROVIDERS.md) |
+| Ticketmaster Consumer Key (`TICKETMASTER_API_KEY`) | Worker secret per environment. Local: `backend/.dev.vars` | Ticketmaster developer portal > My Apps: reset the Consumer Key, run `secret put` with the same name. See [setup/PROVIDERS.md](setup/PROVIDERS.md) |
+| Skiddle API key (`SKIDDLE_API_KEY`) | Worker secret per environment. Local: `backend/.dev.vars` | Ask Skiddle for a new key from your account's API area, run `secret put` with the same name, then drop the old key. See [setup/PROVIDERS.md](setup/PROVIDERS.md) |
+| Geoapify API key (`GEOAPIFY_API_KEY`) | Worker secret per environment. Local: `backend/.dev.vars` | Geoapify project page: create a new key, run `secret put` with the same name, then delete the old key. See [setup/PROVIDERS.md](setup/PROVIDERS.md) |
 | App Store Connect API key (`AuthKey_<id>.p8`, key id, issuer id) | GitHub secrets only. Local copy outside the repo | App Store Connect > Users and Access > Integrations: revoke the key, create a new one, update the GitHub secrets |
 | Android upload keystore and its passwords | GitHub secrets (base64 keystore, passwords). Local copy outside the repo, with a backup | Request an upload key reset in Play Console, create a new keystore, update the GitHub secrets |
 | iOS signing certificate and provisioning profile | GitHub secrets. Local copy in the keychain | Apple Developer account: revoke the certificate, create a new one, regenerate the profile, update the GitHub secrets |
+| Supabase database password (development project) | Password manager only. Never in the repo | Supabase dashboard > Project Settings > Database: reset the password, then update the password manager |
+| Supabase service-role or secret key | Nowhere in the app or repo. Only if a later task needs it: a Worker secret or GitHub secret. Never logged | Supabase dashboard > Project Settings > API Keys: create a new secret key, update the Worker or GitHub secret, then delete the old key |
+| Supabase publishable key (public, but kept out of git) | Ignored `config/staging.json` or `config/production.json`, passed with `--dart-define-from-file` | Supabase dashboard > Project Settings > API Keys: create a new publishable key, update the ignored config, rebuild, then delete the old key |
+| Supabase project URL and JWKS URL (public, not secrets) | Project URL in the same ignored config. JWKS URL as a Worker var | Change only if the project is replaced. Setup guide: [setup/SUPABASE.md](setup/SUPABASE.md) |
 
 Local untracked files must be covered by `.gitignore`. Check with
 `git check-ignore -v <file>` before you create one.
