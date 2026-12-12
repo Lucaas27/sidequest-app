@@ -6,7 +6,7 @@
 
 Sidequest is an iPhone app. It can show bundled sample activities without an internet connection. In API mode, it asks a Cloudflare Worker for nearby activities. The Worker asks activity providers and can cache results in Cloudflare KV, a small fast store. Supabase is the approved home for Guest identity and personal saved spots and preferences, but that integration is **planned, not implemented** in this checkout. Until it exists, saved spots and preferences are stored only on the phone.
 
-The approved split is Cloudflare Workers + KV for activity search and cache, and Supabase Auth + Postgres for identity and personal data. Older D1 and Firebase references are historical or stale; they do not change that decision ([#83](https://github.com/Lucaas27/sidequest-app/issues/83), [#106](https://github.com/Lucaas27/sidequest-app/issues/106), [#168](https://github.com/Lucaas27/sidequest-app/issues/168)). The design and provider tracker is [#68](https://github.com/Lucaas27/sidequest-app/issues/68).
+The approved split is Cloudflare Workers + KV for activity search and cache, and Supabase Auth + Postgres for identity and personal data. This decision is recorded in [#83](https://github.com/Lucaas27/sidequest-app/issues/83), [#106](https://github.com/Lucaas27/sidequest-app/issues/106), [#168](https://github.com/Lucaas27/sidequest-app/issues/168). The design and provider tracker is [#68](https://github.com/Lucaas27/sidequest-app/issues/68).
 
 ## How the pieces connect
 
@@ -73,7 +73,7 @@ The runtime path (top) is separate from the delivery path (bottom). A factory MC
 | Staging | Intended Worker/KV resources are separate from production. The app can be built with ignored `config/staging.json`. Supabase development project/configuration is not verified. | A staging workflow exists for backend changes merged to `main`; account-resource validation/ID support is proposed in unmerged [#177](https://github.com/Lucaas27/sidequest-app/pull/177). App config guide: [#165](https://github.com/Lucaas27/sidequest-app/issues/165). | Workflow/config exists; resource readiness and a live successful deploy are **not verified here**. |
 | Production | Intended separate Worker/KV resources and ignored `config/production.json`. Production Supabase project and provider credentials are not verified. | A manual production workflow exists for `main`; it depends on account resources and deploy secrets. A new iPhone build is still manually built and installed by the owner. | Workflow/config exists; resource readiness, production deployment and account data are **not verified here**. |
 
-The D1 binding was removed from the Wrangler file in #164; D1 is not the approved user-data destination and nothing used it. Deploy setup is in the [backend README](../backend/README.md#deploy). The same old Firebase setup row remains in [Secrets](SECRETS.md), despite Firebase approval being superseded. This mismatch is flagged for review alongside [#168](https://github.com/Lucaas27/sidequest-app/issues/168).
+The D1 binding was removed from the Wrangler file in #164; D1 is not the approved user-data destination and nothing used it. Deploy setup is in the [backend README](../backend/README.md#deploy).
 
 ## Services at a glance
 

@@ -9,7 +9,6 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 | Secret | Lives in | Rotate by |
 |---|---|---|
 | Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` or the shell environment, passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
-| Firebase config (`google-services.json`, `GoogleService-Info.plist`) | Local untracked files, or a GitHub secret for release builds | Firebase console: re-download the config after rotating the linked API key in Google Cloud Console; restrict the key by app |
 | Cloudflare API token | Worker secret (`wrangler secret put <NAME>`) and a GitHub secret for deploys. Never in `wrangler.toml` | Cloudflare dashboard > My Profile > API Tokens: roll the token, then run `wrangler secret put` and update the GitHub secret |
 | App Store Connect API key (`AuthKey_<id>.p8`, key id, issuer id) | GitHub secrets only. Local copy outside the repo | App Store Connect > Users and Access > Integrations: revoke the key, create a new one, update the GitHub secrets |
 | Android upload keystore and its passwords | GitHub secrets (base64 keystore, passwords). Local copy outside the repo, with a backup | Request an upload key reset in Play Console, create a new keystore, update the GitHub secrets |
@@ -38,7 +37,7 @@ Local untracked files must be covered by `.gitignore`. Check with
   ```
 
 - **Config:** `.gitleaks.toml` extends the default rules and adds Google API keys,
-  Firebase config files, Cloudflare tokens, App Store Connect keys and keystores.
+  Cloudflare tokens, App Store Connect keys and keystores.
   Allowlist a path only if it holds a fake value, and put a comment on the entry.
 - **Full history scan:** `gitleaks git --redact --config .gitleaks.toml .`
 - A finding in CI means rotate, then fix. Do not add an allowlist entry for a
