@@ -188,18 +188,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   onChanged: preferences.setLocationServices,
                 ),
-                Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-                _PreferenceRow(
-                  icon: LucideIcons.bell,
-                  iconColor: scheme.onSurfaceVariant,
-                  title: 'Weekend event alerts',
-                  value: preferences.weekendAlerts,
-                  onText: 'On',
-                  onTextStyle: text.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  onChanged: preferences.setWeekendAlerts,
-                ),
+                // Weekend event alerts return with push under #98.
               ],
             ),
           ),

@@ -56,26 +56,6 @@ void main() {
     await prefs.load();
 
     expect(prefs.locationServices, isTrue);
-    expect(prefs.weekendAlerts, isTrue);
-  });
-
-  test('setWeekendAlerts notifies once and persists', () async {
-    final prefs = PreferencesController();
-    var notified = 0;
-    prefs.addListener(() => notified++);
-
-    await prefs.setWeekendAlerts(false);
-    expect(notified, 1);
-    expect(prefs.weekendAlerts, isFalse);
-
-    final other = PreferencesController();
-    await other.load();
-    expect(other.weekendAlerts, isFalse);
-
-    await prefs.setWeekendAlerts(true);
-    final again = PreferencesController();
-    await again.load();
-    expect(again.weekendAlerts, isTrue);
   });
 
   test('setLocationServices notifies once and persists', () async {
@@ -103,28 +83,35 @@ void main() {
     prefs.addListener(() => notified++);
 
     await prefs.setLocationServices(true);
-    await prefs.setWeekendAlerts(true);
 
     expect(notified, 0);
+  });
+
+  test('an old weekend alerts value in storage is ignored', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'profile.weekendAlerts': false,
+        });
+    final prefs = PreferencesController();
+    await prefs.load();
+
+    expect(prefs.locationServices, isTrue);
   });
 
   test('load reads the stored values', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData({
           PreferencesController.locationServicesKey: false,
-          PreferencesController.weekendAlertsKey: false,
         });
     final prefs = PreferencesController();
     await prefs.load();
 
     expect(prefs.locationServices, isFalse);
-    expect(prefs.weekendAlerts, isFalse);
   });
 
   test('reset restores the defaults and clears storage', () async {
     final prefs = PreferencesController();
     await prefs.setLocationServices(false);
-    await prefs.setWeekendAlerts(false);
     var notified = 0;
     prefs.addListener(() => notified++);
 
@@ -132,11 +119,9 @@ void main() {
 
     expect(notified, 1);
     expect(prefs.locationServices, isTrue);
-    expect(prefs.weekendAlerts, isTrue);
     final other = PreferencesController();
     await other.load();
     expect(other.locationServices, isTrue);
-    expect(other.weekendAlerts, isTrue);
   });
 
   test('a failing storage leaves the defaults and does not throw', () async {
@@ -146,7 +131,6 @@ void main() {
     await prefs.load();
 
     expect(prefs.locationServices, isTrue);
-    expect(prefs.weekendAlerts, isTrue);
   });
 
   test('a failing write keeps the value and does not throw', () async {
@@ -154,10 +138,8 @@ void main() {
     final prefs = PreferencesController(storage: SharedPreferencesAsync());
 
     await prefs.setLocationServices(false);
-    await prefs.setWeekendAlerts(false);
 
     expect(prefs.locationServices, isFalse);
-    expect(prefs.weekendAlerts, isFalse);
     await prefs.reset();
     expect(prefs.locationServices, isTrue);
   });
@@ -165,7 +147,6 @@ void main() {
   test('a toggle made before load finishes is kept', () async {
     final storage = _SlowStorage({
       PreferencesController.locationServicesKey: true,
-      PreferencesController.weekendAlertsKey: false,
     });
     SharedPreferencesAsyncPlatform.instance = storage;
     final prefs = PreferencesController();
@@ -177,7 +158,6 @@ void main() {
 
     expect(prefs.locationServices, isFalse);
     // The untouched preference still takes its stored value.
-    expect(prefs.weekendAlerts, isFalse);
     final other = PreferencesController();
     await other.load();
     expect(other.locationServices, isFalse);
@@ -186,7 +166,6 @@ void main() {
   test('a reset made before load finishes is kept', () async {
     final storage = _SlowStorage({
       PreferencesController.locationServicesKey: false,
-      PreferencesController.weekendAlertsKey: false,
     });
     SharedPreferencesAsyncPlatform.instance = storage;
     final prefs = PreferencesController();
@@ -197,6 +176,5 @@ void main() {
     await Future.wait([loading, resetting]);
 
     expect(prefs.locationServices, isTrue);
-    expect(prefs.weekendAlerts, isTrue);
   });
 }
