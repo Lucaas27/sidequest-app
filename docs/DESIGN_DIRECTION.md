@@ -1,3 +1,5 @@
+> **History.** This document is kept as history. It describes the superseded quest concept (see `PRODUCT.md`), and it is superseded by `DESIGN.md` and the Stitch design (`design/stitch.json`). Do not build from it.
+
 # Sidequest: design direction
 
 Status: **Proposed**. It is design expression only. The product items it builds on are **Approved** in `PRODUCT_VISION.md` (identity, adult curiosity and adventure, experience first, location-aware ambition as an ambition only). The current look is recorded in `DESIGN.md` as **Existing implementation**: the historical baseline, under reconsideration. No part of the new direction below is a requirement until the user approves it.

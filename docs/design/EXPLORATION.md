@@ -1,6 +1,8 @@
+> **History.** This document is kept as history. It describes the superseded quest concept (see `PRODUCT.md`), and it is superseded by `DESIGN.md` and the Stitch design (`design/stitch.json`). Do not build from it. The prototypes it discusses were removed on 2026-12-04.
+
 # Sidequest visual exploration
 
-**Proposed.** [Compare the interactive prototypes](../../design/prototypes/index.html). All four use the same quests. The extension screens show how each system would carry into the rest of the experience.
+**Proposed.** The interactive prototypes (removed on 2026-12-04). All four use the same quests. The extension screens show how each system would carry into the rest of the experience.
 
 ## Review round 1
 
@@ -21,7 +23,7 @@ The iPhone review left all three directions Proposed.
 - **B · Cobalt & orange.** The original cobalt `#3548EB`, tangerine `#FF7846` and off-white `#F4F1E9`, with Space Grotesk and the Detour mark. Cobalt leads on actions and orange sits on the edge of the invitation. Contrast in the photos is a little stronger.
 - **C · Oxblood.** Oxblood `#7E273A` and natural paper, with Instrument Serif headlines, the Open Door mark and layered illustrations. Fine grain, warm light and material details give the walk, bakery and zine scenes a print quality. The other six scenes use the same light and texture over their activity illustrations.
 
-Typography, marks and art direction change while content, controls and layout stay shared. The two original symbols are [Detour](../../design/prototypes/concept-4-refined/assets/detour.svg), a branching path, and [Open Door](../../design/prototypes/concept-4-refined/assets/door.svg), a threshold with an arrow.
+Typography, marks and art direction change while content, controls and layout stay shared. The two original symbols are Detour (file removed on 2026-12-04), a branching path, and Open Door (file removed on 2026-12-04), a threshold with an arrow.
 
 ### References and asset strategy
 
@@ -35,7 +37,7 @@ Typography, marks and art direction change while content, controls and layout st
 
 **B · Cobalt & orange is the preferred visual foundation, not approved production design.** Tangerine came second. Oxblood felt too traditional and serious. B v2 keeps the Concept 4 flow and changes the brand treatment. Cobalt fills the invitation, orange carries the main Discover action, and warm paper gives the rest of the screen room. Soft mood tiles, borderless photo cards and quiet metadata give each component a distinct role.
 
-The [Loop](../../design/prototypes/concept-4-cobalt-v2/assets/loop.svg) is now a cobalt app tile holding a winding route and an orange sun, so it no longer reads as a road sign. The wordmark is a lighter slanted Space Grotesk with a cobalt initial and an orange full stop. The [Side Door](../../design/prototypes/concept-4-cobalt-v2/assets/side-door.svg) uses overlapping shapes to suggest a way in. Switch Loop and Side Door in the dark prototype toolbar. The slanted Space Grotesk wordmark is the same in both. Loop is the proposed default.
+The Loop (file removed on 2026-12-04) is now a cobalt app tile holding a winding route and an orange sun, so it no longer reads as a road sign. The wordmark is a lighter slanted Space Grotesk with a cobalt initial and an orange full stop. The Side Door (file removed on 2026-12-04) uses overlapping shapes to suggest a way in. Switch Loop and Side Door in the dark prototype toolbar. The slanted Space Grotesk wordmark is the same in both. Loop is the proposed default.
 
 **Photo direction.** All nine quests have a local photo used across Discover, Reveal and supporting screens where the quest appears. One contrast grade and a cobalt edge shade tie the set together. Each image has a focal position to protect the activity in narrow cards and wide crops. For production, tag by activity family (walks, food, making, music, movement and culture), mood and setting. Reuse a photo only when it depicts the relevant activity, or use a text-led card until suitable imagery is cleared. Keep source, author, licence, crop and releases with each asset. The dance photo is stylised and the tasting photo shows a full table. For production, look for candid dancing in everyday clothes and two small plates being assembled at home.
 

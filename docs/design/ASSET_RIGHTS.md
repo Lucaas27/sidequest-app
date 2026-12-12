@@ -68,7 +68,7 @@ Status key: **Blocked** means a visible person or artwork needs a release or per
 
 The refined concept also has `bakery.jpg`, `blue-hour.jpg` and `zine.jpg` (re-encoded, same sources). They carry the same status.
 
-**Screenshots** in `design/prototypes/screenshots/round-2/` show these photos. They take the highest status of the photos they show, so they stay out of production.
+**Screenshots** in `design/prototypes/screenshots/round-2/` (removed on 2026-12-04) show these photos. They take the highest status of the photos they show, so they stay out of production.
 
 ## Marks and artwork (repository-authored)
 
