@@ -65,8 +65,6 @@ void main() {
       'About links',
       'Location services',
       'Active',
-      'Weekend event alerts',
-      'On',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
@@ -85,24 +83,18 @@ void main() {
     await openTab(tester, 'Profile');
     final handle = tester.ensureSemantics();
 
-    expect(row(tester, 'Weekend event alerts'), toggled(true));
-    await tapRow(tester, 'Weekend event alerts');
-    await tester.pumpAndSettle();
-    expect(find.text('On'), findsNothing);
-    expect(find.text('Off'), findsOneWidget);
-    expect(row(tester, 'Weekend event alerts'), toggled(false));
-    expect(
-      await SharedPreferencesAsync().getBool(
-        PreferencesController.weekendAlertsKey,
-      ),
-      isFalse,
-    );
-
+    expect(row(tester, 'Location services'), toggled(true));
     await tapRow(tester, 'Location services');
     await tester.pumpAndSettle();
     expect(find.text('Active'), findsNothing);
-    expect(find.text('Off'), findsNWidgets(2));
+    expect(find.text('Off'), findsOneWidget);
     expect(row(tester, 'Location services'), toggled(false));
+    expect(
+      await SharedPreferencesAsync().getBool(
+        PreferencesController.locationServicesKey,
+      ),
+      isFalse,
+    );
     handle.dispose();
   });
 
@@ -111,7 +103,7 @@ void main() {
   ) async {
     await pumpShell(tester);
     await openTab(tester, 'Profile');
-    await tapRow(tester, 'Weekend event alerts');
+    await tapRow(tester, 'Location services');
     await tester.pumpAndSettle();
 
     final restored = PreferencesController();
@@ -123,14 +115,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await openTab(tester, 'Profile');
-    expect(find.text('Off'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    // With location off the shell asks for a city, so check the controller.
+    expect(restored.locationServices, isFalse);
+    expect(find.text('Active'), findsNothing);
 
     await restored.reset();
     await tester.pumpAndSettle();
-    expect(find.text('Off'), findsNothing);
-    expect(find.text('On'), findsOneWidget);
+    expect(restored.locationServices, isTrue);
   });
 
   testWidgets('stored defaults are applied to the feed on start', (
@@ -202,7 +193,7 @@ void main() {
       await openTab(tester, 'Profile');
 
       expect(tester.takeException(), isNull);
-      for (final row in ['Location services', 'Weekend event alerts']) {
+      for (final row in ['Location services']) {
         final inkWell = find.ancestor(
           of: find.text(row),
           matching: find.byType(InkWell),
