@@ -8,7 +8,7 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 
 | Secret | Lives in | Rotate by |
 |---|---|---|
-| Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` or the shell environment, passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
+| Google Maps API key | Local: `MAPS_API_KEY` in `~/.gradle/gradle.properties` (Android), the shell environment, or ignored `config/staging.json` / `config/production.json` (iOS key: see [setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)), passed with `--dart-define`. CI/release: GitHub secret `MAPS_API_KEY` | Google Cloud Console > APIs & Services > Credentials: create a new key with the same restrictions, update the three places above, then delete the old key |
 | Cloudflare API token | Worker secret (`wrangler secret put <NAME>`) and a GitHub secret for deploys. Never in `wrangler.toml` | Cloudflare dashboard > My Profile > API Tokens: roll the token, then run `wrangler secret put` and update the GitHub secret |
 | App Store Connect API key (`AuthKey_<id>.p8`, key id, issuer id) | GitHub secrets only. Local copy outside the repo | App Store Connect > Users and Access > Integrations: revoke the key, create a new one, update the GitHub secrets |
 | Android upload keystore and its passwords | GitHub secrets (base64 keystore, passwords). Local copy outside the repo, with a backup | Request an upload key reset in Play Console, create a new keystore, update the GitHub secrets |

@@ -24,7 +24,7 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 |---|---|---|
 | 1. Setup guides and decisions | Supabase project setup guide | #170 |
 | | Provider accounts and keys guide | #171 |
-| | Google Maps key guide | #172 |
+| | Google Maps iOS key guide written ([setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)); iOS native wiring still to do, real tiles on iPhone unverified | #172 |
 | | Pending decision | #113 |
 | | Push notifications (deferred; weekend alerts come back with it) | #98 |
 | 2. Guest sign-in | Supabase Guest identity | #96 |
