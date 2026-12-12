@@ -20,7 +20,6 @@ import '../../location/location_controller.dart';
 import '../../location/location_service.dart';
 import '../../../core/market/launch_cities.dart';
 import 'app_header.dart';
-import 'tab_placeholder.dart';
 import '../data/app_update_client.dart';
 
 /// Root shell with four tabs, centred in a phone-width column.
@@ -250,6 +249,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  static const int _quizIndex = 1;
+
+  /// The Mood Quiz tab opens the quiz page. Finishing or skipping it pops
+  /// back to Explore with the answers applied to the shared filters.
+  void _onTabSelected(int index) {
+    if (index == _quizIndex) {
+      setState(() => _selectedIndex = 0);
+      openMoodQuiz(context, _filters, widget.repository);
+      return;
+    }
+    setState(() => _selectedIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -290,7 +302,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         location: _location,
                         onChooseCity: _showCityPicker,
                       ),
-                      TabPlaceholder(title: _tabs[1].label),
+                      // The quiz opens as its own page from the tab, so this
+                      // slot is never shown: Explore stays selected.
+                      const SizedBox.shrink(),
                       SavedSpotsScreen(
                         saved: _saved,
                         repository: widget.repository,
@@ -322,7 +336,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             bottomNavigationBar: _BottomBar(
               tabs: _tabs,
               selectedIndex: _selectedIndex,
-              onSelected: (index) => setState(() => _selectedIndex = index),
+              onSelected: _onTabSelected,
             ),
           ),
         ),

@@ -135,36 +135,61 @@ void main() {
     expect(texts, labels);
     expect(labelColor(tester, 'Explore'), primary);
     expect(labelColor(tester, 'Saved'), isNot(primary));
-    expect(find.text('Explore placeholder'), findsNothing);
     expect(find.text('All spots'), findsOneWidget);
   });
 
-  testWidgets('tapping each tab selects it and shows its screen', (
+  Finder tab(String label) =>
+      find.descendant(of: find.byType(InkResponse), matching: find.text(label));
+
+  testWidgets('tapping Saved and Profile selects them, no placeholders', (
     tester,
   ) async {
     await pumpShell(tester);
     final primary = AppTheme.light().colorScheme.primary;
 
-    for (final label in labels.skip(1)) {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(InkResponse),
-          matching: find.text(label),
-        ),
-      );
+    for (final label in ['Saved', 'Profile']) {
+      await tester.tap(tab(label));
       await tester.pump();
-
       expect(labelColor(tester, label), primary);
-      final isPlaceholder = label == 'Mood Quiz';
-      expect(
-        find.text('$label placeholder'),
-        isPlaceholder ? findsOneWidget : findsNothing,
-      );
-      for (final other in labels.skip(1).where((l) => l != label)) {
-        expect(labelColor(tester, other), isNot(primary));
-        expect(find.text('$other placeholder'), findsNothing);
-      }
+      expect(find.textContaining('placeholder'), findsNothing);
     }
+  });
+
+  testWidgets('Mood Quiz tab opens the real quiz, not a placeholder', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    await tester.tap(tab('Mood Quiz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("What's your vibe right now?"), findsOneWidget);
+    expect(find.textContaining('placeholder'), findsNothing);
+  });
+
+  testWidgets('skipping the quiz from the tab returns to Explore', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    final primary = AppTheme.light().colorScheme.primary;
+    await tester.tap(tab('Saved'));
+    await tester.pump();
+    await tester.tap(tab('Mood Quiz'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const Key('quiz-skip')));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text("What's your vibe right now?"), findsNothing);
+    expect(find.text('All spots'), findsOneWidget);
+    expect(labelColor(tester, 'Explore'), primary);
+  });
+
+  testWidgets('Mood Quiz tab layout at phone width', (tester) async {
+    await pumpShell(tester);
+    await tester.tap(tab('Mood Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text("What's your vibe right now?"), findsOneWidget);
   });
 
   testWidgets('header has the Loop mark, wordmark and motto', (tester) async {
