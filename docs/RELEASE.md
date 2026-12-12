@@ -280,7 +280,9 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Relea
 
 Push Notifications and App Attest can't be signed on a free team. The flag is
 `YES` only for a paid team, and a build with the entitlements is expected to fail
-to sign on a free team (not verified; no paid team here).
+to sign on a free team (not verified; no paid team here). Weekend alerts and
+their toggle stay hidden on free-team builds; see the Proposed plan in
+[proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md).
 
 ## Moving to TestFlight later
 
