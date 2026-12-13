@@ -1,7 +1,9 @@
 name: CI
 
+# A branch is checked once, by its pull request; main is checked again after a merge.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -17,7 +19,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # A change to documents alone skips the Flutter steps. The job still runs and reports. It decides for itself rather
+      # than waiting for another job, which would make its check appear late.
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/code-changed.sh
       - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.code == 'true'
         with:
           channel: stable
           flutter-version: '3.50.1'
@@ -28,7 +39,16 @@ jobs:
       # Runs the same checks as factory/checks.sh, including the factory policy
       # tests and the check that the checks leave the worktree clean.
       - name: Checks (Flutter, factory policy, non-mutating)
+        if: steps.changes.outputs.code == 'true'
         run: bash factory/checks.sh
+      - name: Factory policy tests (documents only)
+        if: steps.changes.outputs.code != 'true'
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 factory/tests/test_job.py
+          python3 factory/tests/test_checks_guard.py
+          python3 factory/tests/test_codex_context.py
 
   backend:
     runs-on: ubuntu-latest
@@ -88,11 +108,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/code-changed.sh
       - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.code == 'true'
         with:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
-      - run: flutter pub get
+      - if: steps.changes.outputs.code == 'true'
+        run: flutter pub get
       - name: Build iOS (debug, unsigned)
+        if: steps.changes.outputs.code == 'true'
         run: flutter build ios --debug --no-codesign
