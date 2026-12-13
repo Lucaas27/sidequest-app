@@ -59,6 +59,8 @@ The app must match the approved Stitch screens. The source of truth is `DESIGN.m
 the factory policy tests (`factory/tests/test_job.py`). It makes no file rewrites.
 CI (`.github/workflows/ci.yml`) runs the same Flutter steps and the factory tests
 on Python 3.13.
+A pull request that changes only documents (not `DESIGN.md`) skips the Flutter
+steps and the iOS build there; the factory tests and the other jobs still run.
 
 ## Visual preview and visual review
 
