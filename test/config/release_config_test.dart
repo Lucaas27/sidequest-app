@@ -8,7 +8,13 @@ import 'package:sidequest/main.dart';
 /// Checks the release configuration without signing material or keys. Keys live
 /// in untracked files: config/staging.json, config/production.json and
 /// ios/Flutter/Signing.xcconfig.
-const _keys = {'ACTIVITY_SOURCE', 'API_BASE_URL', 'MAPS_API_KEY'};
+const _keys = {
+  'ACTIVITY_SOURCE',
+  'API_BASE_URL',
+  'MAPS_API_KEY',
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+};
 
 Map<String, dynamic> _readJson(String path) {
   final decoded = jsonDecode(File(path).readAsStringSync());
@@ -17,6 +23,7 @@ Map<String, dynamic> _readJson(String path) {
 }
 
 void main() {
+  supabaseConfigTests();
   group('AppConfig defaults', () {
     test('no defines run on sample data', () {
       final config = AppConfig.fromEnvironment();
@@ -156,6 +163,33 @@ void main() {
         capabilities,
         contains('SIDEQUEST_CAPABILITY_ENTITLEMENTS_NO =\n'),
       );
+    });
+  });
+}
+
+void supabaseConfigTests() {
+  group('Supabase config', () {
+    test('no defines means auth is unavailable', () {
+      expect(AppConfig.fromEnvironment().authAvailable, isFalse);
+    });
+
+    test('auth needs both url and key', () {
+      const a = AppConfig(
+        activitySource: ActivitySource.sample,
+        supabaseUrl: 'https://x.supabase.co',
+      );
+      const b = AppConfig(
+        activitySource: ActivitySource.sample,
+        supabasePublishableKey: 'k',
+      );
+      const c = AppConfig(
+        activitySource: ActivitySource.sample,
+        supabaseUrl: 'https://x.supabase.co',
+        supabasePublishableKey: 'k',
+      );
+      expect(a.authAvailable, isFalse);
+      expect(b.authAvailable, isFalse);
+      expect(c.authAvailable, isTrue);
     });
   });
 }
