@@ -23,12 +23,26 @@ enum ActivitySource {
 ///
 /// `MAPS_API_KEY` is read where it is used (`map_surface.dart`), not here.
 class AppConfig {
-  const AppConfig({required this.activitySource, this.apiBaseUrl = ''});
+  const AppConfig({
+    required this.activitySource,
+    this.apiBaseUrl = '',
+    this.supabaseUrl = '',
+    this.supabasePublishableKey = '',
+  });
 
   final ActivitySource activitySource;
 
   /// Base URL of the activities API. Used by the API source.
   final String apiBaseUrl;
+
+  /// Supabase project address and publishable key. Both empty means no
+  /// accounts.
+  final String supabaseUrl;
+  final String supabasePublishableKey;
+
+  /// Accounts are available only when both Supabase settings are set.
+  bool get authAvailable =>
+      supabaseUrl.trim().isNotEmpty && supabasePublishableKey.trim().isNotEmpty;
 
   /// Returns a user-facing explanation when API mode cannot be used.
   String? get configurationError {
@@ -54,5 +68,9 @@ class AppConfig {
       const String.fromEnvironment('ACTIVITY_SOURCE'),
     ),
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
+    supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
+    supabasePublishableKey: const String.fromEnvironment(
+      'SUPABASE_PUBLISHABLE_KEY',
+    ),
   );
 }

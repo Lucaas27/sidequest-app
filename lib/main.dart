@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/auth/auth_service.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'features/activities/data/api_activity_repository.dart';
@@ -15,6 +16,9 @@ void main() {
   runApp(
     SidequestApp(
       config: config,
+      // Real sign-in arrives with the Supabase service; until then the
+      // app is always signed out.
+      authService: const DisabledAuthService(),
       locationService: GeolocatorLocationService(),
       showLocationRationale: true,
     ),
@@ -24,12 +28,16 @@ void main() {
 class SidequestApp extends StatelessWidget {
   const SidequestApp({
     this.config,
+    this.authService = const DisabledAuthService(),
     this.locationService,
     this.showLocationRationale = false,
     super.key,
   });
 
   final AppConfig? config;
+
+  /// Account sign-in. Not used by any screen yet.
+  final AuthService authService;
   final LocationService? locationService;
   final bool showLocationRationale;
 
