@@ -22,13 +22,16 @@ crons = ["0 3 * * *"]
 API_VERSION = "1.0.0"
 MIN_BUILD = "0"
 LATEST_BUILD = "0"
+# Supabase project address. Empty here; deploy-config.ts fills it for staging and
+# production from SUPABASE_URL_STAGING / SUPABASE_URL_PRODUCTION. Empty = 503 on /v1/me.
+SUPABASE_URL = ""
 
 [env.staging.triggers]
 crons = ["0 3 * * *"]
 
 [env.staging]
 name = "sidequest-api-staging"
-vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0" }
+vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0", SUPABASE_URL = "" }
 kv_namespaces = [
   { binding = "CACHE", id = "KV_NAMESPACE_ID_STAGING" }
 ]
@@ -38,7 +41,7 @@ crons = ["0 3 * * *"]
 
 [env.production]
 name = "sidequest-api"
-vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0" }
+vars = { API_VERSION = "1.0.0", MIN_BUILD = "0", LATEST_BUILD = "0", SUPABASE_URL = "" }
 kv_namespaces = [
   { binding = "CACHE", id = "KV_NAMESPACE_ID_PRODUCTION" }
 ]

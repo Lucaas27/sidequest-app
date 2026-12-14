@@ -32,6 +32,35 @@ export function validate(target: Target, env: Record<string, string | undefined>
   return problems;
 }
 
+export const SUPABASE_URL_NAMES: Record<Target, string> = {
+  staging: 'SUPABASE_URL_STAGING',
+  production: 'SUPABASE_URL_PRODUCTION',
+};
+
+/** The project address for this environment, or null with a reason when it is missing or not an https address. Never echoes the value. */
+export function supabaseUrl(target: Target, env: Record<string, string | undefined>): { url: string | null; warning?: string } {
+  const name = SUPABASE_URL_NAMES[target];
+  const raw = env[name]?.trim();
+  if (!raw) return { url: null, warning: `${name} is not set. The Worker will answer 503 on /v1/me until it is (see docs/setup/SUPABASE.md).` };
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:' || parsed.search || parsed.hash || parsed.pathname.replace(/\/+$/, '') !== '') throw new Error('shape');
+    return { url: parsed.origin };
+  } catch {
+    return { url: null, warning: `${name} is not a plain https address, so it was left out. The Worker will answer 503 on /v1/me.` };
+  }
+}
+
+/** Puts the Supabase address into this environment's vars. Empty or null leaves the empty default. */
+export function renderSupabase(toml: string, target: Target, url: string | null): string {
+  if (!url) return toml;
+  const start = toml.indexOf(`[env.${target}]\n`);
+  const empty = 'SUPABASE_URL = ""';
+  const at = start < 0 ? -1 : toml.indexOf(empty, start);
+  if (at < 0) throw new Error(`wrangler.toml has no SUPABASE_URL for ${target}.`);
+  return toml.slice(0, at) + `SUPABASE_URL = "${url}"` + toml.slice(at + empty.length);
+}
+
 /** Swaps this environment's placeholder for its id. The other environment's placeholder stays. */
 export function render(toml: string, target: Target, kvId: string): string {
   const placeholder = PLACEHOLDERS[target];
@@ -56,7 +85,9 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const { readFileSync, writeFileSync } = await import('node:fs');
-  const out = render(readFileSync('wrangler.toml', 'utf8'), target, process.env[PLACEHOLDERS[target]] as string);
+  const supabase = supabaseUrl(target, process.env);
+  if (supabase.warning) console.warn(`::warning::${supabase.warning}`);
+  const out = renderSupabase(render(readFileSync('wrangler.toml', 'utf8'), target, process.env[PLACEHOLDERS[target]] as string), target, supabase.url);
   writeFileSync('wrangler.generated.toml', out);
   console.log(`Wrote wrangler.generated.toml for ${target} (git-ignored).`);
   return 0;

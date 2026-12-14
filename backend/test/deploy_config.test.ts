@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import wrangler from '../wrangler.toml?raw';
 import workflow from '../../.github/workflows/deploy-backend.yml?raw';
-import { PLACEHOLDERS, PROVIDER_SECRETS, render, validate } from '../scripts/deploy-config';
+import { PLACEHOLDERS, PROVIDER_SECRETS, render, renderSupabase, supabaseUrl, validate } from '../scripts/deploy-config';
 
 const ID_A = 'a'.repeat(32);
 const ID_B = 'b'.repeat(32);
@@ -54,5 +54,36 @@ describe('deploy config', () => {
 
   it('lists all four providers', () => {
     expect(PROVIDER_SECRETS).toHaveLength(4);
+  });
+});
+
+describe('Supabase address in the deploy config', () => {
+  it('keeps the committed value empty', () => {
+    expect(wrangler).not.toMatch(/SUPABASE_URL = "[^"]/);
+    expect(wrangler).toContain('SUPABASE_URL = ""');
+  });
+
+  it('fills only the environment being deployed', () => {
+    const out = renderSupabase(wrangler, 'staging', 'https://abc.supabase.co');
+    const staging = out.slice(out.indexOf('[env.staging]'), out.indexOf('[env.production.triggers]'));
+    expect(staging).toContain('SUPABASE_URL = "https://abc.supabase.co"');
+    expect(out.slice(out.indexOf('[env.production]'))).toContain('SUPABASE_URL = ""');
+  });
+
+  it('warns without echoing a bad value, and leaves the address empty', () => {
+    expect(supabaseUrl('production', {}).warning).toContain('SUPABASE_URL_PRODUCTION is not set');
+    const bad = supabaseUrl('staging', { SUPABASE_URL_STAGING: 'http://secret-ish.example/path' });
+    expect(bad.url).toBeNull();
+    expect(bad.warning).not.toContain('secret-ish');
+    expect(renderSupabase(wrangler, 'staging', null)).toBe(wrangler);
+  });
+
+  it('accepts a plain https address and drops a trailing slash', () => {
+    expect(supabaseUrl('staging', { SUPABASE_URL_STAGING: 'https://abc.supabase.co/' }).url).toBe('https://abc.supabase.co');
+  });
+
+  it('passes the repository variables from the workflow', () => {
+    expect(workflow).toContain('vars.SUPABASE_URL_STAGING');
+    expect(workflow).toContain('vars.SUPABASE_URL_PRODUCTION');
   });
 });

@@ -216,7 +216,7 @@
             "required": ["code", "message"],
             "additionalProperties": false,
             "properties": {
-              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required"] },
+              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "auth_not_configured", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required"] },
               "message": { "type": "string" }
             }
           }
