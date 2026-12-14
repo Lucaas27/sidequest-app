@@ -1,28 +1,182 @@
 name: Web preview
 
-# Manual only. Never runs on push or pull_request, to conserve CI usage.
+# Builds the web app on staging data and publishes it as the private preview
+# Worker (sidequest-preview, backend/wrangler.preview.toml) on every push to main.
+# It can also be run by hand. Pull requests and forks never run it, so they never
+# see the secrets. The run summary shows the preview address and whether
+# Cloudflare Access protects it.
+# The build uses ACTIVITY_SOURCE=api with the preview's own address as
+# API_BASE_URL; the preview Worker forwards /v1/* to the staging API. No Supabase
+# config and no keys are used. The web build is also kept as an artifact for
+# 3 days for scripts/preview/ (local serving).
+
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push replaces a preview that is still building.
+concurrency:
+  group: web-preview
+  cancel-in-progress: true
+
 jobs:
-  build-web:
+  # Same check as deploy-backend.yml. The secrets context is not allowed in a job's
+  # `if`, so it runs in a step, only tests that the values are non-empty and never
+  # prints them. Without them the preview job is skipped and the run stays green.
+  secrets:
+    name: Check deploy secrets
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Web preview skipped: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Nothing was built or published."
+            echo "### Web preview skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Cloudflare secrets are not set, so the preview was not built or published." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  preview:
+    name: Build and publish preview
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # vars.PREVIEW_URL wins. Otherwise the address is derived from the account's
+      # workers.dev subdomain with a read-only Cloudflare API call. Prints only
+      # the address, never the token, the account id or the API response.
+      - name: Work out the preview address
+        id: address
+        env:
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PREVIEW_URL" ]; then
+            url="${PREVIEW_URL%/}"
+          else
+            body="$(curl -sS --fail --max-time 20 \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")" || {
+              echo "::error::Could not read the workers.dev subdomain from Cloudflare. Set the PREVIEW_URL variable or check the API token."
+              exit 1
+            }
+            subdomain="$(printf '%s' "$body" | jq -r '.result.subdomain // empty')"
+            if ! printf '%s' "$subdomain" | grep -Eq '^[a-z0-9-]+$'; then
+              echo "::error::Cloudflare returned no usable workers.dev subdomain. Set the PREVIEW_URL variable."
+              exit 1
+            fi
+            url="https://sidequest-preview.$subdomain.workers.dev"
+          fi
+          # Same rule as the app: https, a host, and no path, query or fragment.
+          if ! printf '%s' "$url" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'; then
+            echo "::error::The preview address must be https://<host> with no path."
+            exit 1
+          fi
+          echo "Preview address: $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release
+
+      # Staging data through the preview's own /v1/* route. No Supabase or other config.
+      - name: Build web app
+        env:
+          API_BASE_URL: ${{ steps.address.outputs.url }}
+        run: flutter build web --release --dart-define=ACTIVITY_SOURCE=api "--dart-define=API_BASE_URL=$API_BASE_URL"
+
+      # For scripts/preview/fetch_latest.sh.
       - uses: actions/upload-artifact@v7
         with:
           name: web-preview
           path: build/web
           if-no-files-found: error
           retention-days: 3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend tools
+        working-directory: backend
+        run: npm ci
+
+      # Wrangler reads the Cloudflare secrets from the environment.
+      - name: Deploy preview Worker
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          DO_NOT_TRACK: '1'
+        run: npx wrangler deploy --config wrangler.preview.toml
+
+      # Protected: a redirect to cloudflareaccess.com, or 401/403.
+      # Open: 200, which gives a warning. Never fails the run.
+      - name: Check Access protection
+        env:
+          URL: ${{ steps.address.outputs.url }}
+        run: |
+          set -uo pipefail
+          status=""
+          location=""
+          # A fresh deploy can take a few seconds to answer on workers.dev.
+          for attempt in 1 2 3 4 5 6; do
+            out="$(curl -sS -o /dev/null --max-time 20 -w '%{http_code} %{redirect_url}' "$URL/" 2>/dev/null)" || out="000 "
+            status="${out%% *}"
+            location="${out#* }"
+            case "$status" in
+              000|404|5??) sleep 10 ;;
+              *) break ;;
+            esac
+          done
+          host="$(printf '%s' "$location" | sed -E 's#^[a-z]+://([^/:?]+).*#\1#')"
+          case "$status" in
+            30[1278])
+              case "$host" in
+                cloudflareaccess.com|*.cloudflareaccess.com)
+                  result="Protected by Cloudflare Access (redirects to sign-in)." ;;
+                *)
+                  result="Unexpected redirect (HTTP $status), not to Cloudflare Access."
+                  echo "::warning::Preview redirects somewhere other than Cloudflare Access. Check that Access is on." ;;
+              esac ;;
+            401|403)
+              result="Protected (HTTP $status)." ;;
+            200)
+              result="Open to everyone: Cloudflare Access is not on yet."
+              echo "::warning::The web preview is open to everyone. Turn on Cloudflare Access for sidequest-preview in the Cloudflare dashboard." ;;
+            *)
+              result="Could not confirm protection (HTTP $status)."
+              echo "::warning::Could not check the web preview (HTTP $status)." ;;
+          esac
+          echo "$result"
+          {
+            echo "### Web preview published"
+            echo "Address: $URL"
+            echo ""
+            echo "Access check: $result"
+          } >> "$GITHUB_STEP_SUMMARY"
