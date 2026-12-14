@@ -1,5 +1,7 @@
 # Google Maps key for iOS (owner guide)
 
+> **History (2026-12-14).** The app no longer uses Google Maps or any map key. The map is MapLibre with free OpenFreeMap tiles (see `docs/DECISIONS.md`). This page is kept as history only.
+
 Issue #172. Follow these steps by hand. They make a Google Maps key that only works in the Sidequest iPhone app, and store it on your Mac in a file Git ignores.
 
 ## Read this first

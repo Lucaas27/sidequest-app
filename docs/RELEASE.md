@@ -15,7 +15,8 @@ installing on the phone stay manual on the owner's Mac.
 ## Build environments
 
 Each environment is one JSON file passed with `--dart-define-from-file`. The keys
-are `ACTIVITY_SOURCE`, `API_BASE_URL` and `MAPS_API_KEY`.
+are `ACTIVITY_SOURCE`, `API_BASE_URL`, `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY`. The map needs no key.
 
 | File | Tracked | Use |
 |---|---|---|
@@ -30,10 +31,8 @@ credentials, query or fragment). A missing or invalid URL shows an error on
 launch; API failures never fall back to sample data. Previously fetched API
 results may be shown with an offline notice.
 
-`MAPS_API_KEY` is optional: an empty value uses the fallback map. Use a
-platform-restricted key when supported; iOS Maps is not wired yet, so even a
-key in this file does not enable Google tiles on iPhone. See
-[Maps key setup](MAPS_API_KEY.md). Never commit a real key or URL.
+The map uses free OpenFreeMap tiles and needs no key. Never commit a real key
+or URL.
 
 ### Try real activities on an iPhone
 
@@ -49,8 +48,7 @@ backend. This walkthrough does not deploy anything. From the repo root:
 
    Keep `ACTIVITY_SOURCE` as `api`. Set `API_BASE_URL` to the staging backend's
    HTTPS origin, for example `https://your-backend.example` (no trailing path).
-   Enter a restricted Maps key in `MAPS_API_KEY` if you have one, or leave it
-   empty; iPhone currently uses the fallback map either way. The example's
+   The example's
    empty URL deliberately produces an error until filled in. The file is
    ignored by Git; don't paste real values into tracked files or issues.
 

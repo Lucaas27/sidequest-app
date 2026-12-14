@@ -1,5 +1,7 @@
 # Google Maps key (Map Explorer)
 
+> **History (2026-12-14).** The app no longer uses Google Maps or any map key. The map is MapLibre with free OpenFreeMap tiles (see `docs/DECISIONS.md`). This page is kept as history only.
+
 The key is never committed. With no key, Map Explorer draws a fallback map
 (grid, price pins from the activity coordinates). The web preview, tests and CI
 use that path.

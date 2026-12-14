@@ -143,7 +143,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 1. **Fonts:** bundled (above).
 2. **Imagery:** Unsplash replacements. Four are accepted (above), including a kayak photo without people or brands (#73).
 3. **Redirect:** approved. "Visit host site" opens the host URL externally, which needs a URL-launch dependency.
-4. **Map:** approved as Google Maps (`google_maps_flutter`) for Map Explorer. The Maps API key stays outside the repo.
+4. **Map:** ~~approved as Google Maps (`google_maps_flutter`) for Map Explorer.~~ _Superseded 2026-12-14 (owner request): MapLibre (`maplibre_gl`) with the OpenFreeMap "liberty" style, no key. The app's own price pins are drawn over the map, and the credit line "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" stays visible._
 5. **Dark theme:** built in #67. It follows the system setting; there is no in-app toggle yet.
 6. **Brand:** the app is "Sidequest", with the Loop mark, the wordmark and the motto "Go Off Script."; VibeSpot text in the Stitch screens is not used.
 
