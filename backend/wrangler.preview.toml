@@ -1,0 +1,17 @@
+# Private web preview: serves the Flutter web build (../build/web) and forwards
+# /v1/* to the STAGING API Worker through a service binding. It must never point
+# at production (sidequest-api); test/preview.test.ts fails if it does.
+# No KV, secrets or vars. The owner protects it with Cloudflare Access.
+# Build the web app first, then deploy with:
+#   npx wrangler deploy --config wrangler.preview.toml
+name = "sidequest-preview"
+main = "src/preview.ts"
+compatibility_date = "2026-08-01"
+workers_dev = true
+preview_urls = false
+
+assets = { directory = "../build/web", binding = "ASSETS", not_found_handling = "single-page-application", run_worker_first = ["/v1/*"] }
+
+services = [
+  { binding = "API", service = "sidequest-api-staging" }
+]
