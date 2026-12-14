@@ -1,3 +1,5 @@
+import '../../../core/auth/auth_service.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +36,7 @@ class AppShell extends StatefulWidget {
     this.showLocationRationale = false,
     this.updateClient,
     this.buildNumber,
+    this.authService = const DisabledAuthService(),
     super.key,
   });
 
@@ -45,6 +48,7 @@ class AppShell extends StatefulWidget {
   final bool showLocationRationale;
   final AppUpdateClient? updateClient;
   final int? buildNumber;
+  final AuthService authService;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -89,11 +93,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _recent.load();
     _loadDefaults();
     _checkForUpdate();
+    widget.authService.restoreSession();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _checkForUpdate();
+    if (state == AppLifecycleState.resumed) {
+      _checkForUpdate();
+      widget.authService.restoreSession();
+    }
   }
 
   Future<void> _checkForUpdate() async {
@@ -311,6 +319,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         recent: _recent,
                       ),
                       ProfileScreen(
+                        authService: widget.authService,
                         preferences: _preferences,
                         saved: _saved,
                         recent: _recent,

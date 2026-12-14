@@ -36,7 +36,7 @@ class SidequestApp extends StatelessWidget {
 
   final AppConfig? config;
 
-  /// Account sign-in. Not used by any screen yet.
+  /// Account sign-in, used by the Profile tab.
   final AuthService authService;
   final LocationService? locationService;
   final bool showLocationRationale;
@@ -62,6 +62,7 @@ class SidequestApp extends StatelessWidget {
               ),
             )
           : AppShell(
+              authService: authService,
               locationService: locationService,
               showLocationRationale: showLocationRationale,
               updateClient: config?.activitySource == ActivitySource.api
