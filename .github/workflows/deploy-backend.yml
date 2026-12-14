@@ -9,6 +9,10 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      # The web preview Worker deploys from web-preview.yml, not here.
+      - '!backend/src/preview.ts'
+      - '!backend/wrangler.preview.toml'
+      - '!backend/test/preview.test.ts'
   workflow_dispatch:
     inputs:
       environment:
