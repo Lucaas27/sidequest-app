@@ -14,6 +14,7 @@ GitHub CLI was not signed in when this page was written, so the issue states bel
 - Activity detail that opens the host's own site.
 - Cloudflare Worker activity API with Geoapify, Skiddle, Ticketmaster and Viator providers, and a KV cache.
 - Sample data fallback when no API is set.
+- Email account sign-in with a 6-digit code (#96): built. Profile has a sign-in sheet, the Worker checks the sign-in on `/v1/me`, and each staging deploy runs an automatic account check. The owner has not yet checked real sign-in on a phone (see the manual check in [setup/SUPABASE.md](setup/SUPABASE.md)).
 - CI: Flutter checks, factory tests, backend checks, secret scan and an unsigned iOS build.
 
 Signing the app and installing it on the phone stay manual, on the owner's Mac (see [Release builds](RELEASE.md)).
@@ -27,7 +28,6 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 | | Google Maps iOS key guide written ([setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)); iOS native wiring still to do, real tiles on iPhone unverified | #172 |
 | | Crash reporting: recommendation written ([proposal](proposals/CRASH_REPORTING.md)), waiting for the owner; no SDK added | #113 |
 | | Weekend alerts push plan written, Proposed ([proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md)); push is not built and needs a paid Apple team, so the alerts toggle stays hidden | #98 |
-| 2. Email account sign-in | Supabase email account sign-in with a 6-digit code | #96 |
 | 3. API protection and monitoring | Protect the Worker API | #99 |
 | | Monitoring | #100 |
 | 4. Sync | Sync saved spots and preferences | #97 |

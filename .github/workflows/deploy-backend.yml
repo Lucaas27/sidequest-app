@@ -141,6 +141,30 @@ jobs:
           BASE_URL: ${{ steps.deploy.outputs.url }}
         run: bash backend/scripts/smoke-health.sh "$BASE_URL"
 
+      # Staging only. Prints status codes and pass or fail, never a token, key, email or id.
+      - name: Live account check
+        env:
+          TARGET: ${{ steps.target.outputs.env }}
+          BASE_URL: ${{ steps.deploy.outputs.url }}
+          SUPABASE_URL_STAGING: ${{ vars.SUPABASE_URL_STAGING }}
+        run: |
+          if [ "$TARGET" != "staging" ]; then
+            echo "Account check runs on staging only; skipped for $TARGET."
+            exit 0
+          fi
+          if [ -z "$SUPABASE_URL_STAGING" ]; then
+            echo "::warning::Account check skipped: SUPABASE_URL_STAGING is not set."
+            echo "### Account check skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "SUPABASE_URL_STAGING is not set, so sign-in protection was not checked." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if bash backend/scripts/live-auth-check.sh "$BASE_URL" "$SUPABASE_URL_STAGING"; then
+            echo "### Account check passed (staging)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Account check failed (staging)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
       - name: Summary
         env:
           TARGET: ${{ steps.target.outputs.env }}

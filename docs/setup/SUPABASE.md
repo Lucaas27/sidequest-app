@@ -78,6 +78,24 @@ Every value below is a placeholder such as `<project-ref>` or `<your publishable
 
 10. **Record that you are done.** Comment on #170 with "Dev project created, email sign-in on with code templates, anonymous sign-ins off, asymmetric key on, JWKS check returned 200 with N keys." Do not include the project ref, URL or any key. The factory then marks the guide as followed and can start #96.
 
+## Manual sign-in check
+
+The automatic check after each staging deploy cannot sign in, because it has no inbox. Run this once yourself to see a real `200`.
+
+1. Build the app with your ignored config, for example `flutter run --dart-define-from-file=config/staging.json`.
+2. Open Profile, tap **Sign in or create account**, enter your email, then the 6-digit code from the email.
+3. Get the access token from your own debug session. Put it in a shell variable without showing it, and run the check. It prints only the status code:
+
+   ```bash
+   read -rs TOKEN   # paste the token; nothing is shown
+   curl -sS -o /dev/null -w 'HTTP status: %{http_code}\n' \
+     -H "Authorization: Bearer $TOKEN" "https://<worker-url>/v1/me"
+   unset TOKEN
+   ```
+
+   Good result: `HTTP status: 200`. `401` means the token was not accepted. `503` means the Worker has no Supabase address (check `SUPABASE_URL_STAGING`).
+4. Do not paste the token, your email or any id into an issue or chat. Comment only "Manual sign-in check returned 200".
+
 ## Troubleshooting
 
 - **JWKS shows 0 keys:** the asymmetric key is not the current key yet. Redo step 5.
