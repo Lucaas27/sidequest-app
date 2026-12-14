@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   # Official replacement for the deprecated package:flutter/material.dart
   # import in Flutter 3.50. Exports MaterialApp, Scaffold and Text.
-  material_ui: ^1.12.0
+  material_ui: ^1.13.0
   # Lucide outline icons for the tab bar (approved 2026-12-03, MIT licence).
   lucide_icons_flutter: ^4.0.5
   # Opens the host's site in the browser (approved 2026-12-04, issue #62).
@@ -20,7 +20,7 @@ dependencies:
   shared_preferences: ^2.5.6
   # Map Explorer tiles (approved 2026-12-04, issue #66). The key comes from --dart-define only.
   google_maps_flutter: ^2.12.0
-  http: ^1.6.0
+  http: ^1.7.0
   # Device location for nearby activity searches (approved in #83).
   geolocator: ^14.0.2
 
