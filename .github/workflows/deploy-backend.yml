@@ -104,6 +104,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           KV_NAMESPACE_ID_STAGING: ${{ vars.KV_NAMESPACE_ID_STAGING }}
           KV_NAMESPACE_ID_PRODUCTION: ${{ vars.KV_NAMESPACE_ID_PRODUCTION }}
+          SUPABASE_URL_STAGING: ${{ vars.SUPABASE_URL_STAGING }}
+          SUPABASE_URL_PRODUCTION: ${{ vars.SUPABASE_URL_PRODUCTION }}
           TARGET: ${{ steps.target.outputs.env }}
         run: |
           if ! node scripts/deploy-config.ts "$TARGET"; then

@@ -5,6 +5,7 @@ import { TicketmasterProvider } from './providers/ticketmaster';
 import { SkiddleProvider } from './providers/skiddle';
 import { ProviderError } from './providers/adapter';
 import type { ActivityProvider } from './providers/adapter';
+import { verifyBearer } from './auth';
 import { getActivity, searchActivities } from './activities';
 
 export interface Env {
@@ -12,6 +13,8 @@ export interface Env {
   API_VERSION: string;
   MIN_BUILD?: string;
   LATEST_BUILD?: string;
+  // Plain var: the Supabase project address. Empty means private routes are off.
+  SUPABASE_URL?: string;
   UPDATE_MESSAGE?: string;
   STORE_URL?: string;
   // Worker secret (`wrangler secret put GEOAPIFY_API_KEY`). Never in wrangler.toml.
@@ -182,6 +185,21 @@ export default {
     if (url.pathname === '/v1/activities' || /^\/v1\/activities\/[^/]+$/.test(url.pathname)) {
       if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
       return activityRoute(url, env, context);
+    }
+
+    if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) {
+      // Every private route needs a valid sign-in first, whatever the method.
+      const auth = await verifyBearer(request.headers.get('Authorization'), env.SUPABASE_URL);
+      if (!auth.ok) {
+        return auth.reason === 'not_configured'
+          ? errorResponse(503, 'auth_not_configured', 'Sign-in checks are not configured')
+          : errorResponse(401, 'unauthorized', 'Sign in to use this route');
+      }
+      if (url.pathname === '/v1/me') {
+        if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+        // Never return the user id or email.
+        return json({ signedIn: true });
+      }
     }
 
     const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));

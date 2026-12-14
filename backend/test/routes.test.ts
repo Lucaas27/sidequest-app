@@ -47,13 +47,14 @@ describe('planned v1 routes', () => {
     ['GET', '/v1/me/preferences'],
     ['PUT', '/v1/me/preferences'],
     ['PUT', '/v1/me/devices/some-token'],
-  ])('%s %s answers 501 with an error body', async (method, path) => {
+  ])('%s %s is guarded before it can answer (503 here: no project set)', async (method, path) => {
     const response = await SELF.fetch(`https://example.test${path}`, { method });
 
-    expect(response.status).toBe(501);
+    // The sign-in guard runs first. Signed-in requests reaching 501 are tested in auth.test.ts.
+    expect(response.status).toBe(503);
     const body: unknown = await response.json();
     expect(validateAgainstContract('Error', body)).toEqual([]);
-    expect(body).toMatchObject({ error: { code: 'not_implemented' } });
+    expect(body).toMatchObject({ error: { code: 'auth_not_configured' } });
   });
 
   it('answers 405 for a method the contract does not define on a planned route', async () => {
