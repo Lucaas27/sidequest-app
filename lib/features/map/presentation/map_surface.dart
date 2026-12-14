@@ -1,18 +1,33 @@
 import 'dart:math' as math;
 
-import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
+import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
 
-/// Google Maps key, supplied at build time with
-/// `--dart-define=MAPS_API_KEY=...`. It is never committed. Empty means the
-/// app draws [FallbackMapSurface] instead of loading Google tiles.
-const String mapsApiKey = String.fromEnvironment('MAPS_API_KEY');
+/// OpenFreeMap's free vector style. No account or key is needed.
+const String mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+
+/// Where the OpenStreetMap credit links to.
+final Uri openStreetMapCopyright = Uri.parse(
+  'https://www.openstreetmap.org/copyright',
+);
+
+/// Height of the credit strip along the bottom of the real map. The map
+/// screen keeps its overlays above it so the credit stays visible.
+const double mapCreditHeight = 16;
+
+/// When true, [defaultMapSurface] draws [FallbackMapSurface]. Widget tests
+/// set it (see `test/flutter_test_config.dart`) so no platform view or
+/// network map is created.
+@visibleForTesting
+bool useFallbackMapSurface = false;
 
 /// Price label on a pin: "Free" or "£42", or null when the price is unknown.
 /// Same format as the price line, so a pin and its card agree.
@@ -23,8 +38,8 @@ String? pinLabel(Activity a) {
   return formatMoney(from, currency: a.price.currency);
 }
 
-/// Builds the map behind the pins. Tests and the key-less app use the
-/// fallback; a real key swaps in Google Maps.
+/// Builds the map behind the pins. The app uses [MapLibreMapSurface]; tests
+/// use [FallbackMapSurface].
 typedef MapSurfaceBuilder = Widget Function(
   BuildContext context,
   List<Activity> all,
@@ -43,7 +58,7 @@ Widget defaultMapSurface(
   ValueChanged<String> onSelect,
   ValueNotifier<GeoPoint> centre,
   void Function(GeoPoint, double, double) onMove,
-) => mapsApiKey.isEmpty
+) => useFallbackMapSurface
     ? FallbackMapSurface(
         visible: visible,
         selectedId: selectedId,
@@ -51,7 +66,7 @@ Widget defaultMapSurface(
         centre: centre,
         onMove: onMove,
       )
-    : GoogleMapSurface(
+    : MapLibreMapSurface(
         visible: visible,
         selectedId: selectedId,
         onSelect: onSelect,
@@ -272,9 +287,67 @@ class _GridPainter extends CustomPainter {
       old.background != background || old.line != line;
 }
 
-/// Real Google Maps tiles. Only built when [mapsApiKey] is set.
-class GoogleMapSurface extends StatefulWidget {
-  const GoogleMapSurface({
+/// The credit line OpenFreeMap and OpenStreetMap ask for. "OpenStreetMap"
+/// opens the OpenStreetMap copyright page.
+class MapCreditLine extends StatelessWidget {
+  const MapCreditLine({this.onOpenLink, super.key});
+
+  /// Opens a link. Defaults to the browser; tests pass a fake.
+  final Future<void> Function(Uri uri)? onOpenLink;
+
+  static const String text =
+      'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
+
+  Future<void> _open(Uri uri) async {
+    final open = onOpenLink;
+    if (open != null) return open(uri);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(fontSize: 10, height: 1.2, color: scheme.onSurfaceVariant);
+    return Semantics(
+      container: true,
+      label: text,
+      link: true,
+      onTap: () => _open(openStreetMapCopyright),
+      child: ExcludeSemantics(
+        // Scales down rather than cutting the credit off on narrow screens
+        // or with large text.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GestureDetector(
+            key: const Key('mapCredit'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _open(openStreetMapCopyright),
+            child: Text.rich(
+              const TextSpan(
+                text: 'OpenFreeMap © OpenMapTiles Data from ',
+                children: [
+                  TextSpan(
+                    text: 'OpenStreetMap',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                  ),
+                ],
+              ),
+              style: style,
+              maxLines: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Real street map from OpenFreeMap, drawn with MapLibre. The price pins are
+/// the app's own widgets, placed over the map at each activity's screen
+/// position.
+class MapLibreMapSurface extends StatefulWidget {
+  const MapLibreMapSurface({
     required this.visible,
     required this.selectedId,
     required this.onSelect,
@@ -287,13 +360,20 @@ class GoogleMapSurface extends StatefulWidget {
   final ValueChanged<String> onSelect;
   final ValueNotifier<GeoPoint> centre;
   final void Function(GeoPoint, double, double) onMove;
+
+  static const double initialZoom = 11.5;
+
   @override
-  State<GoogleMapSurface> createState() => _GoogleMapSurfaceState();
+  State<MapLibreMapSurface> createState() => _MapLibreMapSurfaceState();
 }
 
-class _GoogleMapSurfaceState extends State<GoogleMapSurface> {
-  gm.GoogleMapController? controller;
-  late GeoPoint point = widget.centre.value;
+class _MapLibreMapSurfaceState extends State<MapLibreMapSurface> {
+  ml.MapLibreMapController? _controller;
+  late GeoPoint _point = widget.centre.value;
+  Map<String, Offset> _pins = const {};
+  bool _placing = false;
+  bool _placeAgain = false;
+
   @override
   void initState() {
     super.initState();
@@ -301,63 +381,161 @@ class _GoogleMapSurfaceState extends State<GoogleMapSurface> {
   }
 
   @override
+  void didUpdateWidget(MapLibreMapSurface old) {
+    super.didUpdateWidget(old);
+    if (old.centre != widget.centre) {
+      old.centre.removeListener(_recenter);
+      widget.centre.addListener(_recenter);
+    }
+    if (!listEquals(old.visible, widget.visible)) _placePins();
+  }
+
+  @override
   void dispose() {
     widget.centre.removeListener(_recenter);
-    controller?.dispose();
     super.dispose();
   }
 
   void _recenter() {
     final p = widget.centre.value;
-    controller?.animateCamera(
-      gm.CameraUpdate.newLatLng(gm.LatLng(p.latitude, p.longitude)),
+    _controller?.animateCamera(
+      ml.CameraUpdate.newLatLng(ml.LatLng(p.latitude, p.longitude)),
     );
   }
 
-  Future<void> _idle() async {
-    final c = controller;
+  /// Converts every visible activity to a screen position in one call. A
+  /// call that arrives while one is running is folded into one more run.
+  Future<void> _placePins() async {
+    final c = _controller;
     if (c == null) return;
-    final bounds = await c.getVisibleRegion();
+    if (_placing) {
+      _placeAgain = true;
+      return;
+    }
+    _placing = true;
+    try {
+      do {
+        _placeAgain = false;
+        final activities = widget.visible;
+        final points = await c.toScreenLocationBatch([
+          for (final a in activities) ml.LatLng(a.latitude, a.longitude),
+        ]);
+        if (!mounted) return;
+        setState(() {
+          _pins = {
+            for (var i = 0; i < activities.length && i < points.length; i++)
+              activities[i].id: Offset(
+                points[i].x.toDouble(),
+                points[i].y.toDouble(),
+              ),
+          };
+        });
+      } while (_placeAgain && mounted);
+    } catch (_) {
+      // The map can be torn down mid-call; the next camera event retries.
+    } finally {
+      _placing = false;
+    }
+  }
+
+  Future<void> _idle() async {
+    final c = _controller;
+    if (c == null) return;
+    _placePins();
+    final ml.LatLngBounds bounds;
+    try {
+      bounds = await c.getVisibleRegion();
+    } catch (_) {
+      return;
+    }
     if (!mounted) return;
+    final target = c.cameraPosition?.target;
+    if (target != null) {
+      _point = GeoPoint(latitude: target.latitude, longitude: target.longitude);
+    }
     var longitudeSpan =
         (bounds.northeast.longitude - bounds.southwest.longitude).abs();
     if (longitudeSpan > 180) longitudeSpan = 360 - longitudeSpan;
     final width =
-        longitudeSpan * 111.32 * math.cos(point.latitude * math.pi / 180).abs();
+        longitudeSpan *
+        111.32 *
+        math.cos(_point.latitude * math.pi / 180).abs();
     final height =
         (bounds.northeast.latitude - bounds.southwest.latitude).abs() * 111.32;
-    widget.onMove(point, width, math.sqrt(width * width + height * height) / 2);
+    widget.onMove(
+      _point,
+      width,
+      math.sqrt(width * width + height * height) / 2,
+    );
   }
 
   @override
-  Widget build(BuildContext context) => gm.GoogleMap(
-    initialCameraPosition: gm.CameraPosition(
-      target: gm.LatLng(point.latitude, point.longitude),
-      zoom: 11.5,
-    ),
-    onMapCreated: (c) => controller = c,
-    onCameraMove: (camera) => point = GeoPoint(
-      latitude: camera.target.latitude,
-      longitude: camera.target.longitude,
-    ),
-    onCameraIdle: _idle,
-    zoomControlsEnabled: false,
-    myLocationButtonEnabled: false,
-    mapToolbarEnabled: false,
-    markers: {
-      for (final a in widget.visible)
-        gm.Marker(
-          markerId: gm.MarkerId(a.id),
-          position: gm.LatLng(a.latitude, a.longitude),
-          zIndexInt: a.id == widget.selectedId ? 1 : 0,
-          icon: gm.BitmapDescriptor.defaultMarkerWithHue(
-            a.id == widget.selectedId
-                ? gm.BitmapDescriptor.hueRed
-                : gm.BitmapDescriptor.hueAzure,
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final ordered = [
+      ...widget.visible.where((a) => a.id != widget.selectedId),
+      ...widget.visible.where((a) => a.id == widget.selectedId),
+    ];
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        Positioned.fill(
+          child: Semantics(
+            label: 'Map',
+            child: ml.MapLibreMap(
+              styleString: mapStyleUrl,
+              initialCameraPosition: ml.CameraPosition(
+                target: ml.LatLng(_point.latitude, _point.longitude),
+                zoom: MapLibreMapSurface.initialZoom,
+              ),
+              onMapCreated: (c) => _controller = c,
+              onStyleLoadedCallback: _placePins,
+              trackCameraPosition: true,
+              onCameraMove: (camera) {
+                _point = GeoPoint(
+                  latitude: camera.target.latitude,
+                  longitude: camera.target.longitude,
+                );
+                _placePins();
+              },
+              onCameraIdle: _idle,
+              compassEnabled: false,
+              myLocationEnabled: false,
+              rotateGesturesEnabled: false,
+              tiltGesturesEnabled: false,
+              // The app draws its own credit line below.
+              attributionEnabled: false,
+              logoEnabled: false,
+            ),
           ),
-          infoWindow: gm.InfoWindow(title: pinLabel(a)),
-          onTap: () => widget.onSelect(a.id),
         ),
-    },
-  );
+        for (final a in ordered)
+          if (_pins[a.id] case final at?)
+            Positioned(
+              left: at.dx,
+              top: at.dy,
+              child: FractionalTranslation(
+                translation: const Offset(-0.5, -0.5),
+                child: _PricePin(
+                  key: Key('pin-${a.id}'),
+                  activity: a,
+                  selected: a.id == widget.selectedId,
+                  onTap: () => widget.onSelect(a.id),
+                ),
+              ),
+            ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: safeBottom,
+          height: mapCreditHeight,
+          child: ColoredBox(
+            color: scheme.surface.withValues(alpha: 0.75),
+            child: const Center(child: MapCreditLine()),
+          ),
+        ),
+      ],
+    );
+  }
 }

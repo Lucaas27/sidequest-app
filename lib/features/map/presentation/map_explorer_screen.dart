@@ -285,10 +285,14 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                             ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                     ),
+                  // Keeps the card clear of the map's credit strip and the
+                  // phone's home indicator.
                   Positioned(
                     left: AppSpacing.x4,
                     right: AppSpacing.x4,
-                    bottom: AppSpacing.x4,
+                    bottom:
+                        math.max(AppSpacing.x4, mapCreditHeight) +
+                        MediaQuery.paddingOf(context).bottom,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

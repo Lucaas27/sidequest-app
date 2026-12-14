@@ -101,6 +101,35 @@ jobs:
           echo "Scanning $range"
           gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="$range" .
 
+  # Unsigned debug APK with no keys. maplibre_gl needs JDK 21 for Android builds.
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/code-changed.sh
+      - uses: actions/setup-java@v6
+        if: steps.changes.outputs.code == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        if: steps.changes.outputs.code == 'true'
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - if: steps.changes.outputs.code == 'true'
+        run: flutter pub get
+      - name: Build Android (debug APK)
+        if: steps.changes.outputs.code == 'true'
+        run: flutter build apk --debug
+
   # The repository is public, so GitHub-hosted macOS minutes are free (owner approval
   # 2026-12-12). This build is unsigned: no team, no secrets, no provider or Maps keys.
   ios-build:

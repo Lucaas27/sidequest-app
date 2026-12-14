@@ -30,7 +30,7 @@ ios/build/
 .idea/
 .DS_Store
 
-# Build config with real keys (MAPS_API_KEY etc.): local only. The .example copies are tracked.
+# Build config with real addresses and keys: local only. The .example copies are tracked.
 /config/staging.json
 /config/production.json
 
