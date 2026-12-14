@@ -1,6 +1,6 @@
 # Supabase development project setup
 
-Owner guide for [#170](https://github.com/Lucaas27/sidequest-app/issues/170). It walks you through making one **development** Supabase project for Sidequest's Guest sign-in and, later, saved spots and preferences.
+Owner guide for [#170](https://github.com/Lucaas27/sidequest-app/issues/170). It walks you through making one **development** Supabase project for Sidequest's email account sign-in and, later, saved spots and preferences.
 
 Nothing in the app or Worker uses Supabase yet. This guide only prepares the account. The code comes later in [#96](https://github.com/Lucaas27/sidequest-app/issues/96).
 
@@ -29,9 +29,13 @@ Every value below is a placeholder such as `<project-ref>` or `<your publishable
 
 3. **Note the project reference.** Open **Project Settings > General**. The *Project ID* (also called the project reference) is the short string in your URL. It is an identifier, not a credential. You will put it in `<project-ref>` below.
 
-4. **Turn on anonymous sign-ins.** Open **Authentication > Sign In / Providers** (the older dashboard may call it *Providers* or *Settings*). Find **Allow anonymous sign-ins** and turn it on, then save. This is what makes a "Guest" identity possible without an email or password.
-   - Anonymous users still count as signed-in users, so abuse is possible. Rate-limit and CAPTCHA protection is handled later in [#99](https://github.com/Lucaas27/sidequest-app/issues/99).
-   - Leave email, phone and social providers off for now.
+4. **Turn on email sign-in with a 6-digit code.** Open **Authentication > Sign In / Providers** (the older dashboard may call it *Providers* or *Settings*).
+   - Open the **Email** provider and turn it on. Keep **Confirm email** on.
+   - Leave **Allow anonymous sign-ins** off. Sidequest has no guest identity. People browse signed out and can create an account later from Profile.
+   - Leave phone and social providers off for now.
+   - Open **Authentication > Emails** (older dashboards: **Authentication > Email Templates**). Edit the **Magic Link** and **Confirm signup** templates so the message shows the code instead of a link. In the message body, use `{{ .Token }}`, for example: `Your Sidequest code is {{ .Token }}`. Remove the `{{ .ConfirmationURL }}` link from both templates, then save each one.
+   - The app asks for the 6-digit code, so no link or redirect address is needed.
+   - **Email limits.** Supabase's built-in email sender allows only a few emails per hour. That is fine for development. A custom email sender for release is a later owner decision. Rate-limit and CAPTCHA protection is handled in [#99](https://github.com/Lucaas27/sidequest-app/issues/99).
 
 5. **Switch to asymmetric JWT signing keys.** Open **Project Settings > JWT Keys** (older dashboards: **Authentication > JWT Keys** or **Project Settings > API > JWT Settings**).
    - Choose **Migrate JWT secret** or **Create a new signing key**, and make an asymmetric key (ECC P-256 is the usual choice, RSA also works). Make it the **current** key.
@@ -72,12 +76,13 @@ Every value below is a placeholder such as `<project-ref>` or `<your publishable
    - If a later task truly needs it, it would live only as a Worker secret (`wrangler secret put <NAME>`) or a GitHub secret, and you would be asked first.
    - If one ever leaks, rotate it at once (see [SECRETS.md](../SECRETS.md)).
 
-10. **Record that you are done.** Comment on #170 with "Dev project created, anonymous sign-in on, asymmetric key on, JWKS check returned 200 with N keys." Do not include the project ref, URL or any key. The factory then marks the guide as followed and can start #96.
+10. **Record that you are done.** Comment on #170 with "Dev project created, email sign-in on with code templates, anonymous sign-ins off, asymmetric key on, JWKS check returned 200 with N keys." Do not include the project ref, URL or any key. The factory then marks the guide as followed and can start #96.
 
 ## Troubleshooting
 
 - **JWKS shows 0 keys:** the asymmetric key is not the current key yet. Redo step 5.
-- **Anonymous sign-in option missing:** your dashboard layout may differ. Search the dashboard for "anonymous".
+- **Email provider or templates not found:** your dashboard layout may differ. Search the dashboard for "email".
+- **Email arrives with a link, not a code:** the template still uses the link. Redo the template edits in step 4.
 - **Project paused:** free projects pause when idle. Use **Restore project** in the dashboard before testing.
 - **Pasted a key somewhere by mistake:** treat it as leaked. Rotate it, then say in the issue which key was rotated (never the value).
 
@@ -86,4 +91,4 @@ Every value below is a placeholder such as `<project-ref>` or `<your publishable
 - [SECRETS.md](../SECRETS.md): where each secret lives and how to rotate it.
 - [INFRASTRUCTURE.md](../INFRASTRUCTURE.md): how Supabase fits with the Worker and app.
 - [CLOUD_MCP.md](../CLOUD_MCP.md): read-only MCP access to this development project.
-- [Supabase anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) and [JWT signing keys](https://supabase.com/docs/guides/auth/signing-keys).
+- [Supabase email sign-in with a code](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [JWT signing keys](https://supabase.com/docs/guides/auth/signing-keys).
