@@ -27,12 +27,14 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 | | Google Maps iOS key guide written ([setup/GOOGLE_MAPS_IOS.md](setup/GOOGLE_MAPS_IOS.md)); iOS native wiring still to do, real tiles on iPhone unverified | #172 |
 | | Crash reporting: recommendation written ([proposal](proposals/CRASH_REPORTING.md)), waiting for the owner; no SDK added | #113 |
 | | Weekend alerts push plan written, Proposed ([proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md)); push is not built and needs a paid Apple team, so the alerts toggle stays hidden | #98 |
-| 2. Guest sign-in | Supabase Guest identity | #96 |
+| 2. Email account sign-in | Supabase email account sign-in with a 6-digit code | #96 |
 | 3. API protection and monitoring | Protect the Worker API | #99 |
 | | Monitoring | #100 |
 | 4. Sync | Sync saved spots and preferences | #97 |
 | | Sync follow-up | #167 |
 | 5. Privacy and deletion | Privacy and account deletion | #110 |
+
+Offering accounts means in-app account deletion (phase 6, #110) must ship before any App Store release that includes email sign-in.
 
 All issue states above are unverified. Phases are planned one after another: do not start Supabase code before the setup guide exists.
 
