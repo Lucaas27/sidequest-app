@@ -10,7 +10,7 @@ GitHub CLI was not signed in when this page was written, so the issue states bel
 - Mood Quiz (its own tab and the Explore quiz card share the same filters).
 - Saved activities, kept on the phone.
 - Profile with the preferences that work.
-- Map search of the visible area on a real street map (MapLibre with free OpenFreeMap tiles, no key). Tests use an offline fallback map.
+- Map search of the visible area on a real street map (MapLibre with free OpenFreeMap tiles, no key; the OpenFreeMap credit line stays on the map). Tests use an offline fallback map.
 - Activity detail that opens the host's own site.
 - Cloudflare Worker activity API with Geoapify, Skiddle, Ticketmaster and Viator providers, and a KV cache.
 - Sample data fallback when no API is set.

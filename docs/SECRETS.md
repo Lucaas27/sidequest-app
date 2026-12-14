@@ -21,6 +21,9 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 | Supabase publishable key (public, but kept out of git) | Ignored `config/staging.json` or `config/production.json`, passed with `--dart-define-from-file` | Supabase dashboard > Project Settings > API Keys: create a new publishable key, update the ignored config, rebuild, then delete the old key |
 | Supabase project URL and JWKS URL (public, not secrets) | Project URL in the same ignored config. JWKS URL as a Worker var | Change only if the project is replaced. Setup guide: [setup/SUPABASE.md](setup/SUPABASE.md) |
 
+The map has no key and no secret. It is MapLibre with free OpenFreeMap tiles,
+and the OpenFreeMap and OpenStreetMap credit line must stay visible on it.
+
 Local untracked files must be covered by `.gitignore`. Check with
 `git check-ignore -v <file>` before you create one.
 

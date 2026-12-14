@@ -126,7 +126,7 @@ Fonts are bundled in `assets/fonts/` and declared in `pubspec.yaml` (family name
 | Dark discovery feed | Discovery Feed (Dark) | In build: dark theme, follows the system setting (issue #67) |
 | Filters | Filters | Sheet to refine time, budget, mood, distance |
 | Activity detail | Activity Detail | Hero, facts, host, what you'll do, time slots, "Visit host site" |
-| Map explorer | Map Explorer | Map with activity pins; Google Maps (issue #66) |
+| Map explorer | Map Explorer | Map with activity pins on MapLibre with free OpenFreeMap tiles, no key; the OpenFreeMap credit line stays visible (issue #66) |
 | Mood and vibe quiz | Mood & Vibe Quiz | Implemented as three steps (mood, budget, distance) with Skip in place of Reset; answers map to the shared filters and Discover's summary shows them |
 | Saved spots | Saved Spots | Saved activities |
 | Profile | Profile | Account and preferences |

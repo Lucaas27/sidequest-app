@@ -16,7 +16,8 @@ installing on the phone stay manual on the owner's Mac.
 
 Each environment is one JSON file passed with `--dart-define-from-file`. The keys
 are `ACTIVITY_SOURCE`, `API_BASE_URL`, `SUPABASE_URL` and
-`SUPABASE_PUBLISHABLE_KEY`. The map needs no key.
+`SUPABASE_PUBLISHABLE_KEY`. The map is MapLibre with free OpenFreeMap tiles and
+needs no key.
 
 | File | Tracked | Use |
 |---|---|---|
@@ -31,8 +32,8 @@ credentials, query or fragment). A missing or invalid URL shows an error on
 launch; API failures never fall back to sample data. Previously fetched API
 results may be shown with an offline notice.
 
-The map uses free OpenFreeMap tiles and needs no key. Never commit a real key
-or URL.
+There is no map key to set. The map's credit line (OpenFreeMap and
+OpenStreetMap) must stay visible in every build. Never commit a real key or URL.
 
 ### Try real activities on an iPhone
 
