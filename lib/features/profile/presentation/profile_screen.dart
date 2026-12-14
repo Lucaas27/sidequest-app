@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/auth_service.dart';
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -11,6 +12,7 @@ import '../../discovery/presentation/activity_format.dart';
 import '../application/preferences_controller.dart';
 import '../application/recently_viewed_controller.dart';
 import '../application/vibe_defaults_controller.dart';
+import 'account_section.dart';
 
 /// Profile tab: identity, recently viewed spots, vibe defaults and
 /// preferences, all from data stored on the device.
@@ -22,6 +24,7 @@ class ProfileScreen extends StatelessWidget {
     required this.defaults,
     required this.onOpenActivity,
     required this.onEditDefaults,
+    this.authService = const DisabledAuthService(),
     super.key,
   });
 
@@ -31,6 +34,7 @@ class ProfileScreen extends StatelessWidget {
   final VibeDefaultsController defaults;
   final void Function(Activity activity) onOpenActivity;
   final VoidCallback onEditDefaults;
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +95,8 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppSpacing.x6),
+        AccountSection(authService: authService),
         const SizedBox(height: AppSpacing.x6),
         Text('Recently viewed', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),
