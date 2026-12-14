@@ -23,6 +23,7 @@ dependencies:
   http: ^1.7.0
   # Device location for nearby activity searches (approved in #83).
   geolocator: ^14.0.2
+  supabase_flutter: ^2.18.5
 
 dev_dependencies:
   flutter_test:
