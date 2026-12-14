@@ -43,6 +43,14 @@
 
   <title>sidequest</title>
   <link rel="manifest" href="manifest.json">
+
+  <!--
+    MapLibre GL JS for the map. maplibre_gl 0.28.1 is written against
+    maplibre-gl 6.16.0 (kMapLibreJsVersion). Version 6 ships only an ES module,
+    which the plugin imports itself on first use, so only the stylesheet is
+    linked here. Change both together when maplibre_gl is upgraded.
+  -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
 </head>
 <body>
   <!--

@@ -11,7 +11,6 @@ import 'package:sidequest/main.dart';
 const _keys = {
   'ACTIVITY_SOURCE',
   'API_BASE_URL',
-  'MAPS_API_KEY',
   'SUPABASE_URL',
   'SUPABASE_PUBLISHABLE_KEY',
 };
@@ -103,11 +102,10 @@ void main() {
   });
 
   group('dart-define files', () {
-    test('config/dev.json is tracked with sample data and no key', () {
+    test('config/dev.json is tracked with sample data', () {
       final dev = _readJson('config/dev.json');
       expect(dev.keys.toSet(), _keys);
       expect(dev['ACTIVITY_SOURCE'], 'sample');
-      expect(dev['MAPS_API_KEY'], isEmpty);
     });
 
     test('each untracked config has a tracked example with the same keys', () {
@@ -116,7 +114,6 @@ void main() {
         expect(example.keys.toSet(), _keys, reason: name);
         expect(example['ACTIVITY_SOURCE'], 'api');
         expect(example['API_BASE_URL'], isEmpty);
-        expect(example['MAPS_API_KEY'], isEmpty);
       }
     });
   });

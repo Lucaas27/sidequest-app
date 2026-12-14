@@ -20,8 +20,7 @@ enum ActivitySource {
 
 /// Build-time settings from `--dart-define-from-file=config/<env>.json`.
 /// Without a file every value is its default, which runs on sample data.
-///
-/// `MAPS_API_KEY` is read where it is used (`map_surface.dart`), not here.
+/// The map needs no key (OpenFreeMap tiles).
 class AppConfig {
   const AppConfig({
     required this.activitySource,

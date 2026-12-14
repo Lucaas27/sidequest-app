@@ -1,7 +1,6 @@
 {
   "ACTIVITY_SOURCE": "sample",
   "API_BASE_URL": "",
-  "MAPS_API_KEY": "",
   "SUPABASE_URL": "",
   "SUPABASE_PUBLISHABLE_KEY": ""
 }
