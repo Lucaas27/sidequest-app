@@ -88,10 +88,12 @@ const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applic
 // Serves `dir` (brotli, as Cloudflare does) and /v1/* with sample data after a
 // 150 ms pause (the staging response time). `log` receives every request path
 // and status, so a test can see 404s.
-export async function startServers(dir, log = () => {}) {
+// `options.items` replaces the sample list. `options.detail(id)` may return
+// {status, body} to answer one detail request itself.
+export async function startServers(dir, log = () => {}, options = {}) {
   const tls = tlsPair();
   const packed = new Map();
-  const items = sampleItems();
+  const items = options.items ?? sampleItems();
   const png = testPng();
   const app = createServer(tls, (req, res) => {
     const u = new URL(req.url, 'https://x');
@@ -100,8 +102,11 @@ export async function startServers(dir, log = () => {}) {
         res.setHeader('content-type', 'application/json');
         if (u.pathname === '/v1/activities') res.end(JSON.stringify({ items, cursor: null, sources: {} }));
         else if (u.pathname.startsWith('/v1/activities/')) {
-          const item = items.find((x) => x.id === decodeURIComponent(u.pathname.split('/')[3]));
-          if (item) res.end(JSON.stringify(item)); else { res.statusCode = 404; res.end('{"error":{"code":"not_found","message":"no"}}'); }
+          const id = decodeURIComponent(u.pathname.split('/')[3]);
+          const custom = options.detail?.(id);
+          const item = items.find((x) => x.id === id);
+          if (custom) { res.statusCode = custom.status; res.end(JSON.stringify(custom.body ?? {})); }
+          else if (item) res.end(JSON.stringify(item)); else { res.statusCode = 404; res.end('{"error":{"code":"not_found","message":"no"}}'); }
         } else if (u.pathname === '/v1/places/reverse') res.end(JSON.stringify({ city: 'London' }));
         else res.end('{}');
         log(u.pathname, 200);

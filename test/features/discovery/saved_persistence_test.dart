@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -34,13 +35,18 @@ base class _ThrowingPlatform extends InMemorySharedPreferencesAsync {
 }
 
 class _Repo implements ActivityRepository {
-  _Repo(this.result, {this.throws = false});
+  _Repo(this.result, {this.throws = false, this.unsupported = false});
 
   final Activity? result;
-  final bool throws;
+  bool throws;
+  final bool unsupported;
+
+  Completer<void>? hold;
 
   @override
   Future<Activity?> getActivity(String id) async {
+    await hold?.future;
+    if (unsupported) throw const ActivityLookupUnsupported();
     if (throws) throw Exception('offline');
     return result;
   }
@@ -184,8 +190,9 @@ void main() {
     Future<void> pump(
       WidgetTester tester,
       ActivityRepository repo,
-      SavedController saved,
-    ) async {
+      SavedController saved, {
+      bool settle = true,
+    }) async {
       tester.view.physicalSize = const Size(390, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -209,7 +216,12 @@ void main() {
         ),
       );
       await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
+      if (settle) {
+        await tester.pumpAndSettle();
+      } else {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
     }
 
     testWidgets('an activity that is gone shows No longer listed', (
@@ -250,12 +262,62 @@ void main() {
       saved.dispose();
     });
 
-    testWidgets('a lookup error shows a retry state', (tester) async {
+    testWidgets('a lookup error keeps the details and the booking button', (
+      tester,
+    ) async {
       final saved = SavedController()..toggle(bareActivity);
       await pump(tester, _Repo(null, throws: true), saved);
       expect(find.text('No longer listed'), findsNothing);
-      expect(find.text('Could not load activity'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text(bareActivity.title), findsOneWidget);
+      expect(find.textContaining("Couldn't check"), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Visit host site'), findsOneWidget);
+      saved.dispose();
+    });
+
+    testWidgets('Try again recovers once the lookup works', (tester) async {
+      final saved = SavedController()..toggle(bareActivity);
+      final repo = _Repo(bareActivity, throws: true);
+      await pump(tester, repo, saved);
+      expect(find.text('Try again'), findsOneWidget);
+      repo.throws = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsNothing);
+      expect(find.textContaining("Couldn't check"), findsNothing);
+      saved.dispose();
+    });
+
+    testWidgets('a lookup the provider cannot answer shows no warning', (
+      tester,
+    ) async {
+      final saved = SavedController()..toggle(bareActivity);
+      await pump(tester, _Repo(null, unsupported: true), saved);
+      expect(find.text('No longer listed'), findsNothing);
+      expect(find.textContaining("Couldn't check"), findsNothing);
+      expect(find.text('Visit host site'), findsOneWidget);
+      saved.dispose();
+    });
+
+    testWidgets('a confirmed removal hides the booking button', (tester) async {
+      final saved = SavedController()..toggle(bareActivity);
+      await pump(tester, _Repo(null), saved);
+      expect(find.text('No longer listed'), findsOneWidget);
+      expect(find.text('Visit host site'), findsNothing);
+      saved.dispose();
+    });
+
+    testWidgets('details show while the lookup is still running', (
+      tester,
+    ) async {
+      final saved = SavedController()..toggle(bareActivity);
+      final repo = _Repo(bareActivity)..hold = Completer<void>();
+      await pump(tester, repo, saved, settle: false);
+      expect(find.byKey(const Key('detailLoading')), findsOneWidget);
+      expect(find.text(bareActivity.title), findsOneWidget);
+      repo.hold!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('detailLoading')), findsNothing);
       saved.dispose();
     });
   });

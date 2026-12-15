@@ -102,9 +102,20 @@ class ApiActivityRepository implements PagedActivityRepository {
       final data = await _load(uri);
       return _parse(data as Map<String, dynamic>, _origins[id] ?? _london);
     } on _NotFound {
+      // Only a provider that can look an event up by id can confirm a
+      // removal. An old Worker answers 404 for every Skiddle event, and a 404
+      // for an id from an unknown provider is just as unclear. Neither says
+      // anything about the event, so neither reads as a removal.
+      if (!_lookupPrefixes.any(id.startsWith)) {
+        throw const ActivityLookupUnsupported();
+      }
       return null;
     }
   }
+
+  /// Providers that can look one event up by id. A 404 from any other id
+  /// (Skiddle, or a prefix this app does not know) means "cannot check".
+  static const _lookupPrefixes = ['tm:', 'viator:', 'place:geoapify:'];
 
   Uri _uri(String path, Map<String, String> query) {
     final base = Uri.parse(baseUrl);
@@ -125,6 +136,7 @@ class ApiActivityRepository implements PagedActivityRepository {
             .get(uri, headers: {'X-App-Build': appBuild})
             .timeout(timeout);
         if (response.statusCode == 404) throw _NotFound();
+        if (response.statusCode == 501) throw const ActivityLookupUnsupported();
         if (response.statusCode >= 500) throw _Retryable();
         if (response.statusCode != 200) {
           throw StateError('Activity request failed');
@@ -139,6 +151,8 @@ class ApiActivityRepository implements PagedActivityRepository {
         offline = false;
         return decoded;
       } on _NotFound {
+        rethrow;
+      } on ActivityLookupUnsupported {
         rethrow;
       } on Object catch (e) {
         failure = e;

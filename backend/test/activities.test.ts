@@ -126,6 +126,28 @@ describe('activities aggregator', () => {
     expect(experience.detail).not.toHaveBeenCalled();
   });
 
+  it('answers 501, not 404, for a provider that cannot look events up by id', async () => {
+    const skiddle = { ...provider('skiddle'), detailSupported: false };
+    const result = await getActivity('skiddle:9001', { store: store(), providers: [skiddle], now });
+    expect(result.status).toBe(501);
+    expect(skiddle.detail).not.toHaveBeenCalled();
+  });
+
+  it('still serves a valid saved detail for a provider that cannot look events up', async () => {
+    const skiddle = { ...provider('skiddle'), detailSupported: false };
+    const kv = store();
+    await kv.put(`activity:detail:skiddle:9001`, JSON.stringify({ value: eventFixture, expiresAt: now.getTime() + 60_000 }));
+    const result = await getActivity('skiddle:9001', { store: kv, providers: [skiddle], now });
+    expect(result.status).toBe(200);
+    expect(skiddle.detail).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 when a provider that can look events up says it is gone', async () => {
+    const event = provider('ticketmaster', [], null);
+    const result = await getActivity('tm:gone', { store: store(), providers: [event], now });
+    expect(result.status).toBe(404);
+  });
+
   it('filters title and category, ranks equal-distance items by rating, and pages with an opaque cursor', async () => {
     const base = summaryOf(experienceFixture);
     const items = Array.from({ length: 22 }, (_, index) => ({ ...base, id: `viator:fixture-${index}`, title: `Gallery ${index}`, category: 'Art', coordinates: { lat: query.lat, lng: query.lng },

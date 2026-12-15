@@ -44,6 +44,7 @@ export interface SkiddleOptions {
 
 export class SkiddleProvider implements ActivityProvider {
   readonly id = 'skiddle' as const;
+  readonly detailSupported = false;
   private readonly options: SkiddleOptions;
 
   constructor(options: SkiddleOptions) {
