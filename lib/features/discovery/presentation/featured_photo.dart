@@ -43,11 +43,11 @@ Activity? pickFeatured(
   if (image == null || skip.contains(first.id)) return null;
   final frameHeight = frameWidth / featuredAspectRatio;
   return isSharpEnough(
-    image,
-    frameWidth: frameWidth,
-    frameHeight: frameHeight,
-    pixelRatio: pixelRatio,
-  )
+        image,
+        frameWidth: frameWidth,
+        frameHeight: frameHeight,
+        pixelRatio: pixelRatio,
+      )
       ? first
       : null;
 }

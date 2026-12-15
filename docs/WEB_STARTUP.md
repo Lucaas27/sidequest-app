@@ -93,3 +93,7 @@ Options for a later job: lazy-load the map and its stylesheet, or split `main.da
 It also prints the time from the tap to the page content, and the longest pause of the page after the tap. Those are from headless Chromium on the build machine, without throttling. They say nothing about iPhone Safari.
 
 Limits: a 404 for a Ticketmaster or Geoapify id cannot tell a removed event from an id the provider could not use, so the page says the host "may have been removed". Only ids with the `tm:`, `viator:` and `place:geoapify:` prefixes can show that state.
+
+### Discover photo evidence
+
+`scripts/perf/discover_photos_release.mjs <build dir> <proof dir> <before|after>` runs the same fixture against a release build of `main` and of a branch, at 320 and 390 px wide. The fixture photos are JPEGs that Chromium draws at the size written in the URL, so source size and bytes are real for the fixture but not for live provider photos. It records the photo requests and bytes of the first view, the source and drawn size of each photo, scrolling and paging (no repeats, same order), saving, opening an event and going back, and the Outdoors filter. Setup is the same as above. It is headless Chromium, not Safari.

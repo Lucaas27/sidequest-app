@@ -89,7 +89,9 @@ const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applic
 // 150 ms pause (the staging response time). `log` receives every request path
 // and status, so a test can see 404s.
 // `options.items` replaces the sample list. `options.detail(id)` may return
-// {status, body} to answer one detail request itself.
+// {status, body} to answer one detail request itself. `options.pages` serves
+// paged lists. `options.image(path, res)` may answer a photo request and
+// return true.
 export async function startServers(dir, log = () => {}, options = {}) {
   const tls = tlsPair();
   const packed = new Map();
@@ -100,7 +102,14 @@ export async function startServers(dir, log = () => {}, options = {}) {
     if (u.pathname.startsWith('/v1/')) {
       setTimeout(() => {
         res.setHeader('content-type', 'application/json');
-        if (u.pathname === '/v1/activities') res.end(JSON.stringify({ items, cursor: null, sources: {} }));
+        if (u.pathname === '/v1/activities' && options.pages) {
+          // options.pages: a list of item lists. The cursor is the next page number.
+          // A `category` query keeps only items of that category, as the Worker does.
+          const n = Number(u.searchParams.get('cursor') ?? 0);
+          const cat = u.searchParams.get('category');
+          const page = (options.pages[n] ?? []).filter((x) => !cat || x.category === cat);
+          res.end(JSON.stringify({ items: page, cursor: n + 1 < options.pages.length ? String(n + 1) : null, sources: {} }));
+        } else if (u.pathname === '/v1/activities') res.end(JSON.stringify({ items, cursor: null, sources: {} }));
         else if (u.pathname.startsWith('/v1/activities/')) {
           const id = decodeURIComponent(u.pathname.split('/')[3]);
           const custom = options.detail?.(id);
@@ -133,7 +142,8 @@ export async function startServers(dir, log = () => {}, options = {}) {
   // Photos come from another origin and send no CORS header, like the Skiddle host.
   const images = createServer(tls, (req, res) => {
     const name = new URL(req.url, 'https://x').pathname;
-    if (name === '/real.png') { res.setHeader('content-type', 'image/png'); res.end(png); log(name, 200); }
+    if (options.image?.(name, res)) log(name, res.statusCode);
+    else if (name === '/real.png') { res.setHeader('content-type', 'image/png'); res.end(png); log(name, 200); }
     else { res.statusCode = 404; res.end('not found'); log(name, 404); }
   });
   await Promise.all([new Promise((r) => app.listen(APP_PORT, '127.0.0.1', r)), new Promise((r) => images.listen(IMAGE_PORT, '127.0.0.1', r))]);
