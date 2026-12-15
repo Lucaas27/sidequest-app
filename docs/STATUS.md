@@ -16,7 +16,7 @@ GitHub CLI was not signed in when this page was written, so the issue states bel
 - Sample data fallback when no API is set.
 - Email account sign-in with a 6-digit code (#96): built. Profile has a sign-in sheet, the Worker checks the sign-in on `/v1/me`, and each staging deploy runs an automatic account check. The owner has not yet checked real sign-in on a phone (see the manual check in [setup/SUPABASE.md](setup/SUPABASE.md)).
 - CI: Flutter checks, factory tests, backend checks, secret scan and an unsigned iOS build.
-- Private web preview on every push to `main`: the workflow is built. It publishes only to `sidequest-preview.lucasgomes.dev`, the existing Custom Domain that Cloudflare Access already guards (see [setup/PREVIEW.md](setup/PREVIEW.md)). Not yet deployed by the workflow.
+- Private web preview on every push to `main`: the workflow is built. It publishes only to `sidequest-preview.lucasgomes.dev`, the existing Custom Domain that Cloudflare Access guards, and uses the staging API only. The owner guide, with the one-time steps and how to open it on a phone, is [setup/WEB_PREVIEW.md](setup/WEB_PREVIEW.md). On 2026-12-15 Access answered with its sign-in redirect on `/`, `/v1/health` and `/v1/activities`. A successful deploy by the workflow is not yet confirmed here.
 
 Signing the app and installing it on the phone stay manual, on the owner's Mac (see [Release builds](RELEASE.md)).
 
