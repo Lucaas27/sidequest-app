@@ -1,0 +1,78 @@
+# Web first-load speed
+
+How long the web preview takes to show the first Discover results on a phone, what was removed, and what still slows it down.
+
+## How it is measured
+
+`scripts/perf/measure_startup.mjs` opens a built web app in headless Chromium at 390 px wide, with the cache off, 4x slower CPU, 9 Mbps and 170 ms delay. It serves the build over https with brotli compression (as Cloudflare does) and answers `/v1/*` with fixed sample data after a 150 ms pause (the staging response time). It picks London in the first-visit dialogs and stops the clock when the first result is on screen. The bytes reported are only the requests that had finished at that moment, not anything after it.
+
+The build must use `ACTIVITY_SOURCE=api` and `API_BASE_URL=https://127.0.0.1:8443`.
+
+### Setup from a fresh checkout
+
+Needs Node 18 or newer and `openssl` (for a throwaway https certificate). Nothing is added to the app.
+
+```bash
+# 1. Playwright and Chromium, in a scratch folder outside the repository
+mkdir -p ~/pw-scratch && cd ~/pw-scratch && npm install --no-save playwright && npx playwright install chromium
+export PLAYWRIGHT_MODULE=~/pw-scratch/node_modules/playwright
+# Optional: use a browser you already have
+# export CHROMIUM_PATH=/path/to/chrome        (or PLAYWRIGHT_BROWSERS_PATH=/path/to/browsers)
+# Optional: your own certificate instead of a generated one
+# export TLS_KEY=/path/key.pem TLS_CERT=/path/cert.pem
+
+# 2. Build, then measure (run from the repository)
+flutter build web --release --dart-define=ACTIVITY_SOURCE=api --dart-define=API_BASE_URL=https://127.0.0.1:8443
+cp -r build/web /tmp/web-before                       # before pruning
+cp -r build/web /tmp/web-after && node scripts/web/prune_unused_fonts.mjs /tmp/web-after
+node scripts/perf/measure_startup.mjs /tmp/web-before 3 before
+node scripts/perf/measure_startup.mjs /tmp/web-after 3 after
+```
+
+If Playwright is installed in the repository folder or globally, `PLAYWRIGHT_MODULE` is not needed. Ports 8443 and 8444 must be free. Measure before and after on the same machine, one after the other.
+
+The real staging API is behind Cloudflare Access and could not be reached from the job, so its speed is the 150 ms stand-in.
+
+### Release smoke test
+
+`scripts/perf/smoke_release.mjs <pruned build dir> [folder for screenshots]` runs on the pruned files, in a cold first visit and then after a reload, with the same setup as above. Its fixture has twelve London items: one with a real photo (served from a second origin with no CORS header, like the Skiddle host), one whose photo is missing (404), the rest without a photo, and a known host link (`https://events.example.test/london-jazz`) that is captured, never opened. It fails unless:
+
+- London results show, on the first visit and after the reload;
+- the real photo loads on the card, on the detail screen and after the reload, and the missing photo shows the placeholder;
+- "Get tickets" opens exactly the known host link;
+- no app file answers 404, no weight font is requested, the plain Lucide font is, and nothing else fails or logs an error.
+
+## Result (2026-12-15, three cold runs each, this machine)
+
+| | Before | After |
+|---|---|---|
+| Median time to first result | 12.9 s | 11.8 s |
+| Median time to the first dialog | 9.95 s | 8.90 s |
+| Data sent by the first result (requests finished by then) | 4.48 MB | 3.13 MB |
+| Font files fetched | 15 | 9 |
+
+The numbers are slower than the 9.3 s in the original report because this machine is slower; compare before with after, not with that figure.
+
+## What was removed
+
+The icon package (`lucide_icons_flutter`) lists seven fonts. The app imports only `lucide_icons.dart`, which uses the plain `Lucide` font. The six weight fonts (`Lucide100` to `Lucide600`, 1.34 MB sent) were never used, but the browser downloaded all of them before drawing anything.
+
+Does the build still point at the deleted files? Checked on 2026-12-15 with Flutter 3.50.3 (CI pins 3.50.1; same 3.50 line):
+
+- `flutter_service_worker.js` is a 784-byte stub that only unregisters itself. It has no list of files to cache, so nothing in it names a font.
+- `FontManifest.json` is rewritten by the script, so the browser never asks for the six fonts.
+- `AssetManifest.bin` still lists the six file names. It is only a lookup table for `Image.asset` and similar, and nothing fetches those files at startup. The smoke test saw no request and no 404 for them, so it was left alone.
+
+Proof they are unused: no file in `lib/` imports a weight set, and the built `main.dart.js` never mentions `Lucide100` to `Lucide600`. A Flutter test checks the import rule.
+
+`scripts/web/prune_unused_fonts.mjs` removes them from the built app (the web preview workflow runs it, then runs it again with `--check`). It refuses to prune if `main.dart.js` mentions one. Native builds are not touched. The package and every icon stay as they were.
+
+## What still limits the first load
+
+- `main.dart.js` (3.5 MB raw, about 0.9 MB sent) must download and run on a slow CPU. About 9 s of the total passes before the first screen.
+- CanvasKit (about 1.57 MB sent) comes from `gstatic.com`. It was left alone.
+- `index.html` fetches the MapLibre stylesheet from `unpkg.com` for every visitor, although the map is a secondary screen. It could load only when the map opens. This was not measured here (no internet), so it is an option only.
+- The data request is about 1.2 s of 11.8 s, so the API is not the main cost.
+- A first visit shows a location dialog, then a city list, before any results.
+
+Options for a later job: lazy-load the map and its stylesheet, or split `main.dart.js` with deferred imports. Either one changes app code and needs its own measurement.

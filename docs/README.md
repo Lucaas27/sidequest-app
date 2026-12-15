@@ -17,6 +17,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Topic | Source of truth | Status |
 |---|---|---|
 | What is built, what is pending, and the issue for each | [`docs/STATUS.md`](STATUS.md) | Current as of 2026-12-12. Update it in the PR that changes a status |
+| How fast the web preview loads, how it is measured, and what still slows it | [`docs/WEB_STARTUP.md`](WEB_STARTUP.md) | Measured 2026-12-15 |
 | Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
 | Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved identity and current activity discovery scope; additional location-aware recommendations remain an ambition. |
 | Design system: tokens, type, spacing, components, screens (Stitch) | [`DESIGN.md`](../DESIGN.md) with `design/stitch/` and `design/stitch.json` | Approved (2026-12-04). Stitch project `14598455322806612663` |
@@ -30,6 +31,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Safe Cloudflare and Supabase MCP setup for Claude Code and Codex | [`docs/CLOUD_MCP.md`](CLOUD_MCP.md) | Read-only development connections and approval boundaries (#169) |
 | Supabase development project setup (owner guide: project, anonymous sign-in, signing keys, JWKS check) | [`docs/setup/SUPABASE.md`](setup/SUPABASE.md) | Guide written, waiting for the owner (#170) |
 | Activity provider accounts (Viator, Ticketmaster, Skiddle, Geoapify) and staging Worker secrets | [`docs/setup/PROVIDERS.md`](setup/PROVIDERS.md) | Owner guide (#171). Placeholders only; checks print a status or count, never a key |
+| Private web preview on every push to `main` (what is set up, the checks each run makes, reading the run summary) | [`docs/setup/PREVIEW.md`](setup/PREVIEW.md) | Workflow built; Custom Domain and Access already set up |
 | Weekend alerts push plan: APNs from the Worker, no Firebase, owner-only items | [`docs/proposals/WEEKEND_ALERTS_PUSH.md`](proposals/WEEKEND_ALERTS_PUSH.md) | Proposed (#98). Nothing built; toggle stays hidden without a paid Apple team |
 | Release builds: dart-define environments, personal-team signing, obfuscated builds | [`docs/RELEASE.md`](RELEASE.md) | Approved (#108). Keys stay in untracked files; see `config/*.example` and `ios/Flutter/Signing.xcconfig.example` |
 | Infrastructure: app/backend components, flows, environments, status and operating checks | [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md) | Current implementation and approved target; live account state is explicitly marked when unverified |

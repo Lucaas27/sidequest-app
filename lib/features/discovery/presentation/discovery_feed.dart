@@ -126,7 +126,19 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       _locationLoaded = true;
       return;
     }
-    if (mounted) _reload();
+    if (!mounted) return;
+    // Choosing the city the results already come from changes nothing, so do
+    // not ask the API for the same list again.
+    final shown = _loadedQuery?.location;
+    final now = widget.location?.point;
+    if (_items != null &&
+        shown != null &&
+        now != null &&
+        shown.latitude == now.latitude &&
+        shown.longitude == now.longitude) {
+      return;
+    }
+    _reload();
   }
 
   Future<(List<Activity>, String?)> _fetchFirst(ActivityQuery query) async {
