@@ -30,7 +30,7 @@ class ActivityImage extends StatelessWidget {
             excludeFromSemantics: true,
             errorBuilder: (_, _, _) => placeholder,
           );
-    final url = activity.imageUrl;
+    final url = _usableUrl(activity.imageUrl);
     if (url == null) return fromAsset();
     // Ask for a decode near the displayed size, not the full photo.
     return LayoutBuilder(
@@ -42,6 +42,11 @@ class ActivityImage extends StatelessWidget {
           width: double.infinity,
           fit: BoxFit.cover,
           cacheWidth: width.isFinite ? (width * dpr).ceil() : null,
+          // On the web, Image.network fetches the bytes, and the browser
+          // refuses them when the photo host sends no CORS header (the Skiddle
+          // CDN does that for many photos). The fallback shows the photo as a
+          // plain <img> in that case, which needs no CORS header.
+          webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
           excludeFromSemantics: true,
           frameBuilder: (context, child, frame, sync) => Stack(
             fit: StackFit.passthrough,
@@ -61,4 +66,14 @@ class ActivityImage extends StatelessWidget {
       },
     );
   }
+}
+
+/// [value] when it is an absolute http(s) URL, else null so the photo counts as
+/// missing.
+String? _usableUrl(String? value) {
+  final url = value?.trim();
+  if (url == null || url.isEmpty) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.hasAuthority) return null;
+  return uri.scheme == 'https' || uri.scheme == 'http' ? url : null;
 }
