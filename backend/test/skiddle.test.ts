@@ -63,6 +63,7 @@ describe('normal results', () => {
       bookingUrl: 'https://www.skiddle.com/whats-on/London/fixture-ritz-jazz-night/9001/',
       imageUrl: 'https://images.example/skiddle-jazz-large.jpg',
       imageCredit: SKIDDLE_CREDIT,
+      thumbnailUrl: 'https://images.example/skiddle-jazz-small.jpg',
       startsAt: '2026-12-10T19:40:00.000Z',
       endsAt: null,
       venue: 'Fixture Ritz Hall',

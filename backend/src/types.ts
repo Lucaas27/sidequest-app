@@ -17,6 +17,12 @@ export interface Price {
   currency: string | null;
 }
 
+export interface FeaturedImage {
+  url: string;
+  width: number;
+  height: number;
+}
+
 export interface ActivitySummary {
   id: string;
   kind: ActivityKind;
@@ -28,6 +34,10 @@ export interface ActivitySummary {
   bookingUrl?: string;
   imageUrl: string | null;
   imageCredit: string | null;
+  // A small photo for list rows, when the provider offers one.
+  thumbnailUrl?: string;
+  // A photo with sizes the provider states, for the one large photo on Discover.
+  featuredImage?: FeaturedImage;
   startsAt: string | null;
   endsAt: string | null;
   venue: string | null;
