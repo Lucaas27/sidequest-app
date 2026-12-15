@@ -71,6 +71,13 @@ jobs:
           API_BASE_URL: ${{ steps.mode.outputs.api_base_url }}
         run: flutter build web --release --dart-define=ACTIVITY_SOURCE=api "--dart-define=API_BASE_URL=$API_BASE_URL"
 
+      # The icon package lists six weight fonts the app never uses. The browser
+      # downloads all listed fonts before the first screen, so drop them.
+      - name: Remove unused icon fonts
+        run: |
+          node scripts/web/prune_unused_fonts.mjs build/web
+          node scripts/web/prune_unused_fonts.mjs --check build/web
+
       # For scripts/preview/fetch_latest.sh, and for the deploy job below.
       - uses: actions/upload-artifact@v7
         with:
