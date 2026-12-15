@@ -140,4 +140,21 @@ void main() {
     expect(find.text('Manchester · Under £50 · Any mood'), findsOneWidget);
     expect(repository.queries.last.location, launchCities['Manchester']);
   });
+
+  testWidgets('choosing the city already shown does not search again', (
+    tester,
+  ) async {
+    final service = _FakeLocation(const LocationResult(LocationAccess.denied));
+    final repository = _RecordingRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppShell(repository: repository, locationService: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = repository.queries.length;
+    await tester.tap(find.text('London'));
+    await tester.pumpAndSettle();
+    expect(repository.queries.length, before);
+  });
 }
