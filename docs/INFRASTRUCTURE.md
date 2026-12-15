@@ -32,7 +32,7 @@ flowchart LR
     Worker --> Geo
     Phone -.->|Future sign-in and personal data requests| SupaAuth
     SupaAuth -.->|Future protected user data| PG
-    Phone -->|Map display; current iOS build uses fallback| Maps
+    Phone -->|Map tiles and credit line| Maps
     Phone -->|Open external link| Booking
   end
   subgraph Delivery[Development and delivery - separate from app runtime]
@@ -53,7 +53,7 @@ flowchart LR
   end
 ```
 
-Solid arrows are existing or intended user-facing flows; dotted arrows are future or conditional access. The phone's `ACTIVITY_SOURCE`, `API_BASE_URL`, and restricted map configuration are **public app configuration**: anything shipped in an app can be inspected, so none is a server secret. Provider API keys and Cloudflare deploy credentials belong in Worker secrets or GitHub's protected secret store, never in the app, source files, or logs. Supabase's publishable key may be in the app only alongside strict database access policies; privileged service-role keys must stay server-side. No actual key or URL is included here.
+Solid arrows are existing or intended user-facing flows; dotted arrows are future or conditional access. The phone's `ACTIVITY_SOURCE`, and `API_BASE_URL` are **public app configuration**: anything shipped in an app can be inspected, so none is a server secret. Provider API keys and Cloudflare deploy credentials belong in Worker secrets or GitHub's protected secret store, never in the app, source files, or logs. Supabase's publishable key may be in the app only alongside strict database access policies; privileged service-role keys must stay server-side. No actual key or URL is included here.
 
 The runtime path (top) is separate from the delivery path (bottom). A factory MCP connection is a tool used during development, not something the installed app uses. MCP access depends on owner sign-in, project scoping and permissions; it is not evidence of production access.
 
@@ -97,7 +97,7 @@ Status meanings: **implemented in code** means repository code exists; **configu
 
 ## Security and ownership
 
-- Keep app configuration limited to non-privileged values. API base addresses and mobile map keys are visible in a shipped app; restrict keys to the relevant app/API.
+- Keep app configuration limited to non-privileged values. API base addresses are visible in a shipped app. The map needs no key: it is MapLibre with free OpenFreeMap tiles, and the OpenFreeMap and OpenStreetMap credit line must stay visible on it.
 - Keep provider keys in Cloudflare Worker secrets, and Cloudflare deployment credentials in GitHub Actions secrets. The app never receives provider keys. Never commit or paste secret values.
 - Supabase's client-facing publishable key is not a substitute for access control. Once implemented, every user's rows must be protected by database row policies; privileged service keys stay on a trusted server. Apply migrations to development first and verify policies before any production change.
 - Owner actions include signing into provider/cloud accounts, approving any project/cost, configuring restricted credentials, verifying live deployments and installing on the physical phone. The factory can document, change repository code, run local tests, and use explicitly authorized scoped tools. Account setup issues remain the checklist; this guide does not repeat their steps.
