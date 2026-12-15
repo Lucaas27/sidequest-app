@@ -15,6 +15,8 @@ import '../../activities/domain/activity_repository.dart';
 import '../application/filter_controller.dart';
 import '../application/saved_controller.dart';
 import 'activity_card.dart';
+import 'compact_activity_card.dart';
+import 'featured_photo.dart';
 import 'discovery_destinations.dart';
 import 'feed_chip.dart';
 import '../../profile/application/recently_viewed_controller.dart';
@@ -251,6 +253,9 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   }
 
   int _category = 0;
+
+  /// Events whose large photo failed to load. They drop to the compact list.
+  final Set<String> _failedFeatured = {};
   FilterController? _ownFilters;
   SavedController? _ownSaved;
 
@@ -404,166 +409,235 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     final filters = _filters.state;
     final visible = _visible(all, filters);
     final count = visible.length;
+    // The one large photo is only for the plain feed: no filters, no category,
+    // no search. It is never promoted in a filtered or searched result.
+    final plain = filters.isDefault && _category == 0 && _search.trim().isEmpty;
     return RefreshIndicator(
       onRefresh: _reload,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(
-            top: AppSpacing.x2,
-            // Room for the Map pill below the last card.
-            bottom: 44 + 2 * AppSpacing.pageMargin,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final featured = plain
+                ? pickFeatured(
+                    visible,
+                    frameWidth:
+                        constraints.maxWidth - 2 * AppSpacing.pageMargin,
+                    pixelRatio: MediaQuery.devicePixelRatioOf(context),
+                    skip: _failedFeatured,
+                  )
+                : null;
+            final rest = [
+              for (final a in visible)
+                if (a.id != featured?.id) a,
+            ];
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: AppSpacing.x2),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.pageMargin,
+                          ),
+                          child: _SearchBar(
+                            text: _searchText(filters),
+                            onFilters: () => _openFilters(all),
+                            onSearch: (value) {
+                              _search = value;
+                              _scheduleSearch();
+                            },
+                            onLocation: widget.onChooseCity,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x4),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.pageMargin,
+                          ),
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < _categories.length; i++) ...[
+                                if (i > 0) const SizedBox(width: AppSpacing.x2),
+                                FeedChip(
+                                  key: Key('category-${_categories[i].label}'),
+                                  label: _categories[i].label,
+                                  icon: _categories[i].icon,
+                                  selected: i == _category,
+                                  fill: i == _category
+                                      ? scheme.onSurface
+                                      : scheme.surfaceContainer,
+                                  foreground: i == _category
+                                      ? scheme.surface
+                                      : scheme.onSurface,
+                                  onTap: () {
+                                    if (_category == i) return;
+                                    setState(() => _category = i);
+                                    _scheduleSearch();
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x2),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.pageMargin,
+                          ),
+                          child: Row(
+                            children: [
+                              for (final (label, without) in _summary(
+                                filters,
+                              )) ...[
+                                _summaryChip(
+                                  context,
+                                  label,
+                                  () => _filters.apply(without),
+                                ),
+                                const SizedBox(width: AppSpacing.x2),
+                              ],
+                              const SizedBox(width: AppSpacing.x2),
+                              Text(
+                                count == 1 ? '1 spot' : '$count spots',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.cardGap),
+                        if (featured != null)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.pageMargin,
+                              0,
+                              AppSpacing.pageMargin,
+                              AppSpacing.cardGap,
+                            ),
+                            child: ActivityCard(
+                              key: Key('card-${featured.id}'),
+                              activity: featured,
+                              photoUrl: featured.featuredImage!.url,
+                              onPhotoFailed: () {
+                                if (mounted) {
+                                  setState(
+                                    () => _failedFeatured.add(featured.id),
+                                  );
+                                }
+                              },
+                              favourite: _saved.isSaved(featured.id),
+                              onTap: () => _open(context, featured),
+                              onToggleFavourite: () => _saved.toggle(featured),
+                            ),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.pageMargin,
+                          ),
+                          child: _QuizCard(
+                            onTap: () => openMoodQuiz(
+                              context,
+                              _filters,
+                              widget.repository,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.cardGap),
+                        if (count == 0)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.pageMargin,
+                            ),
+                            child: _EmptyState(
+                              onClear: filters.isDefault && _category == 0
+                                  ? null
+                                  : _clearFilters,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-                child: _SearchBar(
-                  text: _searchText(filters),
-                  onFilters: () => _openFilters(all),
-                  onSearch: (value) {
-                    _search = value;
-                    _scheduleSearch();
+                SliverList.builder(
+                  itemCount: rest.length,
+                  itemBuilder: (context, i) {
+                    final a = rest[i];
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.pageMargin,
+                        0,
+                        AppSpacing.pageMargin,
+                        AppSpacing.x4,
+                      ),
+                      child: CompactActivityCard(
+                        key: Key('card-${a.id}'),
+                        activity: a,
+                        favourite: _saved.isSaved(a.id),
+                        onTap: () => _open(context, a),
+                        onToggleFavourite: () => _saved.toggle(a),
+                      ),
+                    );
                   },
-                  onLocation: widget.onChooseCity,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.x4),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
-                ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _categories.length; i++) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.x2),
-                      FeedChip(
-                        key: Key('category-${_categories[i].label}'),
-                        label: _categories[i].label,
-                        icon: _categories[i].icon,
-                        selected: i == _category,
-                        fill: i == _category
-                            ? scheme.onSurface
-                            : scheme.surfaceContainer,
-                        foreground: i == _category
-                            ? scheme.surface
-                            : scheme.onSurface,
-                        onTap: () {
-                          if (_category == i) return;
-                          setState(() => _category = i);
-                          _scheduleSearch();
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x2),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
-                ),
-                child: Row(
-                  children: [
-                    for (final (label, without) in _summary(filters)) ...[
-                      _summaryChip(
-                        context,
-                        label,
-                        () => _filters.apply(without),
-                      ),
-                      const SizedBox(width: AppSpacing.x2),
-                    ],
-                    const SizedBox(width: AppSpacing.x2),
-                    Text(
-                      count == 1 ? '1 spot' : '$count spots',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.cardGap),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
-                ),
-                child: _QuizCard(
-                  onTap: () =>
-                      openMoodQuiz(context, _filters, widget.repository),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.cardGap),
-              if (count == 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageMargin,
+                SliverPadding(
+                  // Room for the Map pill below the last card.
+                  padding: const EdgeInsets.only(
+                    bottom: 44 + 2 * AppSpacing.pageMargin,
                   ),
-                  child: _EmptyState(
-                    onClear: filters.isDefault && _category == 0
-                        ? null
-                        : _clearFilters,
-                  ),
-                )
-              else
-                for (final a in visible)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.pageMargin,
-                      0,
-                      AppSpacing.pageMargin,
-                      AppSpacing.cardGap,
-                    ),
-                    child: ActivityCard(
-                      key: Key('card-${a.id}'),
-                      activity: a,
-                      favourite: _saved.isSaved(a.id),
-                      onTap: () => openActivityDetail(
-                        context,
-                        a,
-                        _saved,
-                        repository: widget.repository,
-                        recent: widget.recent,
-                      ),
-                      onToggleFavourite: () => _saved.toggle(a),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        if (_loadingMore)
+                          const Padding(
+                            padding: EdgeInsets.all(AppSpacing.x4),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                key: Key('feedLoadingMore'),
+                              ),
+                            ),
+                          )
+                        else if (_moreFailed)
+                          Padding(
+                            padding: const EdgeInsets.all(AppSpacing.x2),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('Could not load more'),
+                                TextButton(
+                                  key: const Key('feedLoadMoreRetry'),
+                                  onPressed: _loadMore,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-              if (_loadingMore)
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.x4),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      key: Key('feedLoadingMore'),
-                    ),
-                  ),
-                )
-              else if (_moreFailed)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.x2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('Could not load more'),
-                      TextButton(
-                        key: const Key('feedLoadMoreRetry'),
-                        onPressed: _loadMore,
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
                 ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
+
+  void _open(BuildContext context, Activity a) => openActivityDetail(
+    context,
+    a,
+    _saved,
+    repository: widget.repository,
+    recent: widget.recent,
+  );
 
   Widget _summaryChip(BuildContext context, String label, VoidCallback onTap) {
     final scheme = Theme.of(context).colorScheme;

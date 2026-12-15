@@ -33,6 +33,11 @@ Map<String, Object?> activityToJson(Activity a) => {
   'imageAsset': a.imageAsset,
   'imageUrl': a.imageUrl,
   'imageCredit': a.imageCredit,
+  'thumbnailUrl': a.thumbnailUrl,
+  'featuredImage': switch (a.featuredImage) {
+    final f? => {'url': f.url, 'width': f.width, 'height': f.height},
+    _ => null,
+  },
   'hostName': a.hostName,
   'hostUrl': a.hostUrl,
   'bookingUrl': a.bookingUrl,
@@ -87,6 +92,8 @@ Activity activityFromJson(Map<String, Object?> j) => Activity(
   imageAsset: j['imageAsset'] as String?,
   imageUrl: j['imageUrl'] as String?,
   imageCredit: j['imageCredit'] as String?,
+  thumbnailUrl: j['thumbnailUrl'] as String?,
+  featuredImage: parseFeaturedImage(j['featuredImage']),
   hostName: j['hostName']! as String,
   hostUrl: j['hostUrl']! as String,
   bookingUrl: j['bookingUrl'] as String?,
@@ -129,4 +136,16 @@ ActivityPrice _priceFromJson(Map<String, Object?> j) {
     ),
     _ => throw const FormatException('Unknown price type'),
   };
+}
+
+/// The photo with a stated size from JSON, or null when it is missing or not a
+/// valid size.
+FeaturedImage? parseFeaturedImage(Object? value) {
+  if (value is! Map) return null;
+  final url = value['url'];
+  final width = value['width'];
+  final height = value['height'];
+  if (url is! String || width is! num || height is! num) return null;
+  if (width <= 0 || height <= 0) return null;
+  return FeaturedImage(url: url, width: width.toInt(), height: height.toInt());
 }

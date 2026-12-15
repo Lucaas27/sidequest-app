@@ -7,9 +7,20 @@ import '../../activities/domain/activity.dart';
 /// bundled asset, else a placeholder block. A URL that fails to load falls
 /// back the same way.
 class ActivityImage extends StatelessWidget {
-  const ActivityImage({required this.activity, super.key});
+  const ActivityImage({
+    required this.activity,
+    this.photoUrl,
+    this.onFailed,
+    super.key,
+  });
 
   final Activity activity;
+
+  /// Shown instead of [Activity.imageUrl], for example a thumbnail.
+  final String? photoUrl;
+
+  /// Called once when the photo fails to load.
+  final VoidCallback? onFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +41,7 @@ class ActivityImage extends StatelessWidget {
             excludeFromSemantics: true,
             errorBuilder: (_, _, _) => placeholder,
           );
-    final url = _usableUrl(activity.imageUrl);
+    final url = _usableUrl(photoUrl ?? activity.imageUrl);
     if (url == null) return fromAsset();
     // Ask for a decode near the displayed size, not the full photo.
     return LayoutBuilder(
@@ -61,7 +72,12 @@ class ActivityImage extends StatelessWidget {
           ),
           // A failed remote request stays a neutral placeholder. A bundled
           // photo would hide the failure and suggest it belonged to this item.
-          errorBuilder: (_, _, _) => placeholder,
+          errorBuilder: (_, _, _) {
+            if (onFailed != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => onFailed!());
+            }
+            return placeholder;
+          },
         );
       },
     );

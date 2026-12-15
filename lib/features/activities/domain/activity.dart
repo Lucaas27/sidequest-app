@@ -122,6 +122,19 @@ class OpeningHours {
   }
 }
 
+/// A photo whose pixel size the provider states.
+class FeaturedImage {
+  const FeaturedImage({
+    required this.url,
+    required this.width,
+    required this.height,
+  });
+
+  final String url;
+  final int width;
+  final int height;
+}
+
 /// An activity listed in Sidequest, from any provider. Facts a provider does
 /// not supply are null, and the screens hide them.
 class Activity {
@@ -150,6 +163,8 @@ class Activity {
     this.imageAsset,
     this.imageUrl,
     this.imageCredit,
+    this.thumbnailUrl,
+    this.featuredImage,
     this.bookingUrl,
     this.timeSlots = const [],
     this.inclusions,
@@ -197,6 +212,12 @@ class Activity {
 
   /// Who to credit for [imageUrl].
   final String? imageCredit;
+
+  /// A small photo for list rows, when the provider offers one.
+  final String? thumbnailUrl;
+
+  /// A photo with stated pixel size, for the one large photo on Discover.
+  final FeaturedImage? featuredImage;
   final String hostName;
   final String hostUrl;
 
@@ -242,6 +263,8 @@ class Activity {
       imageAsset: imageAsset,
       imageUrl: imageUrl,
       imageCredit: imageCredit,
+      thumbnailUrl: thumbnailUrl,
+      featuredImage: featuredImage,
       bookingUrl: bookingUrl,
       hostName: hostName,
       hostUrl: hostUrl,

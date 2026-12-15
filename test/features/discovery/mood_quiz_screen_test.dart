@@ -44,6 +44,8 @@ Future<void> pumpApp(
 
 Future<void> openQuiz(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Take quiz'));
+  // A sliver list needs a frame before the new scroll position is laid out.
+  await tester.pump();
   await tester.tap(find.text('Take quiz'));
   await tester.pumpAndSettle();
 }
