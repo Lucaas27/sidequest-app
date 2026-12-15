@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import config from '../wrangler.preview.toml?raw';
 import workflow from '../../.github/workflows/web-preview.yml?raw';
-import { checkPaths, classify, renderConfig, validateConfig } from '../scripts/preview-access';
+import { checkPaths, checkTarget, classify, STAGING_PREVIEW, validateConfig } from '../scripts/preview-access';
 import type { Fetch, PreviewConfig, Probe } from '../scripts/preview-access';
 
 const cfg: PreviewConfig = { host: 'preview.example.test', team: 'myteam.cloudflareaccess.com' };
@@ -128,19 +128,40 @@ describe('checkPaths', () => {
   });
 });
 
-describe('renderConfig', () => {
-  it('puts the hostname in the only route and keeps public addresses off', () => {
-    const out = renderConfig(config, cfg.host);
-    expect(out).toMatch(/^routes = \[\n {2}"preview\.example\.test\/\*"\n\]$/m);
-    expect(out).not.toContain('PREVIEW_HOSTNAME/*');
-    expect(out).toMatch(/^workers_dev = false$/m);
-    expect(out).toMatch(/^preview_urls = false$/m);
-    expect(out).toContain('service = "sidequest-api-staging"');
+describe('checkTarget', () => {
+  const host = STAGING_PREVIEW.host;
+
+  it('passes the checked-in config for the staging preview hostname', () => {
+    expect(checkTarget(config, host)).toEqual([]);
+    expect(validateConfig({ PREVIEW_HOSTNAME: STAGING_PREVIEW.host, ACCESS_TEAM_DOMAIN: STAGING_PREVIEW.team }).problems).toEqual([]);
   });
 
-  it('refuses a config without exactly one placeholder route', () => {
-    expect(() => renderConfig('name = "x"', cfg.host)).toThrow();
-    expect(() => renderConfig(`${config}\n"PREVIEW_HOSTNAME/*"`, cfg.host)).toThrow();
+  it('refuses any other hostname, including production-looking ones', () => {
+    for (const other of ['sidequest.lucasgomes.dev', 'lucasgomes.dev', 'preview.example.test', 'sidequest-preview.lucasgomes.dev.evil.example']) {
+      expect(checkTarget(config, other), other).not.toEqual([]);
+    }
+  });
+
+  it('refuses configs that could publish anywhere else', () => {
+    const exact = `{ pattern = "${host}", custom_domain = true }`;
+    const variants: Record<string, string> = {
+      'wildcard route': config.replace(exact, `"${host}/*"`),
+      'route without custom_domain': config.replace(exact, `{ pattern = "${host}" }`),
+      'custom domain with path': config.replace(exact, `{ pattern = "${host}/*", custom_domain = true }`),
+      'zone override': config.replace(exact, `{ pattern = "${host}", custom_domain = true, zone_name = "lucasgomes.dev" }`),
+      'second route': config.replace(exact, `${exact},\n  { pattern = "other.lucasgomes.dev", custom_domain = true }`),
+      'single route key': `${config}\nroute = "${host}/*"`,
+      'workers.dev on': config.replace('workers_dev = false', 'workers_dev = true'),
+      'preview urls on': config.replace('preview_urls = false', 'preview_urls = true'),
+      'production binding': config.replace('sidequest-api-staging', 'sidequest-api'),
+      'other worker name': config.replace('name = "sidequest-preview"', 'name = "sidequest-api"'),
+      'env section': `${config}\n[env.production]\nname = "sidequest-api"`,
+      vars: `${config}\n[vars]\nX = "1"`,
+    };
+    for (const [label, toml] of Object.entries(variants)) {
+      expect(toml, label).not.toBe(config);
+      expect(checkTarget(toml, host), label).not.toEqual([]);
+    }
   });
 });
 
@@ -163,18 +184,25 @@ describe('web-preview.yml', () => {
     expect(settings).toMatch(/group: web-preview\n {2}cancel-in-progress: true/);
   });
 
-  it('checks Access before anything is downloaded, rendered or deployed', () => {
+  it('uses the checked-in staging hostname and Access team, with no GitHub variables', () => {
+    expect(settings).toContain(`env:\n  PREVIEW_HOSTNAME: ${STAGING_PREVIEW.host}\n  ACCESS_TEAM_DOMAIN: ${STAGING_PREVIEW.team}\n`);
+    expect(settings).not.toMatch(/vars\./);
+    expect(config).toContain(`{ pattern = "${STAGING_PREVIEW.host}", custom_domain = true }`);
+  });
+
+  it('checks the target and Access before anything is downloaded or deployed', () => {
     const order = [
+      'Check the deploy target',
       'Check Access before deploy',
       'Check the build matches the hostname',
       'Install backend tools',
-      'Write deploy config for the hostname',
       'Deploy preview Worker',
       'Check Access after deploy',
     ].map((name) => deployJob.indexOf(`name: ${name}\n`));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(deployJob.indexOf('actions/download-artifact')).toBeGreaterThan(order[0]!);
+    expect(deployJob.indexOf('actions/download-artifact')).toBeGreaterThan(order[1]!);
+    expect(step('Check the deploy target')).toContain('node scripts/preview-access.ts target');
     expect(step('Check Access before deploy')).toContain('node scripts/preview-access.ts check / /v1/health');
     expect(step('Check Access after deploy')).toContain('node scripts/preview-access.ts check / /v1/health /v1/activities');
   });
@@ -196,20 +224,26 @@ describe('web-preview.yml', () => {
     expect(buildJob).not.toContain('secrets.');
   });
 
-  it('deploys the generated config with the dedicated hostname, never workers.dev', () => {
-    expect(step('Deploy preview Worker')).toContain('npx wrangler deploy --config wrangler.preview.generated.toml');
-    expect(settings).not.toMatch(/workers\.dev|workers\/subdomain|PREVIEW_URL\b/);
+  it('deploys the checked config as it is, with no overrides and never workers.dev', () => {
+    const deploy = step('Deploy preview Worker');
+    expect(deploy).toMatch(/run: npx wrangler deploy --config wrangler\.preview\.toml\n/);
+    expect(deploy).not.toMatch(/--env|--name|--route|--domain|--var/);
+    expect(settings).not.toMatch(/workers\.dev|workers\/subdomain|PREVIEW_URL\b|generated\.toml/);
   });
 
   it('builds on staging data for the preview hostname only, with no Supabase config', () => {
-    expect(settings).toContain('echo "api_base_url=https://$host"');
-    expect(settings).toContain('--dart-define=ACTIVITY_SOURCE=api "--dart-define=API_BASE_URL=$API_BASE_URL"');
+    expect(settings).toContain('echo "api_base_url=https://$PREVIEW_HOSTNAME"');
+    expect(settings).toContain('run: flutter build web --release --dart-define=ACTIVITY_SOURCE=api "--dart-define=API_BASE_URL=$API_BASE_URL"');
     expect(settings).not.toMatch(/SUPABASE|dart-define-from-file|sidequest-api\b(?!-staging)/);
     expect(step('Check the build matches the hostname')).toContain('"$BUILT_FOR" != "https://$host"');
   });
 
   it('keeps the 3-day artifact and writes address, commit and result to the summary', () => {
     expect(settings).toMatch(/name: web-preview\n {10}path: build\/web\n {10}if-no-files-found: error\n {10}retention-days: 3/);
+    const setup = step('Check setup');
+    expect(setup).toContain('::warning::Web preview skipped');
+    expect(setup).toContain('Address: https://$PREVIEW_HOSTNAME');
+    expect(setup).not.toMatch(/exit 1/);
     const summary = step('Write summary');
     expect(summary).toContain('Address: https://$PREVIEW_HOSTNAME');
     expect(summary).toContain('Commit: \\`$GITHUB_SHA\\`');

@@ -3,13 +3,13 @@
 # at production (sidequest-api); test/preview.test.ts fails if it does.
 # No KV, secrets or vars.
 #
-# It is served only on a dedicated hostname that Cloudflare Access already
-# protects. workers.dev and per-version preview URLs are off, so there is no
-# public address. PREVIEW_HOSTNAME below is a placeholder: this file cannot be
-# deployed as it is. The web-preview workflow first checks that Access guards
-# the hostname, then writes wrangler.preview.generated.toml with
-#   node scripts/preview-access.ts render
-# and deploys that. Setup: docs/setup/PREVIEW.md.
+# It is served only on sidequest-preview.lucasgomes.dev, the staging preview
+# hostname. That hostname is already an exact Workers Custom Domain of this
+# Worker, and Cloudflare Access already guards it. The route below is that exact
+# Custom Domain (custom_domain = true, no /*), so a deploy keeps it as it is and
+# creates no Worker Route, DNS record or other hostname. workers.dev and
+# per-version preview URLs are off, so there is no public address.
+# scripts/preview-access.ts target checks all of this before every deploy.
 name = "sidequest-preview"
 main = "src/preview.ts"
 compatibility_date = "2026-08-01"
@@ -17,7 +17,7 @@ workers_dev = false
 preview_urls = false
 
 routes = [
-  "PREVIEW_HOSTNAME/*"
+  { pattern = "sidequest-preview.lucasgomes.dev", custom_domain = true }
 ]
 
 assets = { directory = "../build/web", binding = "ASSETS", not_found_handling = "single-page-application", run_worker_first = ["/v1/*"] }

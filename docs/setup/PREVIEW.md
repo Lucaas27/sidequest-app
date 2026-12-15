@@ -1,121 +1,68 @@
-# Private web preview: one-time setup (owner guide)
+# Private web preview
 
-Each push to `main` builds the web app on staging data and publishes it to a
-private address that only you can open. The address is a hostname on your own
-domain, guarded by Cloudflare Access (it asks you to sign in first).
+Each push to `main` builds the web app on staging data and publishes it to
+`https://sidequest-preview.lucasgomes.dev`. Only you can open it: Cloudflare
+Access asks you to sign in first.
 
-The preview is never published until Access already guards that hostname. The
-workflow checks this before it uploads anything. If the check fails, nothing is
-published and the run says **blocked**. There is no public fallback: the
-`workers.dev` address and per-version preview addresses are turned off.
+## What is already set up
 
-You do this setup once, in the Cloudflare dashboard and in GitHub. Until it is
-done, every run builds the app, keeps it as a download, and says the preview is
-blocked because setup is missing.
+- `sidequest-preview.lucasgomes.dev` is the Custom Domain of the
+  `sidequest-preview` Worker in Cloudflare. It covers that exact address only.
+- An Access application for that address lets only the owner in. Signed out, every
+  page (including `/v1/activities`) sends you to the
+  `lucasggomees.cloudflareaccess.com` sign-in page.
+- The `workers.dev` address and per-version preview addresses are off.
 
-## What you need
+The address and the Access team are written into the repository
+(`backend/wrangler.preview.toml`, `backend/scripts/preview-access.ts` and the
+workflow). They are not secrets, so there are no GitHub variables to set.
 
-- A domain in your Cloudflare account (its DNS is run by Cloudflare).
-- Cloudflare Zero Trust turned on (the free plan is enough).
-- The GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which the
-  backend deploy already uses.
+Do not add a Worker Route, a DNS record or another address for the preview. The
+deploy keeps the existing Custom Domain as it is.
 
-## 1. Pick the hostname
+## What each run does
 
-Choose a name on your domain, for example `preview.<your-domain>`. Use it only for
-this preview. Below it is written `<preview-host>`.
+1. Builds the web app so it calls the API on the preview address.
+2. Checks that the deploy config targets only the preview Custom Domain and the
+   staging API.
+3. Checks, signed out, that `/` and `/v1/health` send you to the Access sign-in.
+4. Only then uploads the new version.
+5. Checks `/`, `/v1/health` and `/v1/activities` the same way again.
 
-## 2. Make the hostname exist, with nothing behind it yet
+If step 2 or 3 fails, nothing is uploaded.
 
-Cloudflare dashboard > your domain > **DNS** > **Records** > **Add record**:
+The run uses the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`,
+the same ones the backend deploy uses. The token must be allowed to deploy Workers
+and to manage Workers Custom Domains on `lucasgomes.dev`. If the secrets are
+missing, the run stays green, publishes nothing and says so.
 
-- Type: `AAAA`
-- Name: the first part of `<preview-host>` (for example `preview`)
-- IPv6 address: `100::` (a standard "nothing here" address)
-- Proxy status: **Proxied** (orange cloud). This is required, or Access cannot
-  guard it.
+## Reading the run summary
 
-## 3. Put Access in front of it
+GitHub > **Actions** > **Web preview** > the run > "Publish private preview":
 
-Zero Trust dashboard > **Access** > **Applications** > **Add an application** >
-**Self-hosted**:
+- **deployed**: the address, the commit, and the Access check results.
+- **blocked, not deployed**: the secrets are missing, the config check failed, or
+  Access did not answer with its sign-in page. The reason is listed.
+- **DEPLOYED, ACCESS NOT CONFIRMED** (red): the upload finished, but the check
+  afterwards failed. Open Zero Trust and check the application at once.
 
-- Application domain: `<preview-host>`, with the path left empty, so the whole
-  hostname is covered (including `/v1/`).
-- Policy: action **Allow**, include **Emails** with your own email address.
-- Do not add a **Bypass** or **Service Auth** policy, and do not add other paths.
+## The same checks from your computer
 
-Save it. Then find your team domain: Zero Trust > **Settings** > **Team name and
-domain**. It looks like `<team>.cloudflareaccess.com`.
-
-## 4. Check that the empty hostname is guarded
-
-From any computer, with no browser session:
+From `backend/` (they print only status lines):
 
 ```bash
-curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://<preview-host>/
+node scripts/preview-access.ts target
+node scripts/preview-access.ts check / /v1/health /v1/activities
 ```
-
-You should see `302` and an address that starts with
-`https://<team>.cloudflareaccess.com/cdn-cgi/access/login/<preview-host>`.
-Anything else (200, 404, 403, a timeout) means Access is not guarding the hostname
-yet. The workflow would block the deploy in that case.
-
-The same check the workflow runs, from `backend/` (prints only status lines):
-
-```bash
-PREVIEW_HOSTNAME=<preview-host> ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com \
-  node scripts/preview-access.ts check / /v1/health
-```
-
-## 5. Let the Cloudflare token add a route
-
-The deploy adds a Worker route on `<preview-host>`. Cloudflare dashboard > **My
-Profile** > **API Tokens** > edit the token used for `CLOUDFLARE_API_TOKEN`, and
-make sure it has, besides what it has now:
-
-- Zone > **Workers Routes** > Edit, for your domain
-- Zone > **Zone** > Read, for your domain
-
-The token value does not change, so the GitHub secret stays as it is.
-
-## 6. Tell GitHub the hostname
-
-GitHub > the repository > **Settings** > **Secrets and variables** > **Actions** >
-**Variables** tab > **New repository variable**, twice:
-
-| Name | Value |
-|---|---|
-| `PREVIEW_HOSTNAME` | `<preview-host>` (no `https://`, no slash) |
-| `ACCESS_TEAM_DOMAIN` | `<team>.cloudflareaccess.com` |
-
-These are not secrets. They appear in the run summary.
-
-## 7. Run it
-
-GitHub > **Actions** > **Web preview** > **Run workflow**. Open the run and read
-the summary of the "Publish private preview" job:
-
-- **deployed**: the address, the commit, and the Access check after the deploy for
-  `/`, `/v1/health` and `/v1/activities`.
-- **blocked, not deployed**: setup is missing, or Access did not answer with its
-  login page. The reason is listed. Nothing was uploaded.
-- **DEPLOYED, ACCESS NOT CONFIRMED** (red): the deploy finished, but the check
-  afterwards failed. Open Zero Trust and check the application at once. To take
-  the preview offline, remove its route: Cloudflare dashboard > **Workers &
-  Pages** > `sidequest-preview` > **Settings** > **Domains & Routes**.
-
-Open `https://<preview-host>/` in a browser, sign in with your email, and the app
-loads with staging data.
 
 ## What the preview talks to
 
 The preview Worker serves the web app and passes `/v1/*` to the **staging** API
-only (`sidequest-api-staging`). It has no link to production. The app is built to
-call the API on the preview's own address. No Supabase settings or keys are used,
-so sign-in is not shown in the preview.
+only (`sidequest-api-staging`). It has no link to production. No Supabase settings
+or keys are used, so sign-in is not shown in the preview.
 
-## Stop the preview
+## Take the preview offline
 
-Remove the route as above, or delete the Access application and the DNS record.
-The next run will then say blocked and publish nothing.
+Cloudflare dashboard > **Workers & Pages** > `sidequest-preview` > **Settings** >
+**Domains & Routes**, and remove the Custom Domain. Runs after that fail the
+Access check and publish nothing until it is added back.

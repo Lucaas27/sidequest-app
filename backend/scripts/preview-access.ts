@@ -1,16 +1,23 @@
 // Guards the private web preview (sidequest-preview, wrangler.preview.toml).
-// The preview is only deployed to a dedicated hostname that Cloudflare Access
-// already protects. This file checks that, and writes the deploy config.
-// Pure functions are exported for tests; the CLI at the bottom does the network
-// and file work. It never prints a token, an account id or a response body.
+// The preview is deployed only to its staging hostname, which is already an
+// exact Workers Custom Domain that Cloudflare Access protects. This file checks
+// that Access answers there, and that the Wrangler config targets only that
+// hostname. Pure functions are exported for tests; the CLI at the bottom does
+// the network and file work. It never prints a token, an account id or a
+// response body.
 //
 // Usage (from backend/):
 //   node scripts/preview-access.ts check [path ...]   default paths: / and /v1/health
-//   node scripts/preview-access.ts render              writes wrangler.preview.generated.toml
-// Both read PREVIEW_HOSTNAME and ACCESS_TEAM_DOMAIN from the environment.
+//   node scripts/preview-access.ts target              checks wrangler.preview.toml
+// PREVIEW_HOSTNAME and ACCESS_TEAM_DOMAIN may override the checked-in staging
+// values below; the target check refuses a hostname the config does not deploy to.
 
-export const HOST_PLACEHOLDER = 'PREVIEW_HOSTNAME';
-export const GENERATED_CONFIG = 'wrangler.preview.generated.toml';
+/** Checked-in staging preview settings. Not secrets: they appear in every run summary. */
+export const STAGING_PREVIEW = {
+  host: 'sidequest-preview.lucasgomes.dev',
+  team: 'lucasggomees.cloudflareaccess.com',
+} as const;
+export const PREVIEW_CONFIG = 'wrangler.preview.toml';
 export const DEFAULT_PATHS = ['/', '/v1/health'] as const;
 
 // Hostnames that are public by design. The preview must never be served there.
@@ -27,7 +34,7 @@ export function validateConfig(env: Record<string, string | undefined>): { confi
   const host = env.PREVIEW_HOSTNAME?.trim().toLowerCase() ?? '';
   const team = env.ACCESS_TEAM_DOMAIN?.trim().toLowerCase() ?? '';
   if (!host) {
-    problems.push('PREVIEW_HOSTNAME is not set. Set it to the Access-protected preview hostname (see docs/setup/PREVIEW.md).');
+    problems.push('PREVIEW_HOSTNAME is not set. Set it to the Access-protected preview hostname.');
   } else if (!HOSTNAME.test(host)) {
     problems.push('PREVIEW_HOSTNAME must be a plain hostname like preview.example.com, with no https:// or path.');
   } else if (PUBLIC_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) {
@@ -125,17 +132,45 @@ export async function checkPaths(
   return results;
 }
 
-/** Puts the hostname into the route. Fails if the placeholder route is missing. */
-export function renderConfig(toml: string, host: string): string {
-  const placeholder = `"${HOST_PLACEHOLDER}/*"`;
-  const count = toml.split(placeholder).length - 1;
-  if (count !== 1) throw new Error(`wrangler.preview.toml must have exactly one ${placeholder} route.`);
-  return toml.replace(placeholder, `"${host}/*"`);
+/**
+ * Checks that the Wrangler config can deploy only the preview Worker, only to
+ * the exact Custom Domain `host`, with the staging API as its only binding and
+ * no public address. Returns the problems; empty means safe to deploy.
+ */
+export function checkTarget(toml: string, host: string): string[] {
+  const settings = toml
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+  const problems: string[] = [];
+  const need = (ok: boolean, problem: string) => {
+    if (!ok) problems.push(problem);
+  };
+  need(/^name = "sidequest-preview"$/m.test(settings), 'the Worker name must be sidequest-preview');
+  need(/^workers_dev = false$/m.test(settings), 'workers_dev must be false');
+  need(/^preview_urls = false$/m.test(settings), 'preview_urls must be false');
+  need(!/^\s*\[+\s*env\b/m.test(settings) && !/^\s*env\s*=/m.test(settings), 'there must be no [env.*] sections');
+  need(!/^\s*(route|zone_id|zone_name)\s*=/m.test(settings), 'there must be no single route, zone_id or zone_name');
+  const routes = /^routes = \[\n([\s\S]*?)\n\]$/m.exec(settings);
+  const entries = routes ? routes[1]!.split('\n').map((l) => l.trim()).filter(Boolean) : [];
+  need(
+    entries.length === 1 && entries[0] === `{ pattern = "${host}", custom_domain = true }`,
+    `routes must be exactly one Custom Domain: { pattern = "${host}", custom_domain = true }`,
+  );
+  need((settings.match(/pattern\s*=/g) ?? []).length === 1, 'there must be exactly one route pattern');
+  need(!/\*/.test(settings.replace('run_worker_first = ["/v1/*"]', '')), 'there must be no wildcard other than run_worker_first');
+  const services = [...settings.matchAll(/service = "([^"]+)"/g)].map((m) => m[1]);
+  need(services.length === 1 && services[0] === 'sidequest-api-staging', 'the only service binding must be sidequest-api-staging');
+  need(!/kv_namespaces|d1_databases|r2_buckets|\bvars\b|secrets/.test(settings), 'there must be no KV, D1, R2, vars or secrets');
+  return problems;
 }
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
-  const { config, problems } = validateConfig(process.env);
+  const { config, problems } = validateConfig({
+    PREVIEW_HOSTNAME: process.env.PREVIEW_HOSTNAME || STAGING_PREVIEW.host,
+    ACCESS_TEAM_DOMAIN: process.env.ACCESS_TEAM_DOMAIN || STAGING_PREVIEW.team,
+  });
   if (!config) {
     for (const p of problems) console.error(`::error::${p}`);
     return 1;
@@ -153,13 +188,17 @@ async function main(argv: string[]): Promise<number> {
     }
     return 0;
   }
-  if (command === 'render') {
-    const { readFileSync, writeFileSync } = await import('node:fs');
-    writeFileSync(GENERATED_CONFIG, renderConfig(readFileSync('wrangler.preview.toml', 'utf8'), config.host));
-    console.log(`Wrote ${GENERATED_CONFIG} for https://${config.host} (git-ignored).`);
+  if (command === 'target') {
+    const { readFileSync } = await import('node:fs');
+    const targetProblems = checkTarget(readFileSync(PREVIEW_CONFIG, 'utf8'), config.host);
+    if (targetProblems.length > 0) {
+      for (const p of targetProblems) console.error(`::error::${PREVIEW_CONFIG}: ${p}.`);
+      return 1;
+    }
+    console.log(`${PREVIEW_CONFIG} deploys sidequest-preview only to the Custom Domain https://${config.host}, with the staging API only.`);
     return 0;
   }
-  console.error('Usage: preview-access.ts <check [path ...]|render>');
+  console.error('Usage: preview-access.ts <check [path ...]|target>');
   return 2;
 }
 

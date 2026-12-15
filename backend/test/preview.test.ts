@@ -93,12 +93,12 @@ describe('wrangler.preview.toml', () => {
     expect(settings).not.toMatch(/kv_namespaces|vars|secrets|d1_databases/);
   });
 
-  it('has no public address: workers.dev and preview URLs off, one placeholder route', () => {
+  it('has no public address: workers.dev and preview URLs off, only the exact staging Custom Domain', () => {
     expect(settings).toMatch(/^workers_dev = false$/m);
     expect(settings).toMatch(/^preview_urls = false$/m);
-    expect(settings).toMatch(/^routes = \[\n {2}"PREVIEW_HOSTNAME\/\*"\n\]$/m);
-    expect(settings.match(/\/\*"/g)).toHaveLength(2); // the route and run_worker_first only
-    expect(settings).not.toMatch(/custom_domain|zone_id|workers\.dev/);
+    expect(settings).toMatch(/^routes = \[\n {2}\{ pattern = "sidequest-preview\.lucasgomes\.dev", custom_domain = true \}\n\]$/m);
+    expect(settings.match(/\/\*"/g)).toHaveLength(1); // run_worker_first only, no wildcard route
+    expect(settings).not.toMatch(/zone_id|zone_name|workers\.dev|\[env/);
     expect(settings).not.toMatch(/kv_namespaces|vars|secrets|d1_databases/);
   });
 
