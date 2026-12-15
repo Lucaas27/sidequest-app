@@ -32,6 +32,7 @@ Activity _activity({
   String? bookingUrl,
   String hostUrl = 'https://example.com/clay-and-kiln',
   String? imageCredit,
+  String? imageUrl,
   ActivityKind kind = ActivityKind.experience,
   List<TimeSlot> timeSlots = const [
     TimeSlot(timeLabel: '10:00 AM', spotsLeft: 3),
@@ -54,6 +55,7 @@ Activity _activity({
   statusLine: 'Open',
   imageAsset: 'assets/images/missing.jpg',
   imageCredit: imageCredit,
+  imageUrl: imageUrl,
   bookingUrl: bookingUrl,
   hostName: 'Clay & Kiln Studio',
   hostUrl: hostUrl,
@@ -336,6 +338,57 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final width in [375.0, 430.0]) {
+    testWidgets(
+      'provider photo frame is capped in width and height at $width',
+      (tester) async {
+        await pumpDetail(
+          tester,
+          _activity(
+            source: 'skiddle',
+            imageUrl: 'https://photos.example/small.jpg',
+            imageCredit: 'Skiddle',
+          ),
+          width: width,
+        );
+        final size = tester.getSize(find.byType(Image).first);
+        expect(size.width, lessThanOrEqualTo(300));
+        expect(size.height, lessThanOrEqualTo(180));
+        expect(find.text('Photo: Skiddle'), findsOneWidget);
+      },
+    );
+  }
+
+  for (final width in [320.0, 375.0, 430.0]) {
+    testWidgets('booking bar uses the width at $width px', (tester) async {
+      await pumpDetail(
+        tester,
+        _activity(source: 'skiddle', bookingUrl: 'https://skiddle.example/e'),
+        width: width,
+      );
+      final button = tester.getRect(find.byType(FilledButton));
+      final disclosure = tester.getRect(
+        find.text('We may earn a commission when you book'),
+      );
+      expect(button.width, width - 40);
+      expect(button.height, greaterThanOrEqualTo(48));
+      expect(disclosure.top, greaterThanOrEqualTo(button.bottom));
+      expect(button.bottom, lessThanOrEqualTo(800));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Get tickets opens the booking link', (tester) async {
+    final launcher = _FakeLauncher();
+    await pumpDetail(
+      tester,
+      _activity(source: 'skiddle', bookingUrl: 'https://skiddle.example/e'),
+      launcher: launcher,
+    );
+    await tester.tap(find.text('Get tickets'));
+    expect(launcher.opened.single.toString(), 'https://skiddle.example/e');
+  });
 
   testWidgets('no slots omits Pick a time', (tester) async {
     await pumpDetail(tester, _activity(timeSlots: const []));

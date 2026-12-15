@@ -299,6 +299,28 @@ void main() {
       saved.dispose();
     });
 
+    testWidgets('an unverifiable event shows a short note and keeps booking', (
+      tester,
+    ) async {
+      final saved = SavedController();
+      await pump(tester, _Repo(null, unsupported: true), saved);
+      expect(find.byKey(const Key('statusNote')), findsOneWidget);
+      expect(find.text('Visit host site'), findsOneWidget);
+      saved.dispose();
+    });
+
+    testWidgets('a failed lookup shows an inline note, not a banner', (
+      tester,
+    ) async {
+      final saved = SavedController();
+      await pump(tester, _Repo(null, throws: true), saved);
+      expect(find.byType(MaterialBanner), findsNothing);
+      expect(find.byKey(const Key('statusNote')), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Visit host site'), findsOneWidget);
+      saved.dispose();
+    });
+
     testWidgets('a confirmed removal hides the booking button', (tester) async {
       final saved = SavedController()..toggle(bareActivity);
       await pump(tester, _Repo(null), saved);

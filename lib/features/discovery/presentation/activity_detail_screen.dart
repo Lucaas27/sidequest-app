@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/data/api_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
@@ -49,6 +48,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   bool _loading = false;
   bool _error = false;
   bool _offline = false;
+  bool _unverified = false;
 
   SavedController get _saved =>
       widget.saved ?? (_ownSaved ??= SavedController());
@@ -81,12 +81,18 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     setState(() {
       _loading = true;
       _error = false;
+      _unverified = false;
     });
     final Activity? fresh;
     try {
       fresh = await repository.getActivity(widget.activity.id);
     } on ActivityLookupUnsupported {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _unverified = true;
+        });
+      }
       return;
     } catch (_) {
       if (mounted) {
@@ -185,23 +191,6 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   key: Key('detailLoading'),
                   minHeight: 2,
                 ),
-              if (_error)
-                MaterialBanner(
-                  content: const Text(
-                    "Couldn't check for the latest details. Showing what we had.",
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: _refresh,
-                      child: const Text('Try again'),
-                    ),
-                  ],
-                ),
-              if (_offline && !_error)
-                const MaterialBanner(
-                  content: Text('Offline — showing saved result'),
-                  actions: [SizedBox.shrink()],
-                ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: AppSpacing.x8),
@@ -222,16 +211,21 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                           onToggleFavourite: () => _saved.toggle(activity),
                         ),
                       ),
-                      if (_noLongerListed)
-                        _NoLongerListed(
-                          onRemove: _saved.isSaved(activity.id)
-                              ? _removeAndLeave
-                              : null,
-                        ),
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.pageMargin),
                         child: _Body(
                           activity: activity,
+                          note: _StatusNote(
+                            removed: _noLongerListed,
+                            failed: _error,
+                            unverified: _unverified,
+                            offline: _offline,
+                            host: _hostLabel(activity),
+                            onRetry: _refresh,
+                            onRemove: _saved.isSaved(activity.id)
+                                ? _removeAndLeave
+                                : null,
+                          ),
                           days: days,
                           selectedDay: day,
                           visibleSlots: visible,
@@ -263,62 +257,94 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   }
 }
 
-class _NoLongerListed extends StatelessWidget {
-  const _NoLongerListed({required this.onRemove});
+/// One short inline note under the event facts. Nothing here blocks the page.
+class _StatusNote extends StatelessWidget {
+  const _StatusNote({
+    required this.removed,
+    required this.failed,
+    required this.unverified,
+    required this.offline,
+    required this.host,
+    required this.onRetry,
+    required this.onRemove,
+  });
 
+  final bool removed;
+  final bool failed;
+  final bool unverified;
+  final bool offline;
+  final String host;
+  final VoidCallback onRetry;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final String text;
+    String? lead;
+    IconData icon = LucideIcons.info;
+    if (removed) {
+      lead = 'No longer listed';
+      text = 'The host no longer returns this activity, so it may have been removed.';
+      icon = LucideIcons.circleAlert;
+    } else if (failed) {
+      text = "Couldn't check for the latest details. Showing what we had.";
+    } else if (unverified) {
+      text = 'Check availability on $host';
+    } else if (offline) {
+      text = 'Offline: showing saved result';
+    } else {
+      return const SizedBox.shrink();
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageMargin,
-        AppSpacing.x4,
-        AppSpacing.pageMargin,
-        0,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  'No longer listed',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x1),
-              Text(
-                'The host no longer returns this activity, so it may have been removed. Booking is not offered here. These are the last details we had.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurface,
-                ),
-              ),
-              if (onRemove != null) ...[
-                const SizedBox(height: AppSpacing.x2),
-                OutlinedButton(
-                  onPressed: onRemove,
-                  child: const Text('Remove from saved'),
-                ),
-              ],
-            ],
+      padding: const EdgeInsets.only(bottom: AppSpacing.x4),
+      child: Row(
+        key: const Key('statusNote'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
           ),
-        ),
+          const SizedBox(width: AppSpacing.x2),
+          Expanded(
+            child: Semantics(
+              liveRegion: removed || failed,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (lead != null)
+                    Text(lead, style: theme.textTheme.titleSmall),
+                  Text(
+                    text,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (failed && !removed)
+            TextButton(onPressed: onRetry, child: const Text('Try again')),
+          if (removed && onRemove != null)
+            TextButton(
+              onPressed: onRemove,
+              child: const Text('Remove from saved'),
+            ),
+        ],
       ),
     );
   }
 }
+
+/// Largest frame, in logical pixels, the detail hero draws a provider photo in.
+/// Provider photos are often small (a few hundred pixels), so the frame is
+/// capped in width and height and centred. The hero's own height does not
+/// stretch the photo.
+const double _providerPhotoMaxWidth = 300;
+const double _providerPhotoMaxHeight = 180;
 
 class _Hero extends StatelessWidget {
   const _Hero({
@@ -340,12 +366,27 @@ class _Hero extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final top = MediaQuery.paddingOf(context).top;
     return AspectRatio(
-      aspectRatio: 4 / 3,
+      aspectRatio: 5 / 3,
       child: ColoredBox(
         color: scheme.surfaceContainer,
         child: Stack(
           children: [
-            Positioned.fill(child: ActivityImage(activity: activity)),
+            Positioned.fill(
+              child: Center(
+                child: activity.imageUrl == null
+                    ? SizedBox.expand(child: ActivityImage(activity: activity))
+                    : ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: _providerPhotoMaxWidth,
+                          maxHeight: _providerPhotoMaxHeight,
+                        ),
+                        child: AspectRatio(
+                          aspectRatio: 5 / 3,
+                          child: ActivityImage(activity: activity),
+                        ),
+                      ),
+              ),
+            ),
             Positioned(
               top: top + AppSpacing.x2,
               left: AppSpacing.x2,
@@ -493,6 +534,7 @@ class _CircleButton extends StatelessWidget {
 class _Body extends StatelessWidget {
   const _Body({
     required this.activity,
+    required this.note,
     required this.days,
     required this.selectedDay,
     required this.visibleSlots,
@@ -502,6 +544,7 @@ class _Body extends StatelessWidget {
   });
 
   final Activity activity;
+  final Widget note;
 
   /// The dates that have time slots, earliest first. Empty when no slot has a
   /// date.
@@ -565,7 +608,9 @@ class _Body extends StatelessWidget {
           '${formatDistance(activity.distanceKm)} away',
           style: muted,
         ),
-        const SizedBox(height: AppSpacing.x6),
+        const SizedBox(height: AppSpacing.x4),
+        note,
+        const SizedBox(height: AppSpacing.x2),
         if (_hasFacts(activity)) ...[
           _FactsCard(activity: activity),
           const SizedBox(height: AppSpacing.x6),
@@ -1018,22 +1063,20 @@ class _BookingBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.pageMargin,
-            vertical: AppSpacing.x4,
+            vertical: AppSpacing.x2 + AppSpacing.x1,
           ),
-          // Wraps under the price on large text scales instead of overflowing.
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.x4,
-            runSpacing: AppSpacing.x2,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Wrap(
+                spacing: AppSpacing.x2,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (priceLine != null)
                     Text(
                       priceLine,
-                      style: AppTypography.mono.copyWith(
+                      style: theme.textTheme.labelLarge?.copyWith(
                         color: scheme.onSurface,
                       ),
                     ),
@@ -1045,29 +1088,26 @@ class _BookingBar extends StatelessWidget {
                   ),
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FilledButton.icon(
-                    onPressed: onVisit,
-                    icon: const Icon(LucideIcons.externalLink, size: 18),
-                    label: Text(_ctaLabel(activity)),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      shape: const StadiumBorder(),
-                    ),
-                  ),
-                  if (_hasAffiliateDisclosure(activity)) ...[
-                    const SizedBox(height: AppSpacing.x1),
-                    Text(
-                      'We may earn a commission when you book',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
+              const SizedBox(height: AppSpacing.x2),
+              FilledButton.icon(
+                onPressed: onVisit,
+                icon: const Icon(LucideIcons.externalLink, size: 18),
+                label: Text(_ctaLabel(activity)),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  shape: const StadiumBorder(),
+                ),
               ),
+              if (_hasAffiliateDisclosure(activity)) ...[
+                const SizedBox(height: AppSpacing.x1),
+                Text(
+                  'We may earn a commission when you book',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -1075,6 +1115,13 @@ class _BookingBar extends StatelessWidget {
     );
   }
 }
+
+String _hostLabel(Activity activity) => switch (activity.source) {
+  'viator' => 'Viator',
+  'ticketmaster' => 'Ticketmaster',
+  'skiddle' => 'Skiddle',
+  _ => activity.hostName,
+};
 
 String _ctaLabel(Activity activity) => switch (activity.source) {
   'viator' => 'Book on Viator',
