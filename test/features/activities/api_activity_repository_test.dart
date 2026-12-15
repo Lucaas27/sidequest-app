@@ -92,6 +92,14 @@ void main() {
     );
     await expectLater(r.getActivity('c'), throwsA(isNot(isA<Error>())));
   });
+  test('an old Worker\'s 404 for a Skiddle event is not a removal', () async {
+    final r = repo(MockClient((request) async => http.Response('{}', 404)));
+    await expectLater(
+      r.getActivity('skiddle:9001'),
+      throwsA(isA<ActivityLookupUnsupported>()),
+    );
+    expect(await r.getActivity('tm:gone'), isNull);
+  });
   test('serializes search filters and UTC date instants', () async {
     Uri? uri;
     final r = repo(

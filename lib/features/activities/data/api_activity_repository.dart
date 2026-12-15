@@ -102,9 +102,18 @@ class ApiActivityRepository implements PagedActivityRepository {
       final data = await _load(uri);
       return _parse(data as Map<String, dynamic>, _origins[id] ?? _london);
     } on _NotFound {
+      // A Worker deployed before the 501 change answers 404 for every Skiddle
+      // event, because Skiddle has no lookup by id. That says nothing about
+      // the event, so it must not read as a removal.
+      if (id.startsWith(_noLookupPrefix)) {
+        throw const ActivityLookupUnsupported();
+      }
       return null;
     }
   }
+
+  /// Providers whose events cannot be looked up one by one.
+  static const _noLookupPrefix = 'skiddle:';
 
   Uri _uri(String path, Map<String, String> query) {
     final base = Uri.parse(baseUrl);
