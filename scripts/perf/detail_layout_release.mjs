@@ -22,12 +22,15 @@ const item = (id) => ({
   description: 'Test data. '.repeat(120), imageUrl: `https://127.0.0.1:${IMAGE_PORT}/real.png`, imageCredit: 'Skiddle',
 });
 const gone = { error: { code: 'not_found', message: 'Unknown activity' } };
-const states = [
+const allStates = [
   { name: 'active', id: 'tm:ok', answer: () => null, tickets: true },
   { name: 'unsupported', id: 'skiddle:9002', answer: () => ({ status: 501, body: { error: { code: 'not_implemented', message: 'x' } } }), tickets: true },
   { name: 'removed', id: 'tm:gone', answer: () => ({ status: 404, body: gone }), tickets: false },
 ];
-const sizes = [{ n: 'short', w: 390, h: 560 }, { n: 'normal', w: 390, h: 844 }, { n: 'narrow', w: 375, h: 667 }];
+const allSizes = [{ n: 'short', w: 390, h: 560 }, { n: 'normal', w: 390, h: 844 }, { n: 'narrow', w: 375, h: 667 }];
+const pick = (all, env) => (env ? all.filter((x) => env.split(',').includes(x.n || x.name)) : all);
+const sizes = pick(allSizes, process.env.SIZES);
+const states = pick(allStates, process.env.STATES);
 const browser = await chromium.launch(launchOptions());
 const out = [`# ${label}: photo fixture ${testPng().length} bytes, 240x140 px`];
 let failed = false;
@@ -50,7 +53,7 @@ for (const st of states) {
       await tap('Choose a city'); await tap('London');
       await page.waitForFunction(() => document.documentElement.outerHTML.includes('Manchester Pub Crawl'), null, { timeout: 60000, polling: 50 });
       await page.waitForTimeout(1000);
-      await tap('Manchester Pub Crawl');
+      await page.mouse.click(sz.w / 2, 430);
       await page.waitForFunction(() => /Get tickets|No longer listed/.test(document.documentElement.outerHTML), null, { timeout: 60000, polling: 25 }).catch(() => {});
       await page.waitForTimeout(2000);
       const rect = (sel) => page.evaluate((s) => {

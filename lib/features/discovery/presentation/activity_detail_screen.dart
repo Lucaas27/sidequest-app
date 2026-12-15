@@ -343,8 +343,8 @@ class _StatusNote extends StatelessWidget {
 /// Provider photos are often small (a few hundred pixels), so the frame is
 /// capped in width and height and centred. The hero's own height does not
 /// stretch the photo.
-const double _providerPhotoMaxWidth = 320;
-const double _providerPhotoMaxHeight = 240;
+const double _providerPhotoMaxWidth = 300;
+const double _providerPhotoMaxHeight = 180;
 
 class _Hero extends StatelessWidget {
   const _Hero({
@@ -366,7 +366,7 @@ class _Hero extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final top = MediaQuery.paddingOf(context).top;
     return AspectRatio(
-      aspectRatio: 4 / 3,
+      aspectRatio: 5 / 3,
       child: ColoredBox(
         color: scheme.surfaceContainer,
         child: Stack(
@@ -381,7 +381,7 @@ class _Hero extends StatelessWidget {
                           maxHeight: _providerPhotoMaxHeight,
                         ),
                         child: AspectRatio(
-                          aspectRatio: 4 / 3,
+                          aspectRatio: 5 / 3,
                           child: ActivityImage(activity: activity),
                         ),
                       ),

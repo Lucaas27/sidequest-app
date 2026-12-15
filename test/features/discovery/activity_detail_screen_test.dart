@@ -353,8 +353,8 @@ void main() {
           width: width,
         );
         final size = tester.getSize(find.byType(Image).first);
-        expect(size.width, lessThanOrEqualTo(320));
-        expect(size.height, lessThanOrEqualTo(240));
+        expect(size.width, lessThanOrEqualTo(300));
+        expect(size.height, lessThanOrEqualTo(180));
         expect(find.text('Photo: Skiddle'), findsOneWidget);
       },
     );
