@@ -76,3 +76,20 @@ Proof they are unused: no file in `lib/` imports a weight set, and the built `ma
 - A first visit shows a location dialog, then a city list, before any results.
 
 Options for a later job: lazy-load the map and its stylesheet, or split `main.dart.js` with deferred imports. Either one changes app code and needs its own measurement.
+
+## Event page availability check
+
+`scripts/perf/availability_release.mjs <build/web> [folder for screenshots]` checks the event page in a release build, at 390 px wide, from Discover to the detail page. Build with `API_BASE_URL=https://127.0.0.1:8443`, as above. Each case is a fresh page with one event, and the fixture server answers the detail lookup as the case says:
+
+| Case | Lookup answer | Expected page |
+| --- | --- | --- |
+| Old Worker, Skiddle event | 404 | details and Get tickets, no warning |
+| New Worker, Skiddle event | 501 | details and Get tickets, no warning |
+| Temporary failure | 503, then 200 on Try again | banner with Try again, Get tickets kept; banner goes after retry |
+| Unknown provider id | 404 | details and Get tickets, no warning |
+| Confirmed removal (Ticketmaster id) | 404 | "No longer listed", no Get tickets |
+| Normal booking | 200 | Get tickets opens the host link |
+
+It also prints the time from the tap to the page content, and the longest pause of the page after the tap. Those are from headless Chromium on the build machine, without throttling. They say nothing about iPhone Safari.
+
+Limits: a 404 for a Ticketmaster or Geoapify id cannot tell a removed event from an id the provider could not use, so the page says the host "may have been removed". Only ids with the `tm:`, `viator:` and `place:geoapify:` prefixes can show that state.

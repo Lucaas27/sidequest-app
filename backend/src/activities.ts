@@ -168,13 +168,14 @@ export async function getActivity(id: string, services: ActivityServices): Promi
   const now = services.now ?? new Date();
   const provider = services.providers.find((candidate) => id.startsWith(candidate.id === 'ticketmaster' ? 'tm:' : candidate.id === 'geoapify' ? 'place:geoapify:' : `${candidate.id}:`));
   if (!provider) return { status: 404, body: { error: { code: 'not_found', message: 'Unknown activity' } } };
-  if (provider.detailSupported === false) {
-    // Not a removal: this provider has no lookup by id, so nothing is known.
-    return { status: 501, body: { error: { code: 'not_implemented', message: 'This provider cannot re-check one activity' } } };
-  }
   const key = `activity:detail:${id}`;
   const hit = await cached<ActivityDetail>(services.store, key);
   if (hit && hit.expiresAt > now.getTime()) return { status: 200, body: hit.value };
+  if (provider.detailSupported === false) {
+    // Not a removal: this provider has no lookup by id, so nothing is known.
+    // A valid saved detail is still served above, before this answer.
+    return { status: 501, body: { error: { code: 'not_implemented', message: 'This provider cannot re-check one activity' } } };
+  }
   if (!await allowed(services.store, provider.id, now)) {
     return hit ? { status: 200, body: hit.value } : { status: 503, body: { error: { code: 'internal', message: 'Activity provider unavailable; retry shortly' } }, retryAfter: '60' };
   }

@@ -78,14 +78,14 @@ void main() {
     expect(buildHeaders, everyElement('1'));
   });
   test('detail 404 is a removal, 501 and 503 are not', () async {
-    final statuses = {'a': 404, 'b': 501, 'c': 503};
+    final statuses = {'tm:a': 404, 'b': 501, 'c': 503};
     final r = repo(
       MockClient((request) async {
         final id = Uri.decodeComponent(request.url.pathSegments.last);
         return http.Response('{}', statuses[id]!);
       }),
     );
-    expect(await r.getActivity('a'), isNull);
+    expect(await r.getActivity('tm:a'), isNull);
     await expectLater(
       r.getActivity('b'),
       throwsA(isA<ActivityLookupUnsupported>()),
@@ -99,6 +99,15 @@ void main() {
       throwsA(isA<ActivityLookupUnsupported>()),
     );
     expect(await r.getActivity('tm:gone'), isNull);
+    expect(await r.getActivity('viator:gone'), isNull);
+    expect(await r.getActivity('place:geoapify:gone'), isNull);
+  });
+  test('a 404 for an id from an unknown provider is not a removal', () async {
+    final r = repo(MockClient((request) async => http.Response('{}', 404)));
+    await expectLater(
+      r.getActivity('mystery:1'),
+      throwsA(isA<ActivityLookupUnsupported>()),
+    );
   });
   test('serializes search filters and UTC date instants', () async {
     Uri? uri;

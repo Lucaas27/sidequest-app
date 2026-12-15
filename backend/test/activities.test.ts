@@ -133,6 +133,15 @@ describe('activities aggregator', () => {
     expect(skiddle.detail).not.toHaveBeenCalled();
   });
 
+  it('still serves a valid saved detail for a provider that cannot look events up', async () => {
+    const skiddle = { ...provider('skiddle'), detailSupported: false };
+    const kv = store();
+    await kv.put(`activity:detail:skiddle:9001`, JSON.stringify({ value: eventFixture, expiresAt: now.getTime() + 60_000 }));
+    const result = await getActivity('skiddle:9001', { store: kv, providers: [skiddle], now });
+    expect(result.status).toBe(200);
+    expect(skiddle.detail).not.toHaveBeenCalled();
+  });
+
   it('answers 404 when a provider that can look events up says it is gone', async () => {
     const event = provider('ticketmaster', [], null);
     const result = await getActivity('tm:gone', { store: store(), providers: [event], now });

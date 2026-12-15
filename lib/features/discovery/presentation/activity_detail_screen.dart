@@ -300,7 +300,7 @@ class _NoLongerListed extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.x1),
               Text(
-                'The host no longer lists this activity, so it can\'t be booked here. These are the last details we had.',
+                'The host no longer returns this activity, so it may have been removed. Booking is not offered here. These are the last details we had.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
