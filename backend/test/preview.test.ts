@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import preview, { isApiPath } from '../src/preview';
 import type { PreviewEnv } from '../src/preview';
 import config from '../wrangler.preview.toml?raw';
+import source from '../src/preview.ts?raw';
 import workflow from '../../.github/workflows/deploy-backend.yml?raw';
 
 type Seen = { name: 'API' | 'ASSETS'; request: Request };
@@ -52,6 +53,13 @@ describe('preview Worker', () => {
     expect((await send(new Request('https://preview.example.test/saved/unknown'))).name).toBe('ASSETS');
   });
 
+  it('makes no requests of its own, only through its two bindings', () => {
+    // Every fetch( call except the handler's own `async fetch(` definition.
+    const calls = [...source.matchAll(/(async )?([\w.]*)fetch\(/g)].filter((m) => !m[1]).map((m) => m[2]);
+    expect(calls.sort()).toEqual(['env.API.', 'env.ASSETS.']);
+    expect(source).not.toMatch(/https?:\/\//);
+  });
+
   it('only treats paths under /v1/ as API calls', () => {
     expect(isApiPath('/v1/health')).toBe(true);
     expect(isApiPath('/v1')).toBe(false);
@@ -82,13 +90,26 @@ describe('wrangler.preview.toml', () => {
     expect(settings).toContain('directory = "../build/web"');
     expect(settings).toContain('not_found_handling = "single-page-application"');
     expect(settings).toContain('run_worker_first = ["/v1/*"]');
-    expect(settings).toMatch(/workers_dev\s*=\s*true/);
-    expect(settings).toMatch(/preview_urls\s*=\s*false/);
+    expect(settings).not.toMatch(/kv_namespaces|vars|secrets|d1_databases/);
+  });
+
+  it('has no public address: workers.dev and preview URLs off, one placeholder route', () => {
+    expect(settings).toMatch(/^workers_dev = false$/m);
+    expect(settings).toMatch(/^preview_urls = false$/m);
+    expect(settings).toMatch(/^routes = \[\n {2}"PREVIEW_HOSTNAME\/\*"\n\]$/m);
+    expect(settings.match(/\/\*"/g)).toHaveLength(2); // the route and run_worker_first only
+    expect(settings).not.toMatch(/custom_domain|zone_id|workers\.dev/);
     expect(settings).not.toMatch(/kv_namespaces|vars|secrets|d1_databases/);
   });
 
   it('is left out of the API deploy trigger', () => {
-    for (const path of ['backend/src/preview.ts', 'backend/wrangler.preview.toml', 'backend/test/preview.test.ts']) {
+    for (const path of [
+      'backend/src/preview.ts',
+      'backend/wrangler.preview.toml',
+      'backend/test/preview.test.ts',
+      'backend/scripts/preview-access.ts',
+      'backend/test/preview_access.test.ts',
+    ]) {
       expect(workflow).toContain(`- '!${path}'`);
     }
   });

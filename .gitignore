@@ -53,3 +53,4 @@ backend/dist/
 .dev.vars
 .dev.vars.*
 backend/wrangler.generated.toml
+backend/wrangler.preview.generated.toml

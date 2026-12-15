@@ -19,3 +19,9 @@ declare module '*.yml?raw' {
   const contents: string;
   export default contents;
 }
+
+// Lets tests read a Worker source file as text, to check what it calls.
+declare module '*.ts?raw' {
+  const contents: string;
+  export default contents;
+}

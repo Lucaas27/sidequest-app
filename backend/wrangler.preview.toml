@@ -1,14 +1,24 @@
 # Private web preview: serves the Flutter web build (../build/web) and forwards
 # /v1/* to the STAGING API Worker through a service binding. It must never point
 # at production (sidequest-api); test/preview.test.ts fails if it does.
-# No KV, secrets or vars. The owner protects it with Cloudflare Access.
-# Build the web app first, then deploy with:
-#   npx wrangler deploy --config wrangler.preview.toml
+# No KV, secrets or vars.
+#
+# It is served only on a dedicated hostname that Cloudflare Access already
+# protects. workers.dev and per-version preview URLs are off, so there is no
+# public address. PREVIEW_HOSTNAME below is a placeholder: this file cannot be
+# deployed as it is. The web-preview workflow first checks that Access guards
+# the hostname, then writes wrangler.preview.generated.toml with
+#   node scripts/preview-access.ts render
+# and deploys that. Setup: docs/setup/PREVIEW.md.
 name = "sidequest-preview"
 main = "src/preview.ts"
 compatibility_date = "2026-08-01"
-workers_dev = true
+workers_dev = false
 preview_urls = false
+
+routes = [
+  "PREVIEW_HOSTNAME/*"
+]
 
 assets = { directory = "../build/web", binding = "ASSETS", not_found_handling = "single-page-application", run_worker_first = ["/v1/*"] }
 
