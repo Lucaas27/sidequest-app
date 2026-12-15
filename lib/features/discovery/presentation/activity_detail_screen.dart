@@ -339,8 +339,12 @@ class _StatusNote extends StatelessWidget {
   }
 }
 
-/// Widest the detail hero draws a provider photo, in logical pixels.
-const double _providerPhotoMaxWidth = 360;
+/// Largest frame, in logical pixels, the detail hero draws a provider photo in.
+/// Provider photos are often small (a few hundred pixels), so the frame is
+/// capped in width and height and centred. The hero's own height does not
+/// stretch the photo.
+const double _providerPhotoMaxWidth = 320;
+const double _providerPhotoMaxHeight = 240;
 
 class _Hero extends StatelessWidget {
   const _Hero({
@@ -369,18 +373,18 @@ class _Hero extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Center(
-                // A provider photo is often small. Capping its width keeps a
-                // thumbnail from being stretched into a soft full-width hero.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: activity.imageUrl == null
-                        ? double.infinity
-                        : _providerPhotoMaxWidth,
-                  ),
-                  child: SizedBox.expand(
-                    child: ActivityImage(activity: activity),
-                  ),
-                ),
+                child: activity.imageUrl == null
+                    ? SizedBox.expand(child: ActivityImage(activity: activity))
+                    : ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: _providerPhotoMaxWidth,
+                          maxHeight: _providerPhotoMaxHeight,
+                        ),
+                        child: AspectRatio(
+                          aspectRatio: 4 / 3,
+                          child: ActivityImage(activity: activity),
+                        ),
+                      ),
               ),
             ),
             Positioned(

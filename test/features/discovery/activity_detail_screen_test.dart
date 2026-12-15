@@ -32,6 +32,7 @@ Activity _activity({
   String? bookingUrl,
   String hostUrl = 'https://example.com/clay-and-kiln',
   String? imageCredit,
+  String? imageUrl,
   ActivityKind kind = ActivityKind.experience,
   List<TimeSlot> timeSlots = const [
     TimeSlot(timeLabel: '10:00 AM', spotsLeft: 3),
@@ -54,6 +55,7 @@ Activity _activity({
   statusLine: 'Open',
   imageAsset: 'assets/images/missing.jpg',
   imageCredit: imageCredit,
+  imageUrl: imageUrl,
   bookingUrl: bookingUrl,
   hostName: 'Clay & Kiln Studio',
   hostUrl: hostUrl,
@@ -335,6 +337,27 @@ void main() {
       expect(find.text('Photo: Provider photo credit'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final width in [375.0, 430.0]) {
+    testWidgets(
+      'provider photo frame is capped in width and height at $width',
+      (tester) async {
+        await pumpDetail(
+          tester,
+          _activity(
+            source: 'skiddle',
+            imageUrl: 'https://photos.example/small.jpg',
+            imageCredit: 'Skiddle',
+          ),
+          width: width,
+        );
+        final size = tester.getSize(find.byType(Image).first);
+        expect(size.width, lessThanOrEqualTo(320));
+        expect(size.height, lessThanOrEqualTo(240));
+        expect(find.text('Photo: Skiddle'), findsOneWidget);
+      },
+    );
   }
 
   for (final width in [320.0, 375.0, 430.0]) {
