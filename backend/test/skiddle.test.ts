@@ -153,5 +153,6 @@ describe('provider failures', () => {
 
     expect(await provider(stub.fetch).detail('skiddle:9001', context())).toBeNull();
     expect(stub.calls).toEqual([]);
+    expect(provider(stub.fetch).detailSupported).toBe(false);
   });
 });

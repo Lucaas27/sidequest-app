@@ -12,6 +12,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:sidequest/features/activities/data/api_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_query.dart';
+import 'package:sidequest/features/activities/domain/activity_repository.dart';
 
 final item = <String, Object?>{
   'id': 'place:one',
@@ -75,6 +76,21 @@ void main() {
     expect(requests.single.queryParameters['lng'], '-0.124');
     expect((await r.getActivity('place:one'))?.id, 'place:one');
     expect(buildHeaders, everyElement('1'));
+  });
+  test('detail 404 is a removal, 501 and 503 are not', () async {
+    final statuses = {'a': 404, 'b': 501, 'c': 503};
+    final r = repo(
+      MockClient((request) async {
+        final id = Uri.decodeComponent(request.url.pathSegments.last);
+        return http.Response('{}', statuses[id]!);
+      }),
+    );
+    expect(await r.getActivity('a'), isNull);
+    await expectLater(
+      r.getActivity('b'),
+      throwsA(isA<ActivityLookupUnsupported>()),
+    );
+    await expectLater(r.getActivity('c'), throwsA(isNot(isA<Error>())));
   });
   test('serializes search filters and UTC date instants', () async {
     Uri? uri;

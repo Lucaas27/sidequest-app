@@ -7,8 +7,16 @@ abstract interface class ActivityRepository {
   /// The activities that satisfy [query], in the repository's own order.
   Future<List<Activity>> search(ActivityQuery query);
 
-  /// The activity with [id], or null when there is none.
+  /// The activity with [id]. Null means the provider confirmed it is gone.
+  /// A lookup that fails throws, and one that cannot be answered at all throws
+  /// [ActivityLookupUnsupported]. Neither says the activity was removed.
   Future<Activity?> getActivity(String id);
+}
+
+/// The provider has no way to look this activity up again, so the details the
+/// app already holds are all there is. This is not a removal.
+class ActivityLookupUnsupported implements Exception {
+  const ActivityLookupUnsupported();
 }
 
 /// One page of results and the cursor for the next, null at the end.

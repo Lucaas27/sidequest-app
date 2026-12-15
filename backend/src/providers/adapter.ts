@@ -11,6 +11,9 @@ export interface ProviderContext {
 
 export interface ActivityProvider {
   readonly id: ProviderId;
+  // False when detail() cannot look an event up at all. Its null then means
+  // "not looked up", never "removed", so the route must not report a 404.
+  readonly detailSupported?: boolean;
   search(query: ActivityQuery, ctx: ProviderContext): Promise<ActivitySummary[]>;
   detail(id: string, ctx: ProviderContext): Promise<ActivityDetail | null>;
 }

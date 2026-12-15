@@ -125,6 +125,7 @@ class ApiActivityRepository implements PagedActivityRepository {
             .get(uri, headers: {'X-App-Build': appBuild})
             .timeout(timeout);
         if (response.statusCode == 404) throw _NotFound();
+        if (response.statusCode == 501) throw const ActivityLookupUnsupported();
         if (response.statusCode >= 500) throw _Retryable();
         if (response.statusCode != 200) {
           throw StateError('Activity request failed');
@@ -139,6 +140,8 @@ class ApiActivityRepository implements PagedActivityRepository {
         offline = false;
         return decoded;
       } on _NotFound {
+        rethrow;
+      } on ActivityLookupUnsupported {
         rethrow;
       } on Object catch (e) {
         failure = e;

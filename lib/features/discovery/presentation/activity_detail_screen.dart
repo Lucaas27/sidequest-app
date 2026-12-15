@@ -30,8 +30,9 @@ class ActivityDetailScreen extends StatefulWidget {
   /// Shared saved activities. The screen owns its own when none is given.
   final SavedController? saved;
 
-  /// When given, the screen refreshes the activity from it. An activity it no
-  /// longer has shows "No longer listed".
+  /// When given, the screen refreshes the activity from it. Only a confirmed
+  /// removal shows "No longer listed". A failed lookup keeps the details and
+  /// offers a retry.
   final ActivityRepository? repository;
   final HostSiteLauncher launcher;
 
@@ -64,13 +65,16 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     if (old.activity != widget.activity) {
       _activity = widget.activity;
       _noLongerListed = false;
+      _error = false;
       _selectedSlot = 0;
       _selectedDay = null;
       _refresh();
     }
   }
 
-  /// Fetches the current activity. A lookup error keeps what is on screen.
+  /// Fetches the current activity in the background. The details already in
+  /// hand stay on screen the whole time. Only a null answer (the provider says
+  /// it is gone) marks the activity removed.
   Future<void> _refresh() async {
     final repository = widget.repository;
     if (repository == null) return;
@@ -81,6 +85,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     final Activity? fresh;
     try {
       fresh = await repository.getActivity(widget.activity.id);
+    } on ActivityLookupUnsupported {
+      if (mounted) setState(() => _loading = false);
+      return;
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -163,22 +170,6 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     final barLine = slot == null
         ? activity.hostName
         : slotLabel(context, activity.timeSlots[slot], withDate: true);
-    if (_loading || _error) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: _loading
-              ? const CircularProgressIndicator(key: Key('detailLoading'))
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Could not load activity'),
-                    TextButton(onPressed: _refresh, child: const Text('Retry')),
-                  ],
-                ),
-        ),
-      );
-    }
     return Scaffold(
       body: Align(
         alignment: Alignment.topCenter,
@@ -189,7 +180,24 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_offline)
+              if (_loading)
+                const LinearProgressIndicator(
+                  key: Key('detailLoading'),
+                  minHeight: 2,
+                ),
+              if (_error)
+                MaterialBanner(
+                  content: const Text(
+                    "Couldn't check for the latest details. Showing what we had.",
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: _refresh,
+                      child: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              if (_offline && !_error)
                 const MaterialBanner(
                   content: Text('Offline — showing saved result'),
                   actions: [SizedBox.shrink()],
@@ -240,7 +248,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   ),
                 ),
               ),
-              if (_hasDestination(activity))
+              if (!_noLongerListed && _hasDestination(activity))
                 _BookingBar(
                   activity: activity,
                   line: barLine,
@@ -292,7 +300,7 @@ class _NoLongerListed extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.x1),
               Text(
-                'This activity is no longer available. Showing the last available details.',
+                'The host no longer lists this activity, so it can\'t be booked here. These are the last details we had.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
