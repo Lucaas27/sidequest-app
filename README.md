@@ -24,3 +24,4 @@ first launch market is the UK.
 - [Documentation index](docs/README.md)
 - [Install on an iPhone](docs/RELEASE.md)
 - [Project status](docs/STATUS.md)
+- [Private web preview: one-time setup and opening it on your phone](docs/setup/WEB_PREVIEW.md)
