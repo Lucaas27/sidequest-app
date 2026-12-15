@@ -238,6 +238,12 @@ describe('web-preview.yml', () => {
     expect(step('Check the build matches the hostname')).toContain('"$BUILT_FOR" != "https://$host"');
   });
 
+  it('removes the unused icon fonts after the build and checks they are gone, before the upload', () => {
+    expect(settings).toMatch(/name: Remove unused icon fonts\n\s+run: \|\n\s+node scripts\/web\/prune_unused_fonts\.mjs build\/web\n\s+node scripts\/web\/prune_unused_fonts\.mjs --check build\/web\n/);
+    expect(settings.indexOf('Remove unused icon fonts')).toBeGreaterThan(settings.indexOf('flutter build web'));
+    expect(settings.indexOf('Remove unused icon fonts')).toBeLessThan(settings.indexOf('actions/upload-artifact'));
+  });
+
   it('keeps the 3-day artifact and writes address, commit and result to the summary', () => {
     expect(settings).toMatch(/name: web-preview\n {10}path: build\/web\n {10}if-no-files-found: error\n {10}retention-days: 3/);
     const setup = step('Check setup');
