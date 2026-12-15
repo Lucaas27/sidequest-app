@@ -337,6 +337,36 @@ void main() {
     });
   }
 
+  for (final width in [320.0, 375.0, 430.0]) {
+    testWidgets('booking bar uses the width at $width px', (tester) async {
+      await pumpDetail(
+        tester,
+        _activity(source: 'skiddle', bookingUrl: 'https://skiddle.example/e'),
+        width: width,
+      );
+      final button = tester.getRect(find.byType(FilledButton));
+      final disclosure = tester.getRect(
+        find.text('We may earn a commission when you book'),
+      );
+      expect(button.width, width - 40);
+      expect(button.height, greaterThanOrEqualTo(48));
+      expect(disclosure.top, greaterThanOrEqualTo(button.bottom));
+      expect(button.bottom, lessThanOrEqualTo(800));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Get tickets opens the booking link', (tester) async {
+    final launcher = _FakeLauncher();
+    await pumpDetail(
+      tester,
+      _activity(source: 'skiddle', bookingUrl: 'https://skiddle.example/e'),
+      launcher: launcher,
+    );
+    await tester.tap(find.text('Get tickets'));
+    expect(launcher.opened.single.toString(), 'https://skiddle.example/e');
+  });
+
   testWidgets('no slots omits Pick a time', (tester) async {
     await pumpDetail(tester, _activity(timeSlots: const []));
     expect(find.text('Pick a time'), findsNothing);
