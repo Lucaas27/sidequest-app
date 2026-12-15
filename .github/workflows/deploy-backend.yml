@@ -13,6 +13,8 @@ on:
       - '!backend/src/preview.ts'
       - '!backend/wrangler.preview.toml'
       - '!backend/test/preview.test.ts'
+      - '!backend/scripts/preview-access.ts'
+      - '!backend/test/preview_access.test.ts'
   workflow_dispatch:
     inputs:
       environment:

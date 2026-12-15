@@ -1,28 +1,235 @@
 name: Web preview
 
-# Manual only. Never runs on push or pull_request, to conserve CI usage.
+# Builds the web app on staging data on every push to main (and by hand), then
+# publishes it as the private preview Worker (sidequest-preview,
+# backend/wrangler.preview.toml). Pull requests and forks never run it.
+#
+# Private from the first deploy: the Worker is served only on
+# sidequest-preview.lucasgomes.dev, which is already an exact Workers Custom
+# Domain of that Worker and is guarded by Cloudflare Access (team
+# lucasggomees.cloudflareaccess.com). Both are checked-in staging settings, not
+# secrets. workers.dev and preview URLs are off. Before anything is uploaded,
+# the Wrangler config must target only that Custom Domain with the staging API,
+# and an unauthenticated request to / and /v1/health must get the Access login
+# redirect of that team. Any other answer blocks the deploy. After the deploy
+# the same Access check runs on /, /v1/health and /v1/activities. The summary
+# shows the address, the commit and the result.
+#
+# The build uses ACTIVITY_SOURCE=api with the preview's own address as
+# API_BASE_URL; the preview Worker forwards /v1/* to the staging API only. No
+# Supabase config and no keys. The build job needs no Cloudflare secrets and
+# always keeps the web build as an artifact for 3 days for scripts/preview/.
+
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push replaces a preview that is still building.
+concurrency:
+  group: web-preview
+  cancel-in-progress: true
+
+# Staging preview settings (not secrets). backend/scripts/preview-access.ts and
+# backend/wrangler.preview.toml hold the same values; tests keep them equal.
+env:
+  PREVIEW_HOSTNAME: sidequest-preview.lucasgomes.dev
+  ACCESS_TEAM_DOMAIN: lucasggomees.cloudflareaccess.com
+
 jobs:
-  build-web:
+  build:
+    name: Build web app
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      api_base_url: ${{ steps.mode.outputs.api_base_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The app calls the API on the preview's own address, which forwards
+      # /v1/* to the staging API only.
+      - name: Choose build mode
+        id: mode
+        run: |
+          echo "api_base_url=https://$PREVIEW_HOSTNAME" >> "$GITHUB_OUTPUT"
+          echo "Building on staging data for https://$PREVIEW_HOSTNAME"
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release
+
+      - name: Build web app
+        env:
+          API_BASE_URL: ${{ steps.mode.outputs.api_base_url }}
+        run: flutter build web --release --dart-define=ACTIVITY_SOURCE=api "--dart-define=API_BASE_URL=$API_BASE_URL"
+
+      # For scripts/preview/fetch_latest.sh, and for the deploy job below.
       - uses: actions/upload-artifact@v7
         with:
           name: web-preview
           path: build/web
           if-no-files-found: error
           retention-days: 3
+
+  deploy:
+    name: Publish private preview
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Same idea as deploy-backend.yml: the secrets context is not allowed in a
+      # job's `if`, so this step only tests that the values are non-empty and
+      # never prints them. When setup is missing nothing is deployed, the run
+      # stays green so the artifact above stays available, and the summary
+      # says the preview is blocked.
+      - name: Check setup
+        id: setup
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Web preview skipped: the Cloudflare secrets are missing (missing:$missing). Nothing was deployed."
+            {
+              echo "### Web preview: blocked, not deployed"
+              echo "Address: https://$PREVIEW_HOSTNAME"
+              echo "Commit: \`$GITHUB_SHA\`"
+              echo ""
+              echo "Skipped: the GitHub secrets are missing:$missing. Nothing was published. The web build is still kept as the web-preview artifact."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # The Wrangler config must deploy only sidequest-preview, only to the exact
+      # Custom Domain PREVIEW_HOSTNAME (custom_domain = true, no /*, no Worker
+      # Route, no zone or env overrides), with sidequest-api-staging as its only
+      # binding and workers.dev and preview URLs off. Sees no secrets.
+      - name: Check the deploy target
+        id: target
+        if: steps.setup.outputs.ready == 'true'
+        working-directory: backend
+        run: node scripts/preview-access.ts target
+
+      # The gate. Runs before anything is uploaded and sees no secrets. Only the
+      # Access login redirect of our team for this exact hostname passes; 200,
+      # 404, 401/403 without the redirect, other redirects, timeouts and 5xx
+      # all fail the job, so every step below is skipped.
+      - name: Check Access before deploy
+        id: precheck
+        if: steps.setup.outputs.ready == 'true'
+        working-directory: backend
+        run: |
+          set -o pipefail
+          node scripts/preview-access.ts check / /v1/health 2>&1 | tee "$RUNNER_TEMP/precheck.txt"
+
+      # The build must call the API on the same hostname that was just checked.
+      - name: Check the build matches the hostname
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          BUILT_FOR: ${{ needs.build.outputs.api_base_url }}
+        run: |
+          host="$(printf '%s' "$PREVIEW_HOSTNAME" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          if [ "$BUILT_FOR" != "https://$host" ]; then
+            echo "::error::The web build was made for '$BUILT_FOR', not https://$host. Nothing was deployed."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v7
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          name: web-preview
+          path: build/web
+
+      - name: Install backend tools
+        if: steps.setup.outputs.ready == 'true'
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      # The only step that sees the Cloudflare secrets. Wrangler reads them from
+      # the environment, keeps the existing exact Custom Domain, creates no
+      # Worker Route and keeps workers.dev and preview URLs off.
+      - name: Deploy preview Worker
+        id: deploy
+        if: steps.setup.outputs.ready == 'true'
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          DO_NOT_TRACK: '1'
+        run: npx wrangler deploy --config wrangler.preview.toml
+
+      - name: Check Access after deploy
+        id: postcheck
+        if: steps.deploy.outcome == 'success'
+        working-directory: backend
+        run: |
+          set -o pipefail
+          node scripts/preview-access.ts check / /v1/health /v1/activities 2>&1 | tee "$RUNNER_TEMP/postcheck.txt"
+
+      - name: Write summary
+        if: always() && steps.setup.outputs.ready == 'true'
+        env:
+          TARGET: ${{ steps.target.outcome }}
+          PRECHECK: ${{ steps.precheck.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          POSTCHECK: ${{ steps.postcheck.outcome }}
+        run: |
+          if [ "$POSTCHECK" = "success" ]; then
+            title="deployed"
+            result="Deployed. Cloudflare Access answered with its login redirect on /, /v1/health and /v1/activities."
+          elif [ "$DEPLOY" = "success" ]; then
+            title="DEPLOYED, ACCESS NOT CONFIRMED"
+            result="Deployed, but the check after the deploy did not get the Access login redirect. Check Access for this hostname now."
+            echo "::error::The preview was deployed, but Access was not confirmed afterwards."
+          elif [ "$TARGET" != "success" ]; then
+            title="blocked, not deployed"
+            result="wrangler.preview.toml does not target only the staging preview Custom Domain, so nothing was uploaded. See the log."
+          elif [ "$PRECHECK" = "success" ]; then
+            title="blocked, not deployed"
+            result="Access was confirmed, but a later step failed before or during the deploy. See the log."
+          else
+            title="blocked, not deployed"
+            result="Cloudflare Access did not guard the hostname, so nothing was uploaded."
+          fi
+          {
+            echo "### Web preview: $title"
+            echo "Address: https://$PREVIEW_HOSTNAME"
+            echo "Commit: \`$GITHUB_SHA\`"
+            echo ""
+            echo "$result"
+            for f in precheck postcheck; do
+              if [ -s "$RUNNER_TEMP/$f.txt" ]; then
+                echo ""
+                echo "Access check ($f):"
+                echo '```'
+                cat "$RUNNER_TEMP/$f.txt"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
