@@ -2,10 +2,6 @@ import 'dart:math' as math;
 
 import '../../activities/domain/activity.dart';
 
-/// How far down the list the featured event may come from. A photo further
-/// down is not worth moving up past events the person would see first.
-const int featuredLookahead = 8;
-
 /// Width to height of the featured photo on screen.
 const double featuredAspectRatio = 16 / 10;
 
@@ -31,28 +27,27 @@ bool isSharpEnough(
       ratio <= _maxSourceRatio;
 }
 
-/// The one event to show with a large photo: the first of the first
-/// [featuredLookahead] events whose photo is sharp enough for the frame and
-/// that is not in [skip] (ids whose photo failed). Null when none is, so the
-/// feed stays a plain compact list. The list order is never changed here.
+/// The event to show with a large photo: only the first event of the feed,
+/// and only when its photo is sharp enough for the frame and is not in [skip]
+/// (ids whose photo failed). Null otherwise, so the feed stays a plain compact
+/// list in its own order. Later events are never moved up.
 Activity? pickFeatured(
   List<Activity> items, {
   required double frameWidth,
   required double pixelRatio,
   Set<String> skip = const {},
 }) {
+  if (items.isEmpty) return null;
+  final first = items.first;
+  final image = first.featuredImage;
+  if (image == null || skip.contains(first.id)) return null;
   final frameHeight = frameWidth / featuredAspectRatio;
-  for (final a in items.take(featuredLookahead)) {
-    final image = a.featuredImage;
-    if (image == null || skip.contains(a.id)) continue;
-    if (isSharpEnough(
-      image,
-      frameWidth: frameWidth,
-      frameHeight: frameHeight,
-      pixelRatio: pixelRatio,
-    )) {
-      return a;
-    }
-  }
-  return null;
+  return isSharpEnough(
+    image,
+    frameWidth: frameWidth,
+    frameHeight: frameHeight,
+    pixelRatio: pixelRatio,
+  )
+      ? first
+      : null;
 }

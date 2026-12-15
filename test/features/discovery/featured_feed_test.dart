@@ -79,32 +79,33 @@ Future<void> _pump(
 
 void main() {
   group('pickFeatured', () {
-    test('takes the first sharp photo and skips tiny ones', () {
+    test('features only the first event, never a later one', () {
       final items = [
         _a('a', featured: _tiny),
         _a('b', featured: _big),
         _a('c', featured: _big),
       ];
-      expect(pickFeatured(items, frameWidth: 350, pixelRatio: 3)?.id, 'b');
-    });
-
-    test('is null when nothing is sharp enough', () {
+      expect(pickFeatured(items, frameWidth: 350, pixelRatio: 3), isNull);
       expect(
         pickFeatured(
-          [_a('a', featured: _tiny), _a('b')],
+          [_a('b', featured: _big), ...items],
+          frameWidth: 350,
+          pixelRatio: 3,
+        )?.id,
+        'b',
+      );
+    });
+
+    test('is null when the first photo is missing', () {
+      expect(
+        pickFeatured(
+          [_a('a'), _a('b', featured: _big)],
           frameWidth: 350,
           pixelRatio: 3,
         ),
         isNull,
       );
-    });
-
-    test('does not look past the lookahead', () {
-      final items = [
-        for (var i = 0; i < featuredLookahead; i++) _a('n$i'),
-        _a('late', featured: _big),
-      ];
-      expect(pickFeatured(items, frameWidth: 350, pixelRatio: 2), isNull);
+      expect(pickFeatured([], frameWidth: 350, pixelRatio: 3), isNull);
     });
 
     test('rejects a photo with a very different shape', () {
@@ -119,26 +120,37 @@ void main() {
       );
     });
 
-    test('skips ids whose photo failed', () {
+    test('is null when the first photo failed, and b is not promoted', () {
       final items = [_a('a', featured: _big), _a('b', featured: _big)];
       expect(
-        pickFeatured(items, frameWidth: 350, pixelRatio: 2, skip: {'a'})?.id,
-        'b',
+        pickFeatured(items, frameWidth: 350, pixelRatio: 2, skip: {'a'}),
+        isNull,
       );
     });
   });
 
   testWidgets('shows one large card and compact cards, no repeats', (t) async {
     await _pump(t, [
-      _a('a', featured: _tiny),
+      _a('a', featured: _big),
       _a('b', featured: _big),
       _a('c', featured: _big),
       _a('d'),
     ]);
     expect(find.byType(ActivityCard), findsOneWidget);
-    expect(t.widget(find.byKey(const Key('card-b'))), isA<ActivityCard>());
+    expect(t.widget(find.byKey(const Key('card-a'))), isA<ActivityCard>());
     expect(find.byType(CompactActivityCard), findsNWidgets(3));
-    expect(find.byKey(const Key('card-b')), findsOneWidget);
+    expect(find.byKey(const Key('card-a')), findsOneWidget);
+  });
+
+  testWidgets('a sharp later photo is not promoted over a tiny first', (
+    t,
+  ) async {
+    await _pump(t, [_a('a', featured: _tiny), _a('b', featured: _big)]);
+    expect(find.byType(ActivityCard), findsNothing);
+    expect(find.byType(CompactActivityCard), findsNWidgets(2));
+    final ay = t.getTopLeft(find.byKey(const Key('card-a'))).dy;
+    final by = t.getTopLeft(find.byKey(const Key('card-b'))).dy;
+    expect(ay, lessThan(by));
   });
 
   testWidgets('a large photo that fails drops to the compact list', (t) async {

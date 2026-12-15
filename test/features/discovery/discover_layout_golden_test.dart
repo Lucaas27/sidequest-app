@@ -87,27 +87,33 @@ Future<void> _golden(
 
 void main() {
   const big = FeaturedImage(
+    url: 'https://img.test/l-0.jpg',
+    width: 1024,
+    height: 576,
+  );
+  const big1 = FeaturedImage(
     url: 'https://img.test/l-1.jpg',
     width: 1024,
     height: 576,
   );
   final withFeatured = [
-    _e(0),
-    _e(1, featured: big),
+    _e(0, featured: big),
+    _e(1),
     _e(2, title: _long),
     _e(3),
     _e(4, price: null),
   ];
   final noFeatured = [
-    _e(0),
+    // First photo is too small, a later one is sharp: it is not promoted.
     _e(
-      1,
+      0,
       featured: const FeaturedImage(
-        url: 'https://img.test/l-1.jpg',
+        url: 'https://img.test/l-0.jpg',
         width: 300,
         height: 200,
       ),
     ),
+    _e(1, featured: big1),
     _e(2, title: _long, photo: false),
     _e(3),
   ];
