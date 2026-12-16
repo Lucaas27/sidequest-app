@@ -71,5 +71,5 @@ export interface ActivityQuery {
 }
 
 export interface ErrorBody {
-  error: { code: 'bad_request' | 'unauthorized' | 'auth_not_configured' | 'not_found' | 'method_not_allowed' | 'not_implemented' | 'internal' | 'update_required'; message: string };
+  error: { code: 'bad_request' | 'unauthorized' | 'auth_not_configured' | 'not_found' | 'method_not_allowed' | 'not_implemented' | 'internal' | 'update_required' | 'rate_limited'; message: string };
 }
