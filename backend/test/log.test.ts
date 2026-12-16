@@ -4,7 +4,7 @@ import { buildLogRecord, routePattern } from '../src/log';
 
 const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('buildLogRecord', () => {
   it('keeps only the allowed fields', () => {
@@ -64,7 +64,8 @@ describe('request logging', () => {
 
   it('a search with coordinates, words and a token leaves none of them in the line', async () => {
     const log = spy();
-    const env = { API_VERSION: 't' } as never;
+    vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
+    const env = { API_VERSION: 't', SKIDDLE_API_KEY: 'k', CACHE: { get: async () => null, put: async () => {} } } as never;
     await worker.fetch(new Request(
       'https://example.test/v1/activities?lat=51.5074&lng=-0.1278&q=secretjazz&moods=calm',
       { headers: { Authorization: 'Bearer top.secret.token', 'CF-Connecting-IP': '203.0.113.7', 'X-App-Build': '5' } },
@@ -73,7 +74,9 @@ describe('request logging', () => {
     const text = log.mock.calls[0]![0] as string;
     const line = JSON.parse(text);
     expect(line.route).toBe('/v1/activities');
-    expect(line.sources).toEqual({ viator: 'off', skiddle: 'off', geoapify: 'off', ticketmaster: 'off' });
+    expect(line.status).toBe(503);
+    expect(line.sources.viator).toBe('off');
+    expect(line.sources.skiddle).not.toBe('off');
     for (const secret of ['51.5074', '-0.1278', 'secretjazz', 'calm', 'top.secret.token', 'Bearer', '203.0.113.7', 'lat', 'lng']) {
       expect(text).not.toContain(secret);
     }

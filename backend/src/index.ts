@@ -15,7 +15,7 @@ import type { LogInput } from './log';
 // Facts the route handlers pass back for the log line. Nothing personal goes in here.
 interface Trace {
   rateLimited?: boolean;
-  sources?: LogInput["sources"];
+  sources?: LogInput['sources'];
 }
 
 export interface Env {
@@ -131,7 +131,7 @@ async function activityRoute(url: URL, env: Env, context: ExecutionContext, trac
   if (category) query.category = category;
   if (from && until) { query.from = from; query.until = until; }
   const result = await searchActivities(query, url.searchParams.get('cursor'), services);
-  trace.sources = (result.body as { sources?: LogInput['sources'] } | null)?.sources;
+  trace.sources = result.sources;
   return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
 }
 
