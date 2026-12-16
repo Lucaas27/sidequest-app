@@ -23,6 +23,7 @@
 //   missing: first item has no photo at all; item 1 has a sharp one (not featured)
 // Headless Chromium on Linux, not Safari.
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServers, loadPlaywright, launchOptions, APP_PORT, IMAGE_PORT } from './fixture.mjs';
 
@@ -101,6 +102,10 @@ const runs = Number(process.env.RUNS ?? 5);
 const gated = process.env.GATE ? process.env.GATE === '1' : !label.startsWith('before');
 const lines = [];
 const say = (s) => { lines.push(s); console.log(s); };
+// Name what was tested. BUILD_HEAD overrides the git head of the folder you run from
+// (use it when the build came from another checkout, e.g. main).
+const head = process.env.BUILD_HEAD ?? (() => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })();
+say(`# ${label}: build head ${head}; browser Chromium ${browser.version()} (headless, Linux). Real iPhone Safari was NOT tested.`);
 let failed = false;
 // A check that fails turns the run red only when gated (the branch). On the
 // baseline it prints WARN so a flaky main build cannot hide a branch result.
