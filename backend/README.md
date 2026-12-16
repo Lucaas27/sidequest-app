@@ -61,6 +61,24 @@ to rotate it.
 - `UPDATE_MESSAGE`: optional copy shown in update prompts
 - `STORE_URL`: TestFlight or app store destination shown by the update button
 
+## API protection
+
+What each route needs, and how often it can be called:
+
+| Routes | Limited by | Limit |
+|---|---|---|
+| `/v1/activities`, `/v1/activities/:id`, `/v1/places/reverse` (GET) | caller address (`CF-Connecting-IP`) | 60 per minute |
+| `/v1/me` and everything under it | caller address first, then the signed-in account | 60 per minute per address, 30 per minute per account |
+| `/v1/health`, `/v1/config` | not limited | none |
+
+- Over the limit the Worker answers `429` with `Retry-After: 60` and the error code `rate_limited`.
+- On `/v1/me` the address limit runs before the token is checked, so a flood of bad tokens is stopped early. The account limit runs after the token is valid, so one account cannot flood the routes by moving between addresses.
+- Public search needs no sign-in. Anyone can call it, within the address limit.
+- `/v1/me` routes check a Supabase sign-in token. A request without a valid one gets `401`, or `503` when the Supabase address is not set.
+- The limits use Cloudflare's rate limit bindings `RATE_LIMIT_PUBLIC` and `RATE_LIMIT_ACCOUNT` (each environment has its own namespace). They are not counted in KV. If a binding is missing or fails, the request goes through.
+- The address and account id are only given to the limiter. They are never logged or returned.
+- There is no device attestation: no App Attest and no Play Integrity. A valid token proves a signed-in account. It does not prove the request came from the real Sidequest app, and someone can call the API with their own tool.
+
 ## Deploy
 
 Real deployment is an owner step, tracked in #112. Nothing here creates or pays
