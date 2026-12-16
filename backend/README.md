@@ -181,6 +181,20 @@ and `vitest` inside the Workers runtime. It makes no network calls beyond
 Lint is `tsc` with `--noUnusedLocals`, `--noUnusedParameters` and the other
 strict flags. ESLint is not approved for this repo (see #83). Ask before adding it.
 
+## Logs
+
+Every request writes one JSON line, for example
+`{"method":"GET","route":"/v1/activities","status":200,"durationMs":84,"rateLimited":false,"sources":{"viator":"ok","skiddle":"degraded"}}`.
+A request that crashes is logged with status 500. The line holds no query
+string, coordinates, search words, headers, address, token, user id or key. Ids in
+paths show as `:id` and unknown paths as `other`. The code is in `src/log.ts`.
+
+To read the lines:
+
+- Dashboard: Cloudflare, Workers & Pages, the Worker, then Observability (or Logs).
+  `[observability] enabled = true` in `wrangler.toml` turns this on, within the free allowance.
+- Live in a terminal: `npx wrangler tail --env staging` (or `--env production`).
+
 ## Tests
 
 - `test/health.test.ts` calls `/v1/health` through the Worker and checks the body
