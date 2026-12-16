@@ -6,10 +6,14 @@ import { SkiddleProvider } from './providers/skiddle';
 import { ProviderError } from './providers/adapter';
 import type { ActivityProvider } from './providers/adapter';
 import { verifyBearer } from './auth';
+import { checkRateLimit } from './ratelimit';
+import type { RateLimiter } from './ratelimit';
 import { getActivity, searchActivities } from './activities';
 
 export interface Env {
   CACHE: KVNamespace;
+  // Cloudflare rate limit binding for public routes. Missing means no limit.
+  RATE_LIMIT_PUBLIC?: RateLimiter;
   API_VERSION: string;
   MIN_BUILD?: string;
   LATEST_BUILD?: string;
@@ -148,6 +152,10 @@ async function placesReverse(url: URL, env: Env): Promise<Response> {
   }
 }
 
+function isLimitedRoute(pathname: string): boolean {
+  return pathname === '/v1/activities' || pathname === '/v1/places/reverse' || /^\/v1\/activities\/[^/]+$/.test(pathname);
+}
+
 export default {
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     if (!env.VIATOR_API_KEY) throw new Error('Viator provider is not configured');
@@ -173,6 +181,16 @@ export default {
         return errorResponse(405, 'method_not_allowed', 'Use GET');
       }
       return json({ status: 'ok', version: env.API_VERSION, providers: [] });
+    }
+
+    if (isLimitedRoute(url.pathname) && request.method === 'GET') {
+      // The key is the caller's address. It is only passed to the limiter, never logged or returned.
+      const verdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
+      if (verdict === 'limited') {
+        const limited = errorResponse(429, 'rate_limited', 'Too many requests; try again shortly');
+        limited.headers.set('Retry-After', '60');
+        return limited;
+      }
     }
 
     if (url.pathname === '/v1/places/reverse') {

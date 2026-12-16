@@ -59,6 +59,7 @@
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "503": { "$ref": "#/components/responses/Unavailable" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
           "501": { "$ref": "#/components/responses/NotImplemented" }
         }
       }
@@ -78,6 +79,7 @@
           },
           "404": { "$ref": "#/components/responses/NotFound" },
           "503": { "$ref": "#/components/responses/Unavailable" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
           "501": { "$ref": "#/components/responses/NotImplemented" }
         }
       }
@@ -97,6 +99,7 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceName" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
           "501": { "$ref": "#/components/responses/NotImplemented" }
         }
       }
@@ -202,6 +205,7 @@
       "Unauthorized": { "description": "Missing or invalid ID token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "NotFound": { "description": "Unknown ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "Unavailable": { "description": "All providers unavailable; retry after the Retry-After header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "TooManyRequests": { "description": "Too many requests from one address; retry after the Retry-After header (seconds)", "headers": { "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "NotImplemented": { "description": "Route is part of v1 but its job has not landed yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "UpdateRequired": { "description": "The installed app build is below the minimum", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateRequired" } } } }
     },
@@ -216,7 +220,7 @@
             "required": ["code", "message"],
             "additionalProperties": false,
             "properties": {
-              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "auth_not_configured", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required"] },
+              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "auth_not_configured", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required", "rate_limited"] },
               "message": { "type": "string" }
             }
           }
