@@ -61,3 +61,7 @@ kv_namespaces = [
 name = "RATE_LIMIT_PUBLIC"
 namespace_id = "1003"
 simple = { limit = 60, period = 60 }
+
+# One JSON log line per request (see src/log.ts). Shows in the Cloudflare dashboard.
+[observability]
+enabled = true
