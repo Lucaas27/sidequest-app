@@ -1,4 +1,4 @@
-import type { ActivityQuery, ErrorBody } from './types';
+import type { ActivityQuery, ErrorBody, ProviderId } from './types';
 import { ViatorProvider } from './providers/viator';
 import { GeoapifyProvider } from './providers/geoapify';
 import { TicketmasterProvider } from './providers/ticketmaster';
@@ -8,12 +8,29 @@ import type { ActivityProvider } from './providers/adapter';
 import { verifyBearer } from './auth';
 import { checkRateLimit } from './ratelimit';
 import type { RateLimiter } from './ratelimit';
-import { getActivity, searchActivities } from './activities';
+import { getActivity, readProviderState, searchActivities } from './activities';
+import { buildLogRecord } from './log';
+import { runMonitor } from './monitor';
+import type { LogInput } from './log';
+
+// Facts the route handlers pass back for the log line. Nothing personal goes in here.
+interface Trace {
+  rateLimited?: boolean;
+  sources?: LogInput['sources'];
+}
+
+function rateLimited(): Response {
+  const limited = errorResponse(429, 'rate_limited', 'Too many requests; try again shortly');
+  limited.headers.set('Retry-After', '60');
+  return limited;
+}
 
 export interface Env {
   CACHE: KVNamespace;
   // Cloudflare rate limit binding for public routes. Missing means no limit.
   RATE_LIMIT_PUBLIC?: RateLimiter;
+  // Per signed-in account limit for /v1/me routes. Missing means no limit.
+  RATE_LIMIT_ACCOUNT?: RateLimiter;
   API_VERSION: string;
   MIN_BUILD?: string;
   LATEST_BUILD?: string;
@@ -26,6 +43,8 @@ export interface Env {
   VIATOR_API_KEY?: string;
   TICKETMASTER_API_KEY?: string;
   SKIDDLE_API_KEY?: string;
+  // Worker secret: private webhook for provider alerts. Missing means no alerts.
+  ALERT_WEBHOOK_URL?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -94,7 +113,7 @@ function activityProviders(env: Env): ActivityProvider[] {
   return providers;
 }
 
-async function activityRoute(url: URL, env: Env, context: ExecutionContext): Promise<Response> {
+async function activityRoute(url: URL, env: Env, context: ExecutionContext, trace: Trace): Promise<Response> {
   const providers = activityProviders(env);
   const services = { store: env.CACHE, providers, defer: (task: Promise<unknown>) => context.waitUntil(task) };
   if (url.pathname !== '/v1/activities') {
@@ -123,6 +142,7 @@ async function activityRoute(url: URL, env: Env, context: ExecutionContext): Pro
   if (category) query.category = category;
   if (from && until) { query.from = from; query.until = until; }
   const result = await searchActivities(query, url.searchParams.get('cursor'), services);
+  trace.sources = result.sources;
   return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...JSON_HEADERS, ...(result.retryAfter ? { 'retry-after': result.retryAfter } : {}) } });
 }
 
@@ -157,77 +177,126 @@ function isLimitedRoute(pathname: string): boolean {
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (controller.cron === '*/15 * * * *') {
+      await runMonitor(env, new Date());
+      return;
+    }
     if (!env.VIATOR_API_KEY) throw new Error('Viator provider is not configured');
     await new ViatorProvider({ apiKey: env.VIATOR_API_KEY, store: env.CACHE }).refreshDestinations({
       now: new Date(), signal: AbortSignal.timeout(30000),
     });
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (url.pathname.startsWith('/v1/')) {
-      const config = updateConfig(env);
-      const clientBuild = buildNumber(request.headers.get('X-App-Build'), Number.MAX_SAFE_INTEGER);
-      if (clientBuild < config.minBuild) return updateRequired(env);
-      if (url.pathname === '/v1/config') {
-        if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
-        return json(config);
-      }
+    const started = Date.now();
+    const trace: Trace = {};
+    let status = 500;
+    try {
+      const response = await handle(request, env, context, trace);
+      status = response.status;
+      return response;
+    } finally {
+      // Exactly one line per request, also when the handler throws (logged as 500).
+      console.log(JSON.stringify(buildLogRecord({
+        method: request.method,
+        pathname: new URL(request.url).pathname,
+        status,
+        durationMs: Date.now() - started,
+        rateLimited: trace.rateLimited,
+        sources: trace.sources,
+      })));
     }
-
-    if (url.pathname === '/v1/health') {
-      if (request.method !== 'GET') {
-        return errorResponse(405, 'method_not_allowed', 'Use GET');
-      }
-      return json({ status: 'ok', version: env.API_VERSION, providers: [] });
-    }
-
-    if (isLimitedRoute(url.pathname) && request.method === 'GET') {
-      // The key is the caller's address. It is only passed to the limiter, never logged or returned.
-      const verdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
-      if (verdict === 'limited') {
-        const limited = errorResponse(429, 'rate_limited', 'Too many requests; try again shortly');
-        limited.headers.set('Retry-After', '60');
-        return limited;
-      }
-    }
-
-    if (url.pathname === '/v1/places/reverse') {
-      if (request.method !== 'GET') {
-        return errorResponse(405, 'method_not_allowed', 'Use GET');
-      }
-      return placesReverse(url, env);
-    }
-
-    if (url.pathname === '/v1/activities' || /^\/v1\/activities\/[^/]+$/.test(url.pathname)) {
-      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
-      return activityRoute(url, env, context);
-    }
-
-    if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) {
-      // Every private route needs a valid sign-in first, whatever the method.
-      const auth = await verifyBearer(request.headers.get('Authorization'), env.SUPABASE_URL);
-      if (!auth.ok) {
-        return auth.reason === 'not_configured'
-          ? errorResponse(503, 'auth_not_configured', 'Sign-in checks are not configured')
-          : errorResponse(401, 'unauthorized', 'Sign in to use this route');
-      }
-      if (url.pathname === '/v1/me') {
-        if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
-        // Never return the user id or email.
-        return json({ signedIn: true });
-      }
-    }
-
-    const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));
-    if (planned.length > 0) {
-      if (planned.some((route) => route.method === request.method)) {
-        return errorResponse(501, 'not_implemented', 'This route is part of v1 and is not built yet');
-      }
-      return errorResponse(405, 'method_not_allowed', `Method ${request.method} is not allowed here`);
-    }
-
-    return errorResponse(404, 'not_found', 'No such route');
   },
 } satisfies ExportedHandler<Env>;
+
+async function handle(request: Request, env: Env, context: ExecutionContext, trace: Trace): Promise<Response> {
+  const url = new URL(request.url);
+
+  if (url.pathname.startsWith('/v1/')) {
+    const config = updateConfig(env);
+    const clientBuild = buildNumber(request.headers.get('X-App-Build'), Number.MAX_SAFE_INTEGER);
+    if (clientBuild < config.minBuild) return updateRequired(env);
+    if (url.pathname === '/v1/config') {
+      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+      return json(config);
+    }
+  }
+
+  if (url.pathname === '/v1/health') {
+    if (request.method !== 'GET') {
+      return errorResponse(405, 'method_not_allowed', 'Use GET');
+    }
+    const keys: Record<ProviderId, string | undefined> = {
+      viator: env.VIATOR_API_KEY,
+      ticketmaster: env.TICKETMASTER_API_KEY,
+      skiddle: env.SKIDDLE_API_KEY,
+      geoapify: env.GEOAPIFY_API_KEY,
+    };
+    const ids = Object.keys(keys) as ProviderId[];
+    const states = await readProviderState(env.CACHE ?? { get: async () => null }, ids, new Date());
+    const providers = states.map((state) => ({
+      id: state.id,
+      status: !keys[state.id] ? 'off' : state.breaker === 'open' ? 'degraded' : 'ok',
+      breaker: state.breaker,
+      quota: state.quota,
+    }));
+    return json({ status: 'ok', version: env.API_VERSION, providers });
+  }
+
+  if (isLimitedRoute(url.pathname) && request.method === 'GET') {
+    // The key is the caller's address. It is only passed to the limiter, never logged or returned.
+    const verdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
+    if (verdict === 'limited') {
+      trace.rateLimited = true;
+      return rateLimited();
+    }
+  }
+
+  if (url.pathname === '/v1/places/reverse') {
+    if (request.method !== 'GET') {
+      return errorResponse(405, 'method_not_allowed', 'Use GET');
+    }
+    return placesReverse(url, env);
+  }
+
+  if (url.pathname === '/v1/activities' || /^\/v1\/activities\/[^/]+$/.test(url.pathname)) {
+    if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+    return activityRoute(url, env, context, trace);
+  }
+
+  if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) {
+    // Limit by address first, so a flood never reaches the token check.
+    const ipVerdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
+    if (ipVerdict === 'limited') {
+      trace.rateLimited = true;
+      return rateLimited();
+    }
+    // Every private route needs a valid sign-in first, whatever the method.
+    const auth = await verifyBearer(request.headers.get('Authorization'), env.SUPABASE_URL);
+    if (!auth.ok) {
+      return auth.reason === 'not_configured'
+        ? errorResponse(503, 'auth_not_configured', 'Sign-in checks are not configured')
+        : errorResponse(401, 'unauthorized', 'Sign in to use this route');
+    }
+    // Then limit by verified account. The sub is only passed to the limiter.
+    if ((await checkRateLimit(env.RATE_LIMIT_ACCOUNT, auth.sub)) === 'limited') {
+      trace.rateLimited = true;
+      return rateLimited();
+    }
+    if (url.pathname === '/v1/me') {
+      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+      // Never return the user id or email.
+      return json({ signedIn: true });
+    }
+  }
+
+  const planned = PLANNED.filter((route) => route.pattern.test(url.pathname));
+  if (planned.length > 0) {
+    if (planned.some((route) => route.method === request.method)) {
+      return errorResponse(501, 'not_implemented', 'This route is part of v1 and is not built yet');
+    }
+    return errorResponse(405, 'method_not_allowed', `Method ${request.method} is not allowed here`);
+  }
+
+  return errorResponse(404, 'not_found', 'No such route');
+}

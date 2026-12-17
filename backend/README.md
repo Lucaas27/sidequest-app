@@ -1,11 +1,11 @@
 # Sidequest API (backend)
 
 A Cloudflare Worker named `sidequest-api`. It serves the v1 contract in
-[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Today it
-implements `GET /v1/health` and `GET /v1/places/reverse`, and answers `501` for the
-other v1 routes until their jobs land. The Geoapify adapter (places search and reverse
-geocoding) is in `src/providers/geoapify.ts`; the Viator and Ticketmaster adapters come
-in #86 and #87.
+[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Activity
+search and details, reverse geocoding, health, app config and the sign-in check on
+`/v1/me` are built. The other `/v1/me/...` routes (saved spots, preferences, devices)
+answer `501`. The adapters for Geoapify, Viator, Ticketmaster and Skiddle are in
+`src/providers/`.
 
 ## Requirements
 
@@ -60,6 +60,44 @@ to rotate it.
 - `MIN_BUILD` and `LATEST_BUILD`: supported app build thresholds (plain worker variables)
 - `UPDATE_MESSAGE`: optional copy shown in update prompts
 - `STORE_URL`: TestFlight or app store destination shown by the update button
+
+## API protection
+
+What each route needs, and how often it can be called:
+
+| Routes | Limited by | Limit |
+|---|---|---|
+| `/v1/activities`, `/v1/activities/:id`, `/v1/places/reverse` (GET) | caller address (`CF-Connecting-IP`) | 60 per minute |
+| `/v1/me` and everything under it | caller address first, then the signed-in account | 60 per minute per address, 30 per minute per account |
+| `/v1/health`, `/v1/config` | not limited | none |
+
+- Over the limit the Worker answers `429` with `Retry-After: 60` and the error code `rate_limited`.
+- On `/v1/me` the address limit runs before the token is checked, so a flood of bad tokens is stopped early. The account limit runs after the token is valid, so one account cannot flood the routes by moving between addresses.
+- Public search needs no sign-in. Anyone can call it, within the address limit.
+- `/v1/me` routes check a Supabase sign-in token. A request without a valid one gets `401`, or `503` when the Supabase address is not set.
+- The limits use Cloudflare's rate limit bindings `RATE_LIMIT_PUBLIC` and `RATE_LIMIT_ACCOUNT` (each environment has its own namespace). They are not counted in KV. If a binding is missing or fails, the request goes through.
+- The address and account id are only given to the limiter. They are never logged or returned.
+- There is no device attestation: no App Attest and no Play Integrity. A valid token proves a signed-in account. It does not prove the request came from the real Sidequest app, and someone can call the API with their own tool.
+
+## Alerts
+
+A check runs every 15 minutes (cron `*/15 * * * *`). If something is wrong, it sends one message to a private webhook (a web address that accepts messages, such as a Slack or Discord channel). The message has both `text` and `content` fields, so either kind works. Each problem is reported at most once an hour.
+
+| Alert | What it means | What to check |
+|---|---|---|
+| `<provider> has been failing for N minutes` | The provider has failed since at least 30 minutes ago and has not had a good answer since. | `GET /v1/health` for the provider's `breaker`. Read the logs (`npx wrangler tail --env staging`) for its `sources` status. Check the provider's status page and that its key is still valid. |
+| `<provider> has used N of M requests today` | The provider used more than 80% of today's allowance (UTC day). Counts are approximate. | `quota` in `/v1/health`. Look for a burst of traffic or a loop. Raise the limit with the provider or wait for the new UTC day. |
+
+Providers without a key are not checked. With no webhook set, the check logs `alerts not configured` and sends nothing. If the webhook fails, only its HTTP status is logged (never the address), and it is tried again on the next run.
+
+Set the secret once per environment:
+
+```bash
+npx wrangler secret put ALERT_WEBHOOK_URL --env staging
+npx wrangler secret put ALERT_WEBHOOK_URL --env production
+```
+
+The code is in `src/monitor.ts`.
 
 ## Deploy
 
@@ -180,6 +218,20 @@ and `vitest` inside the Workers runtime. It makes no network calls beyond
 
 Lint is `tsc` with `--noUnusedLocals`, `--noUnusedParameters` and the other
 strict flags. ESLint is not approved for this repo (see #83). Ask before adding it.
+
+## Logs
+
+Every request writes one JSON line, for example
+`{"method":"GET","route":"/v1/activities","status":200,"durationMs":84,"rateLimited":false,"sources":{"viator":"ok","skiddle":"degraded"}}`.
+A request that crashes is logged with status 500. The line holds no query
+string, coordinates, search words, headers, address, token, user id or key. Ids in
+paths show as `:id` and unknown paths as `other`. The code is in `src/log.ts`.
+
+To read the lines:
+
+- Dashboard: Cloudflare, Workers & Pages, the Worker, then Observability (or Logs).
+  `[observability] enabled = true` in `wrangler.toml` turns this on, within the free allowance.
+- Live in a terminal: `npx wrangler tail --env staging` (or `--env production`).
 
 ## Tests
 

@@ -20,6 +20,7 @@ export const ACTIVITY_CONFIG = {
 interface Store {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl: number }): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 type Cached<T> = { value: T; expiresAt: number };
 const pending = new Map<string, Promise<void>>();
@@ -61,15 +62,45 @@ async function allowed(store: Store, id: ProviderId, now: Date): Promise<boolean
 
 async function succeeded(store: Store, id: ProviderId): Promise<void> {
   await store.put(`activity:failures:${id}`, '0', { expirationTtl: 600 });
+  // Write only on a change: clear the marker when it is there.
+  if (await store.get(`activity:degraded:${id}`) !== null) await store.delete(`activity:degraded:${id}`);
 }
 
 async function failed(store: Store, id: ProviderId, now: Date): Promise<void> {
   const key = `activity:failures:${id}`;
   const count = Number(await store.get(key) ?? 0) + 1;
   await store.put(key, String(count), { expirationTtl: 600 });
+  // Remember when the trouble started; keep the first time.
+  if (await store.get(`activity:degraded:${id}`) === null) await store.put(`activity:degraded:${id}`, now.toISOString());
   if (count >= ACTIVITY_CONFIG.circuitFailures) {
     await store.put(`activity:circuit:${id}`, String(now.getTime() + ACTIVITY_CONFIG.circuitSeconds * 1000), { expirationTtl: ACTIVITY_CONFIG.circuitSeconds });
   }
+}
+
+export interface ProviderState {
+  id: ProviderId;
+  breaker: 'open' | 'closed';
+  degradedSince: string | null;
+  quota: { used: number; limit: number };
+}
+
+// Read-only view of the breaker, failure start time and today's request count (UTC day).
+export async function readProviderState(store: Pick<Store, 'get'>, ids: readonly ProviderId[], now: Date): Promise<ProviderState[]> {
+  const day = now.toISOString().slice(0, 10);
+  return Promise.all(ids.map(async (id) => {
+    const [circuit, since, used] = await Promise.all([
+      store.get(`activity:circuit:${id}`),
+      store.get(`activity:degraded:${id}`),
+      store.get(`activity:quota:${id}:${day}`),
+    ]);
+    const sinceTime = since === null ? NaN : new Date(since).getTime();
+    return {
+      id,
+      breaker: Number(circuit ?? 0) > now.getTime() ? 'open' as const : 'closed' as const,
+      degradedSince: Number.isNaN(sinceTime) ? null : new Date(sinceTime).toISOString(),
+      quota: { used: Number(used ?? 0) || 0, limit: ACTIVITY_CONFIG.dailyLimits[id] },
+    };
+  }));
 }
 
 async function call<T>(provider: ActivityProvider, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -141,7 +172,7 @@ function offsetOf(cursor: string | null, key: string): number | null {
   } catch { return null; }
 }
 
-export async function searchActivities(query: ActivityQuery, cursor: string | null, services: ActivityServices): Promise<{ status: number; body: unknown; retryAfter?: string }> {
+export async function searchActivities(query: ActivityQuery, cursor: string | null, services: ActivityServices): Promise<{ status: number; body: unknown; retryAfter?: string; sources?: Record<string, SourceStatus> }> {
   const now = services.now ?? new Date();
   const pageKey = JSON.stringify([geohash(query.lat, query.lng, 5), query.radiusMi, query.when, query.from, query.until, query.maxPrice, [...query.moods].sort(), query.q?.trim().toLowerCase(), query.category]);
   const offset = offsetOf(cursor, pageKey);
@@ -149,7 +180,7 @@ export async function searchActivities(query: ActivityQuery, cursor: string | nu
   const results = await Promise.all(services.providers.map((provider) => searchOne(provider, query, services, now)));
   const sources: Record<string, SourceStatus> = { viator: 'off', ticketmaster: 'off', skiddle: 'off', geoapify: 'off' };
   services.providers.forEach((provider, index) => { sources[provider.id] = results[index]!.status; });
-  if (!results.some((result) => result.usable)) return { status: 503, body: { error: { code: 'internal', message: 'Activity providers unavailable; retry shortly' } }, retryAfter: '60' };
+  if (!results.some((result) => result.usable)) return { status: 503, body: { error: { code: 'internal', message: 'Activity providers unavailable; retry shortly' } }, retryAfter: '60', sources };
   const q = query.q?.trim().toLowerCase();
   const items = rank(dedupeEvents(results.flatMap((result) => result.items))
     .filter((item) => !q || item.title.toLowerCase().includes(q) || item.category?.toLowerCase().includes(q))
@@ -160,7 +191,7 @@ export async function searchActivities(query: ActivityQuery, cursor: string | nu
       matchesMoodTitle(query.moods, item.title, item.category))
     .filter((item) => !query.category || matchesMoodTitle([query.category], item.title, item.category)), query);
   const page = items.slice(offset, offset + ACTIVITY_CONFIG.pageSize);
-  return { status: 200, body: { items: page, sources, cursor: offset + page.length < items.length ? cursorOf(offset + page.length, pageKey) : null,
+  return { status: 200, sources, body: { items: page, sources, cursor: offset + page.length < items.length ? cursorOf(offset + page.length, pageKey) : null,
     attribution: items.some((item) => item.source === 'geoapify') ? ['© OpenStreetMap contributors'] : [] } };
 }
 

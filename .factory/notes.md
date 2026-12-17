@@ -1,13 +1,13 @@
 # Repo notes
 
 - Flutter 3.50.1 stable. `flutter pub get`, then `flutter analyze`, `flutter test`, `dart format --set-exit-if-changed .`.
-- `bash factory/checks.sh` runs CI's steps plus the factory Python tests (needs python3.13).
+- `bash factory/checks.sh` runs CI's steps, the backend checks and the factory Python tests (it prefers `python3.13`, else `python3`).
 - Imports are `package:material_ui/material_ui.dart`, not `flutter/material.dart` (deprecated, lint fails).
 - Web preview: `flutter run -d web-server --web-port <p> --web-hostname 127.0.0.1 </dev/null`. Flutter web draws a canvas: run `document.querySelector('flt-semantics-placeholder').click()` through `agent-browser eval`, then `snapshot -i` finds the buttons.
 - `dart format` rewrites files while you work; re-read a file before a second edit.
 - Adding a plugin changes the tracked `GeneratedPluginRegistrant` files: commit them.
 - Navigation to sub-screens goes through functions in `discovery_destinations.dart`.
-- Map Explorer: key from `--dart-define=MAPS_API_KEY`; empty means `FallbackMapSurface` (tests, web, CI). See `docs/MAPS_API_KEY.md`.
+- Map Explorer: MapLibre with OpenFreeMap tiles, no key. Tests set `useFallbackMapSurface` (`test/flutter_test_config.dart`) and get an offline map.
 - Tests that tap chips in horizontal scrollers need `ensureVisible` first.
 - `Activity` optional facts are nullable (duration, groupSize, skillLevel, inclusions, hostVerified, statusLine, imageUrl...). Screens hide them; `test/features/activities/bare_activity.dart` is the all-null fixture. Prices and distances go through `activity_format.dart` (`formatPrice`, `formatPriceLine`, `cardMetaLine`) and `lib/core/market/market_format.dart`, never a currency sign or unit by hand.
 - Any `ActivityRepository` fake must implement `search(ActivityQuery)`. `ActivityQuery.matches` is the one filter rule; `FilterState.toQuery()` converts the Filters sheet state.
@@ -22,6 +22,7 @@
 - At 390x800 the Map pill covers the middle of the first feed card: browser and widget taps on it should aim at the photo's top edge.
 - Profile data: `RecentlyViewedController` (key `recent.activities`, limit 10, recorded by `openActivityDetail(recent:)`) and `VibeDefaultsController` (key `profile.vibeDefaults`; moods, budget, distance only) live in `profile/application/`. `AppShell` owns them and applies stored defaults to the feed on start if filters are untouched. `showDefaultsSheet` is the Filters sheet in defaults mode.
 - Browser: clicks on widgets inside a bottom sheet are "covered" by the scrim node; use `agent-browser mouse move/down/up` at coordinates from a screenshot.
+- Screenshots of a visual change: `node scripts/perf/phone_check.mjs [screen ...] --out "$FACTORY_PROOF_DIR"` takes them from a release build at 375x667 and 390x844, and reuses the build while the sources are unchanged. Run it once before you edit (`--prefix before-`). The build takes minutes: run it in the background with a time limit. Options and limits: `docs/WEB_STARTUP.md`, "Phone-size check". Don't write another harness.
 - Playwright: install outside the repo in `/tmp/pw` (`npm init -y`, `npm i playwright`, `npx playwright install chromium`). Keep `flutter run -d web-server` attached to a PTY while taking screenshots; a background run with stdin at `/dev/null` exits when its shell ends.
 - Secret scanning: gitleaks (pinned 8.30.1 in CI `secret-scan` job), config `.gitleaks.toml`, hook `scripts/hooks/pre-commit` (`git config core.hooksPath scripts/hooks`), policy in `docs/SECRETS.md`. Not preinstalled: download the release tarball and verify its checksum. Always pass `--redact`. To test a fake key, build it at runtime (never write a key-shaped string into a tracked file).
 - Never `git reset --hard` with staged-but-uncommitted work: it deletes it (recover via `git reflog`).
@@ -30,7 +31,7 @@
 - Check iOS assets without Xcode builds: `xcrun ibtool --compile <dir> <storyboard>` and `xcrun actool --compile <dir> --platform iphoneos --minimum-deployment-target 13.0 --app-icon AppIcon <catalog>`. `--launch-image` wants a `.launchimage` set, not the `LaunchImage` imageset.
 - The pre-commit gitleaks hook blocks every commit until `brew install gitleaks` (8.30.1 matches CI).
 - Backend (`backend/`, Node 24): `bash backend/checks.sh` runs `npm ci`, `tsc` typecheck, the strict-flags lint pass and `vitest`. CI runs it in the `backend` job. Run `npx wrangler types` after editing `wrangler.toml`.
-- The approved user-data target is Supabase, but backend README/Wrangler files may still contain stale D1 storage declarations; confirm current issue decisions and merged setup work before describing bindings as live.
+- User data goes to Supabase, not D1: the Worker has no D1 binding. Sign-in is built; syncing saved spots and preferences is not (`docs/STATUS.md`).
 - Deploys: `.github/workflows/deploy-backend.yml` (staging on push to main, production by dispatch from main). `secrets` can't appear in a job `if`, so a gate job tests presence. Smoke test: `bash backend/scripts/smoke-health.sh <url>`. `actionlint` installs with `brew install actionlint`.
 - Workers tests fail with `ERR_RUNTIME_FAILURE` when `compatibility_date` is newer than the installed workerd supports. Keep it at or below the newest date that the binary accepts.
 - `backend/openapi.yaml` is JSON syntax on purpose: the tests read it with no YAML dependency. Keep it in JSON syntax.
@@ -39,11 +40,11 @@
 - iOS release build without signing: `flutter build ios --release --no-codesign --dart-define-from-file=config/dev.json` (about 1 minute of Xcode). A missing define file fails the build; it doesn't fall back.
 - Signing is untracked: copy `ios/Flutter/Signing.xcconfig.example` to `Signing.xcconfig`. Debug and Release include it with `#include?`. Entitlements follow `SIDEQUEST_TEAM_SUPPORTS_PUSH_APP_ATTEST` in `ios/Flutter/Capabilities.xcconfig`. Check with `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -showBuildSettings`.
 - Xcode writes `xcshareddata/swiftpm/Package.resolved` on each build; it is git-ignored.
-- Build config: `lib/core/config/app_config.dart` reads `ACTIVITY_SOURCE` and `API_BASE_URL`; `sample` is the default; `api` uses the Worker and device cache. `MAPS_API_KEY` is read in `map_surface.dart`. Release steps are in `docs/RELEASE.md`.
+- Build config: `lib/core/config/app_config.dart` reads `ACTIVITY_SOURCE` and `API_BASE_URL`; `sample` is the default; `api` uses the Worker and device cache. Release steps are in `docs/RELEASE.md`.
 - Backend providers: `backend/src/providers/` holds the adapter interface, `moods.ts` (mood to provider categories, one table) and `geoapify.ts`. Provider calls raise `ProviderError`, which carries no URL because the key sits in the query string: keep it that way in new adapters.
 - Backend tests can import app source as text: `import x from '../../lib/...dart?raw'` (declared in `backend/test/env.d.ts`). The mood-coverage test uses this.
 - Contract: `bookingUrl` is optional (a place with no website has none); `ActivitySummary` carries `category` and `address`; `ActivityPage` carries `attribution`.
-- Dependabot config is `.github/dependabot.yml`. Its YAML can't be checked with `/opt/homebrew/bin/python3.13` (no PyYAML); use `ruby -ryaml -e 'p YAML.load_file(".github/dependabot.yml")'`. GitHub's own config validation only runs after merge.
+- Dependabot config is `.github/dependabot.yml`. Its YAML can't be checked with plain Python (no PyYAML); use `ruby -ryaml -e 'p YAML.load_file(".github/dependabot.yml")'`. GitHub's own config validation only runs after merge.
 - Event adapters: `backend/src/providers/ticketmaster.ts` and `skiddle.ts`, cross-provider merge in `dedupe.ts` (`alsoListedBy` on `ActivitySummary`). Date windows (`when`) are London-based in `dates.ts`; `market.ts` holds GB, Europe/London and GBP.
 - Ticketmaster `latlong` is deprecated; the adapter sends `geoPoint` (geohash from `geohash.ts`). Its `unit` is `miles`.
 - Skiddle's docs (archived wiki) show no response body. Per-event field names follow the PHP SDK demo plus assumed fields, and are unconfirmed until a live key run.

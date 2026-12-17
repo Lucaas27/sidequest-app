@@ -14,6 +14,7 @@ function store() {
     data,
     get: async (key: string) => data.get(key) ?? null,
     put: async (key: string, value: string) => { data.set(key, value); },
+    delete: async (key: string) => { data.delete(key); },
   };
 }
 
@@ -175,5 +176,22 @@ describe('activities aggregator', () => {
       await searchActivities(query, null, { store: kv, providers: [p], now });
     }
     expect(p.search).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe('degraded marker', () => {
+  it('is set once on failure and cleared on success', async () => {
+    const kv = store();
+    const bad = provider('skiddle');
+    bad.search.mockRejectedValue(new Error('down'));
+    await searchActivities(query, null, { store: kv, providers: [bad], now });
+    expect(kv.data.get('activity:degraded:skiddle')).toBe(now.toISOString());
+
+    const later = new Date(now.getTime() + 1000);
+    await searchActivities({ ...query, q: 'again' }, null, { store: kv, providers: [bad], now: later });
+    expect(kv.data.get('activity:degraded:skiddle')).toBe(now.toISOString());
+
+    await searchActivities({ ...query, q: 'third' }, null, { store: kv, providers: [provider('skiddle')], now: later });
+    expect(kv.data.has('activity:degraded:skiddle')).toBe(false);
   });
 });

@@ -259,11 +259,22 @@
       },
       "ProviderHealth": {
         "type": "object",
-        "required": ["id", "status"],
+        "required": ["id", "status", "breaker", "quota"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "enum": ["viator", "ticketmaster", "skiddle", "geoapify"] },
-          "status": { "$ref": "#/components/schemas/SourceStatus" }
+          "status": { "$ref": "#/components/schemas/SourceStatus" },
+          "breaker": { "type": "string", "enum": ["open", "closed"], "description": "open means the provider is paused after repeated failures" },
+          "quota": {
+            "type": "object",
+            "description": "Requests made today (UTC) and the daily allowance. Counts are approximate.",
+            "required": ["used", "limit"],
+            "additionalProperties": false,
+            "properties": {
+              "used": { "type": "integer", "minimum": 0 },
+              "limit": { "type": "integer", "minimum": 0 }
+            }
+          }
         }
       },
       "SourceStatus": {

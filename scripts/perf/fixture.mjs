@@ -1,4 +1,4 @@
-// Shared by measure_startup.mjs and smoke_release.mjs: loads Playwright, makes
+// Shared by the scripts in this folder: loads Playwright, makes
 // a throwaway https certificate, and serves a built web app plus fixed sample
 // data, so nothing depends on files outside the checkout.
 import { createServer } from 'node:https';
@@ -16,8 +16,10 @@ export const HOST_URL = 'https://events.example.test/london-jazz'; // never cont
 // Playwright: PLAYWRIGHT_MODULE (path to the playwright package folder), else a
 // normal `npm install playwright` found from the current folder or this script,
 // else the global npm folder. Chromium: PLAYWRIGHT_BROWSERS_PATH, or
-// CHROMIUM_PATH for one exact browser file.
+// CHROMIUM_PATH for one exact browser file. The software factory's image keeps
+// its browsers in /opt/pw-browsers, but its agents don't get the variable.
 export async function loadPlaywright() {
+  if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
   const roots = [process.env.PLAYWRIGHT_MODULE, process.cwd() + '/', import.meta.url.replace('file://', '')].filter(Boolean);
   try {
     const g = execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim();

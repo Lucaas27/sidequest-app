@@ -56,6 +56,8 @@ describe('deploy config', () => {
     for (const target of ['staging', 'production'] as const) {
       const out = render(wrangler, target, ID_A);
       expect(out.match(/name = "RATE_LIMIT_PUBLIC"/g)).toHaveLength(3);
+      expect(out.match(/name = "RATE_LIMIT_ACCOUNT"/g)).toHaveLength(3);
+      expect(out).toContain('simple = { limit = 30, period = 60 }');
       expect(out).toContain(`[[env.${target}.ratelimits]]`);
       expect(out).toContain('simple = { limit = 60, period = 60 }');
     }

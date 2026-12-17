@@ -103,3 +103,38 @@ For each case it records the photo requests and bytes of the first view and the 
 On a label starting with `before` (main) the same checks print `WARN` and do not fail the run, because main has no featured photo and its timing in this fixture is less steady. Set `GATE=1` to make them fail there too.
 
 It then measures cold load: `RUNS` (default 5, 0 to skip) fresh browser contexts per case, cache off, 4x slower CPU, 9 Mbps and 170 ms delay, from navigation to the first result title (this includes picking London) and to the first fixture photo drawn. Compare `main` and the branch on the same machine in the same session. Setup is the same as above. It is headless Chromium on Linux, not Safari.
+
+## Phone-size check
+
+One command takes screenshots of the release web app at 375x667 and 390x844. Use it for every change a person can see:
+
+```bash
+node scripts/perf/phone_check.mjs                  # every screen
+node scripts/perf/phone_check.mjs explore detail   # only these
+```
+
+Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px:
+
+```bash
+node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-low=Sample Activity 0>scroll"
+```
+
+| Option | Use |
+| --- | --- |
+| `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
+| `--prefix before-` | Put text in front of the file names, for before and after pictures |
+| `--items <file.json>` | Replace the sample activities with your own list, in the shape of `sampleItems()` in `fixture.mjs` |
+
+**Build.** The first run builds the app into `build/phone-check/web`; that took 3.5 to 6 minutes on a 2-core machine. Later runs reuse it until a file in `lib/`, `web/`, `assets/`, `scripts/web/` or the pubspec files changes. Run it in the background with a time limit. Delete `build/phone-check` to force a new build.
+
+**It fails when** the page reports an error, an app file is missing, a screen or label does not appear, or the page is one flat colour. It cannot judge the layout: look at the pictures.
+
+**Needs** Flutter 3.50.1, Node 20 or newer, `openssl`, free ports 8443 and 8444, and Playwright with Chromium. It looks for Playwright in `PLAYWRIGHT_MODULE`, then near the repository, then in the global npm folder. `CHROMIUM_PATH` picks one browser file and `PLAYWRIGHT_BROWSERS_PATH` a browsers folder (`/opt/pw-browsers` is used if it exists). See "Setup from a fresh checkout" above. Nothing is added to the app.
+
+**Limits**
+
+- It is Chromium, not Safari. Real iPhone rendering, touch feel, safe areas and fonts are not covered.
+- Nothing outside the machine is contacted, so the map screen shows its controls without streets or price pins.
+- The API is sample data and ignores filters: the filter controls change, the list does not.
+- Accounts are off, because the build has no Supabase settings.
+- Drawing files come from the build instead of Google's CDN. Otherwise it is built like the web preview.
