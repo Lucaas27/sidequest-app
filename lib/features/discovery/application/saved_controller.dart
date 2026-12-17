@@ -68,6 +68,21 @@ class SavedController extends ChangeNotifier {
     return list;
   }
 
+  bool get hasPending => _changes.values.any((c) => c.pending);
+
+  /// Spots saved before changes were tracked have no time. They go up as
+  /// pending changes at the oldest possible time, so anything the account
+  /// already holds for them wins.
+  void trackUntracked() {
+    var added = false;
+    for (final a in _saved) {
+      if (_changes.containsKey(a.id)) continue;
+      _changes[a.id] = SavedChange(id: a.id, changedAt: _epoch, pending: true);
+      added = true;
+    }
+    if (added) _persist();
+  }
+
   SavedChange _withSnapshot(SavedChange c) {
     final i = _saved.indexWhere((a) => a.id == c.id);
     return SavedChange(
