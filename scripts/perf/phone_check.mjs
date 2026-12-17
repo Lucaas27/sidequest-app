@@ -1,6 +1,7 @@
 // Phone-size screenshots of the real release web app. One command, from the repo:
 //   node scripts/perf/phone_check.mjs [screen ...] [--out dir] [--prefix text] [--items file.json]
 //        [--mode normal|empty|error|slow|offline] [--accounts] [--api-url https://...] [--privacy-url https://...]
+//        [--feedback-email testers@example.com]
 //
 // Builds the release web app (again only when its sources changed), serves it
 // with sample data from fixture.mjs, opens each screen in headless Chromium at
@@ -10,6 +11,7 @@
 // Screens: see `screens` below; none named means all. For any other place,
 // give a name and the labels to tap, starting from Explore:
 //   node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots"
+// A label that starts with show: scrolls to it and does not tap it.
 // The word "scroll" instead of a label moves the page down by 400 px.
 // --items replaces the sample activities with a JSON list in the API's shape.
 // --mode makes the fixture answer the activity list that way for every screen
@@ -30,7 +32,7 @@ const sizes = [[375, 667], [390, 844]];
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' }, 'privacy-url': { type: 'string' },
+    out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' }, 'privacy-url': { type: 'string' }, 'feedback-email': { type: 'string' },
     mode: { type: 'string' }, accounts: { type: 'boolean', default: false }, 'api-url': { type: 'string' },
   },
 });
@@ -68,6 +70,8 @@ const screens = {
   map: { taps: ['Map'], see: 'List' },
   saved: { taps: ['Saved'], see: 'Saved spots' },
   profile: { taps: ['Profile'], see: 'Your vibe defaults' },
+  // Needs --feedback-email. "show:" scrolls the row into view without tapping it.
+  'profile-feedback': { taps: ['Profile', 'show:Feedback'], see: 'Feedback', feedback: true },
   signin: { taps: ['Profile', 'Sign in or create account'], see: 'Enter your email. We will send you a 6-digit code.', accounts: true },
   delete: { taps: ['Profile', 'Delete my data'], see: 'Delete my data?' },
   'explore-empty': { mode: 'empty', taps: [], see: 'No activities available right now' },
@@ -91,7 +95,7 @@ const screens = {
 };
 // Screens that need the fake sign-in settings are left out of a run that does
 // not ask for them, so the old pictures stay the same.
-const wanted = (positionals.length ? positionals : Object.keys(screens).filter((n) => opt.accounts || !screens[n].accounts)).map((arg) => {
+const wanted = (positionals.length ? positionals : Object.keys(screens).filter((n) => (opt.accounts || !screens[n].accounts) && (opt['feedback-email'] || !screens[n].feedback))).map((arg) => {
   const [name, path] = arg.split(/=(.*)/s);
   const screen = path ? { taps: path.split('>').map((s) => s.trim()) } : screens[name];
   if (!screen || !/^[\w-]+$/.test(name)) {
@@ -100,6 +104,10 @@ const wanted = (positionals.length ? positionals : Object.keys(screens).filter((
   }
   if (screen.accounts && !opt.accounts) {
     console.error(`Screen "${name}" needs --accounts (a build with fake Supabase settings).`);
+    process.exit(2);
+  }
+  if (screen.feedback && !opt['feedback-email']) {
+    console.error(`Screen "${name}" needs --feedback-email (a build with FEEDBACK_EMAIL set).`);
     process.exit(2);
   }
   return { name, ...screen };
@@ -120,6 +128,7 @@ function build() {
     flags.push(`--dart-define=SUPABASE_URL=https://127.0.0.1:${APP_PORT}`, `--dart-define=SUPABASE_PUBLISHABLE_KEY=fake-${fake}`);
   }
   if (opt['privacy-url']) flags.push(`--dart-define=PRIVACY_POLICY_URL=${opt['privacy-url']}`); // shows the Profile policy link
+  if (opt['feedback-email']) flags.push(`--dart-define=FEEDBACK_EMAIL=${opt['feedback-email']}`); // shows the Profile Feedback row
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', 'lib', 'web', 'assets', 'pubspec.yaml', 'pubspec.lock', 'scripts/web'], { cwd: root, encoding: 'utf8' });
   const hash = createHash('sha256').update(flags.join(' '));
   for (const file of [...new Set(files.split('\0'))].sort()) {
@@ -160,7 +169,7 @@ const waitFor = async (page, label) => {
 };
 // Clicks the middle of the node. Scrolls first when that point is off screen or
 // something else lies over it.
-const tap = async (page, label) => {
+const tap = async (page, label, { click = true } = {}) => {
   const node = await waitFor(page, label);
   for (let tries = 0; tries < 15; tries++) {
     const at = await node.evaluate((el) => {
@@ -177,7 +186,7 @@ const tap = async (page, label) => {
       });
       return { x, y, down: y > innerHeight / 2, ok: r.width > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight && !covered };
     });
-    if (at.ok) return page.mouse.click(at.x, at.y);
+    if (at.ok) return click ? page.mouse.click(at.x, at.y) : undefined;
     await scroll(page, at.down ? 150 : -150);
   }
   throw new Error(`"${label}" could not be reached by scrolling`);
@@ -232,7 +241,7 @@ for (const [width, height] of sizes) {
         await tap(page, 'London');
       }
       if (!screen.fresh && !screen.bare && !(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
-      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('key:') ? page.keyboard.press(label.slice(4)) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
+      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('key:') ? page.keyboard.press(label.slice(4)) : label.startsWith('show:') ? tap(page, label.slice(5), { click: false }) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
       if (screen.see && !screen.then) await waitFor(page, screen.see);
       if (screen.then) {
         await waitFor(page, screen.see ?? first ?? 'Filters');

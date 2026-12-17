@@ -138,7 +138,7 @@ Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`, plus
 | `no-results` | Filters applied (Tonight) over an empty list: 'No spots match these filters' | `empty` |
 | `filters-empty` | Filters sheet opened over an empty Explore | `empty` |
 
-With no names, every screen runs except `signin`, which needs `--accounts`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px, and a label that starts with `type:` types that text into the focused field:
+With no names, every screen runs except `signin`, which needs `--accounts`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px, and a label that starts with `show:` scrolls to that label without tapping it, and a label that starts with `type:` types that text into the focused field:
 
 ```bash
 node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-low=Sample Activity 0>scroll"
@@ -148,6 +148,7 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 | --- | --- |
 | `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
 | `--privacy-url <https address>` | Build with `PRIVACY_POLICY_URL` set, so Profile shows the 'Privacy policy' row |
+| `--feedback-email <address>` | Build with `FEEDBACK_EMAIL` set (use a made-up one such as `testers@example.com`), so Profile shows the 'Feedback' row and the `profile-feedback` screen runs. Opening the mail app is not tested |
 | `--mode normal\|empty\|error\|slow\|offline` | Make the fixture answer that way for every screen. Empty: no activities. Error: an HTTP 500. Slow: 20 seconds. Offline: the connection is dropped for list and detail requests. Without it each screen uses its own mode, as in the table above |
 | `--accounts` | Build with fake Supabase settings, made at run time and never saved in a file, so Profile shows 'Sign in or create account'. The fixture answers the sign-in calls itself, so nothing outside the machine is contacted. Without it accounts stay off |
 | `--api-url <https address>` | Build against a real API instead of the fixture's data, for a place that can reach staging. Plain https only, no path. The fixture modes do not apply then, and screens that name a sample activity (`detail`) will not work: use `"name=Label>Label"` with a title you know. Say in your report which data you saw |
@@ -166,6 +167,6 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 - It is Chromium, not Safari. Real iPhone rendering, touch feel, safe areas and fonts are not covered.
 - Nothing outside the machine is contacted, so the map screen shows its controls without streets or price pins.
 - The API is sample data and ignores filters: the filter controls change, the list does not.
-- Accounts are off unless you pass `--accounts`. Then the sheet opens and the code step can be reached, but no real email or code is checked. `--accounts` and `--privacy-url` change the build, so each different set of options builds again.
+- Accounts are off unless you pass `--accounts`. Then the sheet opens and the code step can be reached, but no real email or code is checked. `--accounts`, `--privacy-url` and `--feedback-email` change the build, so each different set of options builds again.
 - With `--api-url`, `/v1/me` calls go to that API with no sign-in, so they answer 401 and Profile shows signed out.
 - Drawing files come from the build instead of Google's CDN. Otherwise it is built like the web preview.
