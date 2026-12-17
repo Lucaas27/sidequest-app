@@ -292,6 +292,7 @@ class SavedController extends ChangeNotifier {
     _changes[id] = c._copy(pending: false);
     _prune();
     _persist();
+    notifyListeners();
   }
 
   /// Forgets every saved spot and pending change, on the phone and in

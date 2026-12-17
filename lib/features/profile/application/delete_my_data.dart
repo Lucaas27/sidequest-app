@@ -12,6 +12,9 @@ enum DeleteDataOutcome {
   /// The sign-in ran out, so the server was not asked. Nothing was removed.
   signedOut,
 
+  /// There was no connection. Nothing was removed.
+  offline,
+
   /// The request did not go through. Nothing was removed.
   failed,
 }

@@ -162,6 +162,7 @@ void main() {
 
   for (final (result, text) in [
     (DeleteResult.unavailable, 'not available yet'),
+    (DeleteResult.offline, 'needs a connection'),
     (DeleteResult.failed, 'Something went wrong'),
     (DeleteResult.signedOut, 'You were signed out'),
   ]) {

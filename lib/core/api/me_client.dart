@@ -25,7 +25,11 @@ enum DeleteResult {
   /// The Worker cannot do this yet (older version, or not set up).
   unavailable,
 
-  /// Offline, timed out or a server error. Nothing was deleted as far as we know.
+  /// The request never got an answer (no connection or it timed out).
+  /// Nothing was deleted.
+  offline,
+
+  /// The Worker answered with an error. Nothing was deleted as far as we know.
   failed,
 }
 
@@ -90,7 +94,7 @@ class MeClient {
         _ => DeleteResult.failed,
       };
     } on Exception {
-      return DeleteResult.failed;
+      return DeleteResult.offline;
     }
   }
 
