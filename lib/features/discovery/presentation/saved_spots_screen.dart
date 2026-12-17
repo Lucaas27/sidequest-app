@@ -1,10 +1,12 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/auth_service.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import '../../profile/application/recently_viewed_controller.dart';
+import '../../profile/presentation/sign_in_sheet.dart';
 import 'activity_card.dart';
 import 'discovery_destinations.dart';
 
@@ -15,6 +17,7 @@ class SavedSpotsScreen extends StatelessWidget {
     this.repository,
     this.recent,
     this.onBrowse,
+    this.authService = const DisabledAuthService(),
     super.key,
   });
 
@@ -26,6 +29,9 @@ class SavedSpotsScreen extends StatelessWidget {
 
   /// Opens the Explore tab. When set, the empty state offers a button for it.
   final VoidCallback? onBrowse;
+
+  /// Decides whether the empty state offers Sign in (available and signed out).
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +71,7 @@ class SavedSpotsScreen extends StatelessWidget {
               ),
             ),
             if (items.isEmpty)
-              _EmptyState(onBrowse: onBrowse)
+              _EmptyState(onBrowse: onBrowse, authService: authService)
             else
               for (final a in items)
                 Padding(
@@ -97,9 +103,10 @@ class SavedSpotsScreen extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({this.onBrowse});
+  const _EmptyState({this.onBrowse, required this.authService});
 
   final VoidCallback? onBrowse;
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
@@ -123,8 +130,9 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x1),
           Text(
-            'Find something you like on Explore and tap its heart. '
-            'It will wait for you here.',
+            'Tap the heart on any activity to save it. '
+            'Saved spots are kept on this phone.'
+            '${authService.isAvailable ? ' If you sign in, they follow your account.' : ''}',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -138,6 +146,33 @@ class _EmptyState extends StatelessWidget {
               child: const Text('Find activities'),
             ),
           ],
+          if (authService.isAvailable)
+            StreamBuilder<AuthState>(
+              stream: authService.authState,
+              initialData: const SignedOut(),
+              builder: (context, snapshot) {
+                if (snapshot.data is! SignedOut) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.x4),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Want your saved spots on every device?',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('savedSignIn'),
+                        onPressed: () => showSignInSheet(context, authService),
+                        child: const Text('Sign in'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );

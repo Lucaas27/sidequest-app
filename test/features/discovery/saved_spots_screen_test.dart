@@ -4,19 +4,30 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sidequest/core/auth/auth_service.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
+
+import '../../support/fake_auth_service.dart';
+
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
 
 const pottery = 'Wheel-throwing pottery class';
 const potteryId = 'pottery-wheel';
 const bar = 'Vinyl listening bar night';
 
-Future<void> pumpShell(WidgetTester tester, {double width = 390}) async {
+Future<void> pumpShell(
+  WidgetTester tester, {
+  double width = 390,
+  AuthService? auth,
+}) async {
   tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(theme: AppTheme.light(), home: const AppShell()),
+    MaterialApp(
+      theme: AppTheme.light(),
+      home: auth == null ? const AppShell() : AppShell(authService: auth),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -50,7 +61,7 @@ void main() {
     expect(find.text('No saved spots yet'), findsOneWidget);
     expect(find.text('0 saved'), findsOneWidget);
     expect(
-      find.textContaining('Find something you like on Explore'),
+      find.textContaining('Tap the heart on any activity'),
       findsOneWidget,
     );
     expect(find.text('Saved placeholder'), findsNothing);
@@ -64,6 +75,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No saved spots yet'), findsNothing);
     expect(find.text(pottery), findsWidgets);
+  });
+
+  testWidgets('empty Saved offers Sign in when signed out with accounts', (
+    tester,
+  ) async {
+    await pumpShell(tester, auth: FakeAuthService());
+    await openTab(tester, 'Saved');
+    expect(find.byKey(const Key('savedSignIn')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('savedSignIn')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsWidgets);
+  });
+
+  testWidgets('empty Saved has no Sign in without accounts', (tester) async {
+    await pumpShell(tester, auth: FakeAuthService(isAvailable: false));
+    await openTab(tester, 'Saved');
+    expect(find.byKey(const Key('savedSignIn')), findsNothing);
+    expect(find.byKey(const Key('savedFindActivities')), findsOneWidget);
+  });
+
+  testWidgets('empty Saved has no Sign in when signed in', (tester) async {
+    await pumpShell(
+      tester,
+      auth: FakeAuthService(savedSessionEmail: 'a@example.com'),
+    );
+    await openTab(tester, 'Saved');
+    expect(find.byKey(const Key('savedSignIn')), findsNothing);
+    expect(find.byKey(const Key('savedFindActivities')), findsOneWidget);
   });
 
   testWidgets('saving from Discovery lists it on Saved', (tester) async {

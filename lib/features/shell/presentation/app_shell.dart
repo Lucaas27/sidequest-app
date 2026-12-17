@@ -394,6 +394,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         repository: widget.repository,
                         recent: _recent,
                         onBrowse: () => _onTabSelected(0),
+                        authService: widget.authService,
                       ),
                       ProfileScreen(
                         authService: widget.authService,
