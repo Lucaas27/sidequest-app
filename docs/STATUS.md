@@ -68,6 +68,31 @@ No new layout problem was found, so nothing was changed in the app.
 - The map with real streets.
 - The steps in the [owner checklist](setup/OWNER_LAUNCH.md) that switch these on.
 
+## First minute at phone size (2026-12-17)
+
+Commit tested: `c615574`.
+
+What a new person sees on first launch was walked in a release web build in headless Chromium, at 375x667 and 390x844 (16 pictures, all passed with no page errors or blank pages). Every picture was looked at. No layout problem needed a fix, so the app was not changed.
+
+| Screen | Data |
+|---|---|
+| Welcome | Built-in sample data |
+| Location explanation, city picker, feed after choosing a city ("In London", Change) | Built-in sample data |
+| Explore | Built-in sample data |
+| Saved with no spots | Built-in sample data |
+| Explore with an error ("Nothing loaded yet", Retry) and with an empty list | Local test server answering an error and an empty list |
+
+Staging data was not used or reached.
+
+Small things seen, left as they are: the feed says "0 spots" above the empty-list message; the Saved tab shows a faint round shape just above the tab bar.
+
+**Needs a real iPhone:**
+
+- The system location permission prompt that follows "Use my location". This check never shows it.
+- Safe areas (notch, home bar), real fonts and how the pages feel to touch, in iPhone Safari.
+- Welcome and location pages on an actual first install (this check sets the browser's stored flags directly).
+- Starting with no network on a real phone. The error page was shown by a test server, not by a phone with no signal.
+
 ## Left out on purpose
 
 - #68: a tracker, not a piece of work.
