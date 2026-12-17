@@ -17,6 +17,7 @@ import '../../discovery/presentation/filters_sheet.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../profile/application/preferences_controller.dart';
+import '../../profile/application/preferences_sync.dart';
 import '../../profile/application/recently_viewed_controller.dart';
 import '../../profile/application/vibe_defaults_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
@@ -82,6 +83,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   );
   final RecentlyViewedController _recent = RecentlyViewedController();
   final VibeDefaultsController _defaults = VibeDefaultsController();
+  late final PreferencesSync _prefsSync = PreferencesSync(
+    preferences: _preferences,
+    defaults: _defaults,
+    auth: widget.authService,
+    client: widget.syncClient,
+  );
   int _selectedIndex = 0;
   bool _locationPreferenceReady = false;
   bool _lastLocationEnabled = true;
@@ -97,12 +104,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _preferences.load();
+    final prefsLoaded = _preferences.load();
     _preferences.addListener(_locationPreferenceChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _prepareLocation());
     _sync.start(_saved.load());
     _recent.load();
-    _loadDefaults();
+    final defaultsLoaded = _loadDefaults();
+    _prefsSync.start(Future.wait([prefsLoaded, defaultsLoaded]));
     _checkForUpdate();
     widget.authService.restoreSession();
   }
@@ -113,6 +121,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _checkForUpdate();
       widget.authService.restoreSession();
       _sync.resume();
+      _prefsSync.resume();
     }
   }
 
@@ -264,6 +273,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _location.dispose();
     _filters.dispose();
     _sync.dispose();
+    _prefsSync.dispose();
     _saved.dispose();
     _recent.dispose();
     _defaults.dispose();

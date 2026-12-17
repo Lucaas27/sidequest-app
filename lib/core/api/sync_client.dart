@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../features/discovery/application/saved_controller.dart';
+import '../../features/profile/application/synced_preferences.dart';
 import '../auth/auth_service.dart';
 
 /// How one sync call ended. Nothing here is thrown.
@@ -31,7 +32,7 @@ class SyncResponse<T> {
   final T? value;
 }
 
-/// Calls the Worker's saved-spot routes with the signed-in person's token.
+/// Calls the Worker's saved-spot and preferences routes with the signed-in person's token.
 /// Like [MeClient] it never signs in, and it never throws.
 class SyncClient {
   SyncClient({
@@ -89,6 +90,47 @@ class SyncClient {
       return SyncResponse(
         SyncStatus.ok,
         _item((jsonDecode(r.value!) as Map).cast<String, Object?>()),
+      );
+    } catch (_) {
+      return const SyncResponse(SyncStatus.failed);
+    }
+  }
+
+  /// The account's preferences. The value is null when none were stored yet.
+  Future<SyncResponse<StoredPreferences?>> getPreferences() async {
+    final r = await _send('GET', '/v1/me/preferences');
+    return _stored(r);
+  }
+
+  /// Replaces the account's preferences. A change older than the stored one
+  /// is ignored, and the answer is the stored preferences.
+  Future<SyncResponse<StoredPreferences?>> putPreferences(
+    SyncedPreferences preferences,
+    DateTime changedAt,
+  ) async {
+    final r = await _send(
+      'PUT',
+      '/v1/me/preferences',
+      body: jsonEncode({
+        'preferences': preferences.toJson(),
+        'changedAt': changedAt.toUtc().toIso8601String(),
+      }),
+    );
+    return _stored(r);
+  }
+
+  SyncResponse<StoredPreferences?> _stored(SyncResponse<String> r) {
+    if (r.status != SyncStatus.ok) return SyncResponse(r.status);
+    try {
+      final m = (jsonDecode(r.value!) as Map).cast<String, Object?>();
+      final p = m['preferences'];
+      if (p == null) return const SyncResponse(SyncStatus.ok);
+      return SyncResponse(
+        SyncStatus.ok,
+        StoredPreferences(
+          SyncedPreferences.fromJson((p as Map).cast<String, Object?>()),
+          DateTime.parse(m['changedAt']! as String).toUtc(),
+        ),
       );
     } catch (_) {
       return const SyncResponse(SyncStatus.failed);
