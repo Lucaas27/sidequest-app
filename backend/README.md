@@ -1,11 +1,11 @@
 # Sidequest API (backend)
 
 A Cloudflare Worker named `sidequest-api`. It serves the v1 contract in
-[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Today it
-implements `GET /v1/health` and `GET /v1/places/reverse`, and answers `501` for the
-other v1 routes until their jobs land. The Geoapify adapter (places search and reverse
-geocoding) is in `src/providers/geoapify.ts`; the Viator and Ticketmaster adapters come
-in #86 and #87.
+[`openapi.yaml`](openapi.yaml) (design and provider mapping: issue #68). Activity
+search and details, reverse geocoding, health, app config and the sign-in check on
+`/v1/me` are built. The other `/v1/me/...` routes (saved spots, preferences, devices)
+answer `501`. The adapters for Geoapify, Viator, Ticketmaster and Skiddle are in
+`src/providers/`.
 
 ## Requirements
 

@@ -24,9 +24,9 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | Design direction, per-screen specs, earlier decisions | [`docs/DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md), [`docs/SCREEN_SPECIFICATIONS.md`](SCREEN_SPECIFICATIONS.md), [`docs/DECISIONS.md`](DECISIONS.md) | Superseded by the Stitch design (2026-12-04). Kept as history |
 | Prototypes and mockups | none | Removed 2026-12-04. Stitch is the design tool |
 | Stitch design workflow (new UI, redesigns, design approval) | [`CLAUDE.md`](../CLAUDE.md) "Design capability (Stitch)" and the personal `stitch-design` skill | Approved (2026-12-04). Stitch projects and approved screens are recorded in `design/stitch.json` |
-| Agent rules, architecture, coding and Git rules | [`CLAUDE.md`](../CLAUDE.md) | Approved. `AGENTS.md` was removed from `main` on 2026-12-04; `CLAUDE.md` now holds these rules |
+| Agent rules: checks, proof of visual changes, reserved decisions, commits | [`CLAUDE.md`](../CLAUDE.md) | Approved. Working tips for agents are in [`.factory/notes.md`](../.factory/notes.md) |
 | Known engine log messages (cause, verdict, re-check steps) | [`docs/ENGINE_LOGS.md`](ENGINE_LOGS.md) | Investigated 2026-12-07 (issue #79) |
-| Software factory instructions and the 2026-12-04 delegation | [`CLAUDE.md`](../CLAUDE.md) | Approved (2026-12-04). Authoritative for the software factory |
+| What the software factory may decide (the 2026-12-04 delegation) | [`CLAUDE.md`](../CLAUDE.md) "Design capability (Stitch)" and "Reserved for the owner" | Approved (2026-12-04). Authoritative for the software factory |
 | Secrets: where they live, rotation, secret scanning and the pre-commit hook | [`docs/SECRETS.md`](SECRETS.md) | Approved (#106, #114). Enable the hook with `git config core.hooksPath scripts/hooks` |
 | Safe Cloudflare and Supabase MCP setup for Claude Code and Codex | [`docs/CLOUD_MCP.md`](CLOUD_MCP.md) | Read-only development connections and approval boundaries (#169) |
 | Supabase development project setup (owner guide: project, anonymous sign-in, signing keys, JWKS check) | [`docs/setup/SUPABASE.md`](setup/SUPABASE.md) | Guide written, waiting for the owner (#170) |
