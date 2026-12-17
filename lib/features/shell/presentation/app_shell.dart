@@ -275,6 +275,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         return DeleteDataOutcome.signedOut;
       case DeleteResult.unavailable:
         return DeleteDataOutcome.unavailable;
+      case DeleteResult.offline:
+        return DeleteDataOutcome.offline;
       case DeleteResult.failed:
         return DeleteDataOutcome.failed;
     }
@@ -412,6 +414,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         recent: _recent,
                         onBrowse: () => _onTabSelected(0),
                         authService: widget.authService,
+                        syncs: widget.syncClient != null,
                       ),
                       ProfileScreen(
                         authService: widget.authService,

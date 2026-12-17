@@ -127,6 +127,35 @@ void main() {
     s.dispose();
   });
 
+  testWidgets('offline saves stay pending across a restart and go up later', (
+    tester,
+  ) async {
+    final async = _Time(tester);
+    auth.restoreSession();
+    server.offline = true;
+    final a = phone();
+    final s = sync(a)..start(a.load());
+    await async.elapse(const Duration(seconds: 1));
+    a.toggle(spots[0]);
+    await async.elapse(const Duration(seconds: 3));
+    expect(a.saved.map((x) => x.id), [spots[0].id]);
+    expect(a.hasPending, isTrue);
+    s.dispose();
+
+    // The app is closed and opened again, still offline.
+    final b = phone();
+    final s2 = sync(b)..start(b.load());
+    await async.elapse(const Duration(seconds: 1));
+    expect(b.saved.map((x) => x.id), [spots[0].id]);
+    expect(b.hasPending, isTrue);
+    server.offline = false;
+    s2.resume();
+    await async.elapse(const Duration(seconds: 1));
+    expect(server.rows[spots[0].id]?['removed'], false);
+    expect(b.hasPending, isFalse);
+    s2.dispose();
+  });
+
   testWidgets('a failed sync is tried again by itself, with growing waits', (
     tester,
   ) async {
