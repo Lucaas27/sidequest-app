@@ -89,6 +89,8 @@ same address in Profile.
 
 ## Things only the owner can do
 
+The full ordered list is in the [owner launch checklist](setup/OWNER_LAUNCH.md).
+
 Do these before the first App Store submission.
 
 1. **Policy contact line.** Fill in the controller name and privacy email in
