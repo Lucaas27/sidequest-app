@@ -9,12 +9,14 @@ import '../../activities/domain/activity.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
 import '../../discovery/presentation/activity_format.dart';
+import '../../discovery/presentation/host_site_launcher.dart';
 import '../application/delete_my_data.dart';
 import '../application/preferences_controller.dart';
 import '../application/recently_viewed_controller.dart';
 import '../application/vibe_defaults_controller.dart';
 import 'account_section.dart';
 import 'delete_data_section.dart';
+import 'privacy_policy_row.dart';
 
 /// Profile tab: identity, recently viewed spots, vibe defaults and
 /// preferences, all from data stored on the device.
@@ -28,6 +30,8 @@ class ProfileScreen extends StatelessWidget {
     required this.onEditDefaults,
     required this.onDeleteData,
     this.authService = const DisabledAuthService(),
+    this.privacyPolicyUri,
+    this.linkLauncher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
 
@@ -39,6 +43,8 @@ class ProfileScreen extends StatelessWidget {
   final VoidCallback onEditDefaults;
   final DeleteMyData onDeleteData;
   final AuthService authService;
+  final Uri? privacyPolicyUri;
+  final HostSiteLauncher linkLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +108,8 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.x6),
         AccountSection(authService: authService),
         DeleteDataSection(authService: authService, onDelete: onDeleteData),
+        if (privacyPolicyUri case final uri?)
+          PrivacyPolicyRow(uri: uri, launcher: linkLauncher),
         const SizedBox(height: AppSpacing.x6),
         Text('Recently viewed', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),

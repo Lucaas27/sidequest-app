@@ -13,6 +13,7 @@ const _keys = {
   'API_BASE_URL',
   'SUPABASE_URL',
   'SUPABASE_PUBLISHABLE_KEY',
+  'PRIVACY_POLICY_URL',
 };
 
 Map<String, dynamic> _readJson(String path) {

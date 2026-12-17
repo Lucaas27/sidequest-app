@@ -15,8 +15,8 @@ installing on the phone stay manual on the owner's Mac.
 ## Build environments
 
 Each environment is one JSON file passed with `--dart-define-from-file`. The keys
-are `ACTIVITY_SOURCE`, `API_BASE_URL`, `SUPABASE_URL` and
-`SUPABASE_PUBLISHABLE_KEY`. The map is MapLibre with free OpenFreeMap tiles and
+are `ACTIVITY_SOURCE`, `API_BASE_URL`, `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY` and `PRIVACY_POLICY_URL`. The map is MapLibre with free OpenFreeMap tiles and
 needs no key.
 
 | File | Tracked | Use |
@@ -24,6 +24,11 @@ needs no key.
 | `config/dev.json` | yes (sample data, no key) | Local builds (the script's default) |
 | `config/staging.json` | no, copy `staging.json.example` | Staging builds |
 | `config/production.json` | no, copy `production.json.example` | Production builds |
+
+`PRIVACY_POLICY_URL` is the address of the public privacy page (see
+`docs/setup/PRIVACY_PAGE.md`). It must start with `https://`. Leave it empty and
+the Profile screen has no 'Privacy policy' row. Set it in `staging.json` and
+`production.json` before a store release.
 
 Without a file the app runs on sample data. `ACTIVITY_SOURCE` accepts `sample`
 or `api`; any other value stops the app at startup. In `api` mode,

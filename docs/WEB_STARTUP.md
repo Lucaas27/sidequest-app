@@ -122,6 +122,7 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 | Option | Use |
 | --- | --- |
 | `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
+| `--privacy-url <https address>` | Build with `PRIVACY_POLICY_URL` set, so Profile shows the 'Privacy policy' row |
 | `--prefix before-` | Put text in front of the file names, for before and after pictures |
 | `--items <file.json>` | Replace the sample activities with your own list, in the shape of `sampleItems()` in `fixture.mjs` |
 

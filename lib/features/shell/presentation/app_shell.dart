@@ -15,6 +15,7 @@ import '../../discovery/application/saved_controller.dart';
 import '../../discovery/application/saved_sync.dart';
 import '../../discovery/presentation/discovery_feed.dart';
 import '../../discovery/presentation/filters_sheet.dart';
+import '../../discovery/presentation/host_site_launcher.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../profile/application/delete_my_data.dart';
@@ -44,10 +45,16 @@ class AppShell extends StatefulWidget {
     this.authService = const DisabledAuthService(),
     this.syncClient,
     this.meClient,
+    this.privacyPolicyUri,
+    this.linkLauncher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
 
   final ActivityRepository repository;
+
+  /// Public privacy policy page. Null hides the Profile link.
+  final Uri? privacyPolicyUri;
+  final HostSiteLauncher linkLauncher;
 
   /// Profile preferences. The shell creates and owns one when null.
   final PreferencesController? preferences;
@@ -394,6 +401,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         recent: _recent,
                         defaults: _defaults,
                         onDeleteData: _deleteMyData,
+                        privacyPolicyUri: widget.privacyPolicyUri,
+                        linkLauncher: widget.linkLauncher,
                         onOpenActivity: (a) => openActivityDetail(
                           context,
                           a,
