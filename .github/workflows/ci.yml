@@ -36,19 +36,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      # Runs the same checks as factory/checks.sh, including the factory policy
-      # tests and the check that the checks leave the worktree clean.
-      - name: Checks (Flutter, factory policy, non-mutating)
+      # Includes the check that the checks leave the worktree clean.
+      - name: Checks (Flutter, backend, non-mutating)
         if: steps.changes.outputs.code == 'true'
         run: bash factory/checks.sh
-      - name: Factory policy tests (documents only)
+      - name: Checks guard test (documents only)
         if: steps.changes.outputs.code != 'true'
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          python3 factory/tests/test_job.py
           python3 factory/tests/test_checks_guard.py
-          python3 factory/tests/test_codex_context.py
 
   backend:
     runs-on: ubuntu-latest

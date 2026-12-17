@@ -197,7 +197,7 @@ describe('/v1/me route guard', () => {
   });
 
   it('lets a signed-in request reach a planned route', async () => {
-    const response = await run('/v1/me/saved', { headers: { Authorization: `Bearer ${await token(es, { ...goodClaims(), exp: Date.now() / 1000 + 600 })}` } });
+    const response = await run('/v1/me/devices/x', { method: 'PUT', headers: { Authorization: `Bearer ${await token(es, { ...goodClaims(), exp: Date.now() / 1000 + 600 })}` } });
     expect(response.status).toBe(501);
   });
 

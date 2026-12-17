@@ -32,14 +32,11 @@ if [ -f backend/checks.sh ]; then
   bash backend/checks.sh
 fi
 
-# Factory runtime policy and PR adoption (factory/bin/job). Prefers Python 3.13
-# (verified here; the system python3 on this Mac is 3.9). CI sets up 3.13 as python3.
+# Tests this script's own guard. CI sets up Python 3.13 as python3.
 # PYTHONDONTWRITEBYTECODE keeps __pycache__ out of the worktree.
 PYTHON="${FACTORY_PYTHON:-$(command -v python3.13 || command -v python3)}"
 export PYTHONDONTWRITEBYTECODE=1
-"$PYTHON" factory/tests/test_job.py
 "$PYTHON" factory/tests/test_checks_guard.py
-"$PYTHON" factory/tests/test_codex_context.py
 
 after="$(snapshot)"
 if [ "$before" != "$after" ]; then

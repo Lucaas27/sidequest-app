@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/api/sync_client.dart';
 import 'core/auth/auth_service.dart';
 import 'core/auth/supabase_auth_service.dart';
 import 'core/config/app_config.dart';
@@ -99,6 +100,18 @@ class SidequestApp extends StatelessWidget {
   final LocationService? locationService;
   final bool showLocationRationale;
 
+  /// Saved spots sync only with the API source, an address and accounts.
+  SyncClient? _syncClient() {
+    final c = config;
+    if (c == null ||
+        c.activitySource != ActivitySource.api ||
+        c.apiBaseUrl.trim().isEmpty ||
+        !authService.isAvailable) {
+      return null;
+    }
+    return SyncClient(auth: authService, baseUrl: c.apiBaseUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     final error = config?.configurationError;
@@ -123,6 +136,7 @@ class SidequestApp extends StatelessWidget {
               authService: authService,
               locationService: locationService,
               showLocationRationale: showLocationRationale,
+              syncClient: _syncClient(),
               updateClient: config?.activitySource == ActivitySource.api
                   ? HttpAppUpdateClient(baseUrl: config!.apiBaseUrl)
                   : null,

@@ -41,9 +41,6 @@ describe('planned v1 routes', () => {
   });
 
   it.each([
-    ['GET', '/v1/me/saved'],
-    ['PUT', '/v1/me/saved/tm:G5vYZ9'],
-    ['DELETE', '/v1/me/saved/tm:G5vYZ9'],
     ['GET', '/v1/me/preferences'],
     ['PUT', '/v1/me/preferences'],
     ['PUT', '/v1/me/devices/some-token'],
