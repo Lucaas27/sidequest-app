@@ -27,6 +27,30 @@ class _FakeRepository implements ActivityRepository {
   Future<Activity?> getActivity(String id) async => null;
 }
 
+/// Answers each call from [results] in turn; a null entry throws.
+class _CountingRepository implements ActivityRepository {
+  _CountingRepository(this.results);
+
+  final List<List<Activity>?> results;
+  int calls = 0;
+
+  Future<List<Activity>> _next() async {
+    final r = results[calls < results.length ? calls : results.length - 1];
+    calls++;
+    if (r == null) throw StateError('down');
+    return r;
+  }
+
+  @override
+  Future<List<Activity>> getActivities() => _next();
+
+  @override
+  Future<List<Activity>> search(ActivityQuery query) => _next();
+
+  @override
+  Future<Activity?> getActivity(String id) async => null;
+}
+
 Activity _activity(String id, String title) => Activity(
   id: id,
   title: title,
@@ -53,9 +77,10 @@ Activity _activity(String id, String title) => Activity(
 Future<void> pumpFeed(
   WidgetTester tester, {
   double width = 390,
+  double height = 1400,
   ActivityRepository repository = const ExperienceSampleRepository(),
 }) async {
-  tester.view.physicalSize = Size(width, 1400);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -126,6 +151,67 @@ void main() {
     expect(find.text('No activities available right now'), findsOneWidget);
     expect(find.text('Clear filters'), findsNothing);
     expect(find.text('0 spots'), findsOneWidget);
+  });
+
+  testWidgets('empty feed offers Try again, which loads again', (tester) async {
+    final repo = _CountingRepository([
+      [],
+      [_activity('a', 'Alpha')],
+    ]);
+    await pumpFeed(tester, repository: repo);
+    expect(find.text('No activities available right now'), findsOneWidget);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(repo.calls, 2);
+  });
+
+  testWidgets('empty feed button is not covered by the Map pill at 375x667', (
+    tester,
+  ) async {
+    await pumpFeed(
+      tester,
+      width: 375,
+      height: 667,
+      repository: _FakeRepository(Future.value([])),
+    );
+    final button = tester.getRect(find.text('Try again'));
+    final pill = tester.getRect(find.byKey(const Key('mapPill')));
+    expect(button.overlaps(pill), isFalse);
+  });
+
+  testWidgets('failed load shows a message, a hint and Retry', (tester) async {
+    final repo = _CountingRepository([
+      null,
+      [_activity('a', 'Alpha')],
+    ]);
+    await pumpFeed(tester, repository: repo, width: 375);
+    expect(find.text('Could not load activities'), findsOneWidget);
+    expect(find.text('Check your connection, then try again.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final size = tester.getSize(find.text('Retry'));
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.text('Retry'),
+                  matching: find.byType(InkWell),
+                )
+                .first,
+          )
+          .height,
+      greaterThanOrEqualTo(44),
+    );
+    expect(size.width, greaterThan(0));
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Could not load activities'), findsNothing);
   });
 
   testWidgets('category chips filter the list', (tester) async {
