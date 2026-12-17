@@ -113,7 +113,20 @@ node scripts/perf/phone_check.mjs                  # every screen
 node scripts/perf/phone_check.mjs explore detail   # only these
 ```
 
-Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px:
+Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`, plus these that cover more states:
+
+| Screen | What it shows | Fixture answer |
+| --- | --- | --- |
+| `delete` | Profile, then the 'Delete my data?' confirmation (signed-out wording) | normal |
+| `signin` | Profile, then the sign-in sheet. Needs `--accounts` | normal |
+| `explore-empty` | Explore with no activities | `empty` |
+| `explore-error` | Explore after a failed load, with Retry | `error` |
+| `explore-slow` | Explore while the list is still loading | `slow` |
+| `saved-empty` | Saved tab with nothing saved | normal |
+| `no-results` | Filters applied (Tonight) over an empty list: 'No spots match these filters' | `empty` |
+| `filters-empty` | Filters sheet opened over an empty Explore | `empty` |
+
+With no names, every screen runs except `signin`, which needs `--accounts`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px:
 
 ```bash
 node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-low=Sample Activity 0>scroll"
@@ -123,6 +136,9 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 | --- | --- |
 | `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
 | `--privacy-url <https address>` | Build with `PRIVACY_POLICY_URL` set, so Profile shows the 'Privacy policy' row |
+| `--mode normal\|empty\|error\|slow` | Make the fixture answer the activity list that way for every screen. Empty: no activities. Error: an HTTP 500. Slow: 20 seconds. Without it each screen uses its own mode, as in the table above |
+| `--accounts` | Build with fake Supabase settings, made at run time and never saved in a file, so Profile shows 'Sign in or create account'. The fixture answers the sign-in calls itself, so nothing outside the machine is contacted. Without it accounts stay off |
+| `--api-url <https address>` | Build against a real API instead of the fixture's data, for a place that can reach staging. Plain https only, no path. The fixture modes do not apply then, and screens that name a sample activity (`detail`) will not work: use `"name=Label>Label"` with a title you know. Say in your report which data you saw |
 | `--prefix before-` | Put text in front of the file names, for before and after pictures |
 | `--items <file.json>` | Replace the sample activities with your own list, in the shape of `sampleItems()` in `fixture.mjs` |
 
@@ -137,5 +153,6 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 - It is Chromium, not Safari. Real iPhone rendering, touch feel, safe areas and fonts are not covered.
 - Nothing outside the machine is contacted, so the map screen shows its controls without streets or price pins.
 - The API is sample data and ignores filters: the filter controls change, the list does not.
-- Accounts are off, because the build has no Supabase settings.
+- Accounts are off unless you pass `--accounts`. Then the sheet opens and the code step can be reached, but no real email or code is checked. `--accounts` and `--privacy-url` change the build, so each different set of options builds again.
+- With `--api-url`, `/v1/me` calls go to that API with no sign-in, so they answer 401 and Profile shows signed out.
 - Drawing files come from the build instead of Google's CDN. Otherwise it is built like the web preview.
