@@ -11,7 +11,7 @@ import type { RateLimiter } from './ratelimit';
 import { getActivity, readProviderState, searchActivities } from './activities';
 import { buildLogRecord } from './log';
 import { runMonitor } from './monitor';
-import { applyPreferences, applySavedChange, getPreferences, listSaved, parseChangedAt, syncConfigured, validId, validPreferences, validSnapshot } from './sync';
+import { applyPreferences, deleteAccount, applySavedChange, getPreferences, listSaved, parseChangedAt, syncConfigured, validId, validPreferences, validSnapshot } from './sync';
 import type { SyncResult } from './sync';
 import type { LogInput } from './log';
 
@@ -361,7 +361,12 @@ async function handle(request: Request, env: Env, context: ExecutionContext, tra
       return rateLimited();
     }
     if (url.pathname === '/v1/me') {
-      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');
+      if (request.method === 'DELETE') {
+        if (!syncConfigured(env)) return errorResponse(503, 'sync_not_configured', 'Saving to your account is not set up');
+        const deleted = await deleteAccount(env, request.headers.get('Authorization') ?? '');
+        return deleted.ok ? new Response(null, { status: 204 }) : syncFailure(deleted);
+      }
+      if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET or DELETE');
       // Never return the user id or email.
       return json({ signedIn: true });
     }

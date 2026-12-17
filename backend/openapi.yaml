@@ -104,6 +104,20 @@
         }
       }
     },
+    "/me": {
+      "delete": {
+        "operationId": "deleteAccount",
+        "summary": "Delete the signed-in person's saved spots, preferences and sign-in identity. Other accounts are never touched.",
+        "security": [{ "supabaseAccessToken": [] }],
+        "responses": {
+          "204": { "description": "The account data and identity are deleted" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
+        }
+      }
+    },
     "/me/saved": {
       "get": {
         "operationId": "listSaved",
