@@ -1,4 +1,5 @@
 import '../../../core/auth/auth_service.dart';
+import '../../../core/api/me_client.dart';
 import '../../../core/api/sync_client.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,6 +17,7 @@ import '../../discovery/presentation/discovery_feed.dart';
 import '../../discovery/presentation/filters_sheet.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
+import '../../profile/application/delete_my_data.dart';
 import '../../profile/application/preferences_controller.dart';
 import '../../profile/application/preferences_sync.dart';
 import '../../profile/application/recently_viewed_controller.dart';
@@ -41,6 +43,7 @@ class AppShell extends StatefulWidget {
     this.buildNumber,
     this.authService = const DisabledAuthService(),
     this.syncClient,
+    this.meClient,
     super.key,
   });
 
@@ -56,6 +59,10 @@ class AppShell extends StatefulWidget {
 
   /// Copies saved spots to the account. Null keeps them on the phone only.
   final SyncClient? syncClient;
+
+  /// Deletes the account from the Profile tab. Null means the server cannot
+  /// be asked, so "Delete my data" removes nothing for a signed-in person.
+  final MeClient? meClient;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -265,6 +272,45 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  /// Runs "Delete my data". A signed-in person's phone is cleared only after
+  /// the server confirms the account is gone, because pending changes would
+  /// otherwise go to whichever account signs in next.
+  Future<DeleteDataOutcome> _deleteMyData({required bool signedIn}) async {
+    if (!signedIn) {
+      await _clearDeviceData();
+      return DeleteDataOutcome.deviceCleared;
+    }
+    final client = widget.meClient;
+    if (client == null) return DeleteDataOutcome.unavailable;
+    switch (await client.deleteAccount()) {
+      case DeleteResult.deleted:
+        await _clearDeviceData();
+        await widget.authService.signOut();
+        return DeleteDataOutcome.accountDeleted;
+      case DeleteResult.signedOut:
+        return DeleteDataOutcome.signedOut;
+      case DeleteResult.unavailable:
+        return DeleteDataOutcome.unavailable;
+      case DeleteResult.failed:
+        return DeleteDataOutcome.failed;
+    }
+  }
+
+  /// Removes everything Sidequest keeps on the phone: saved spots and their
+  /// pending changes, recent views, defaults, the location setting and chosen
+  /// city, and the sync flag. Stops the sync timers first.
+  Future<void> _clearDeviceData() async {
+    _sync.stop();
+    final defaultsApplied = _filters.state == _defaults.state;
+    await _saved.clear();
+    await _recent.clear();
+    await _defaults.clear();
+    await _preferences.clear();
+    await _location.clear();
+    await _prefsSync.stop();
+    if (defaultsApplied) _filters.reset();
+  }
+
   @override
   void dispose() {
     _preferences.removeListener(_locationPreferenceChanged);
@@ -347,6 +393,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         saved: _saved,
                         recent: _recent,
                         defaults: _defaults,
+                        onDeleteData: _deleteMyData,
                         onOpenActivity: (a) => openActivityDetail(
                           context,
                           a,

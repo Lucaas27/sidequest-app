@@ -62,6 +62,17 @@ class LocationController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Forgets the chosen city, on the phone and in storage.
+  Future<void> clear() async {
+    _city = launchMarket.city;
+    _hasChosenCity = false;
+    _devicePoint = null;
+    try {
+      await _storage.remove(cityKey);
+    } catch (_) {}
+    notifyListeners();
+  }
+
   Future<void> refresh({required bool enabled}) async {
     if (enabled) {
       final result = await service.locate();

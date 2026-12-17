@@ -294,6 +294,28 @@ class SavedController extends ChangeNotifier {
     _persist();
   }
 
+  /// Forgets every saved spot and pending change, on the phone and in
+  /// storage. Waits for running reads and writes first so nothing is written
+  /// back afterwards.
+  Future<void> clear() async {
+    _saved.clear();
+    _changes.clear();
+    notifyListeners();
+    await _writes;
+    await _loading;
+    _saved.clear();
+    _changes.clear();
+    _writes = _writes.then((_) async {
+      try {
+        await _storage.remove(storageKey);
+        await _storage.remove(changesKey);
+      } catch (_) {
+        return;
+      }
+    });
+    await _writes;
+  }
+
   void _prune() {
     final cutoff = _clock().toUtc().subtract(tombstoneLife);
     _changes.removeWhere(

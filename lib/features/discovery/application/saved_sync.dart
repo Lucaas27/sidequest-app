@@ -137,6 +137,14 @@ class SavedSync {
     return SyncStatus.ok;
   }
 
+  /// Stops waiting timers and forgets earlier failures. Used after the
+  /// phone's data is cleared, when there is nothing left to send.
+  void stop() {
+    _timer?.cancel();
+    _attempt = 0;
+    _rejected.clear();
+  }
+
   void dispose() {
     _disposed = true;
     _timer?.cancel();

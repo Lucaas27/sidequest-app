@@ -197,6 +197,19 @@ class PreferencesSync {
     return SyncStatus.ok;
   }
 
+  /// Stops waiting timers and forgets the pending flag, on the phone too.
+  /// Used after the phone's data is cleared, so nothing goes to the next
+  /// account.
+  Future<void> stop() async {
+    _timer?.cancel();
+    _attempt = 0;
+    _pending = false;
+    _serial = _currentSerial;
+    try {
+      await _storage.remove(pendingKey);
+    } catch (_) {}
+  }
+
   void dispose() {
     _disposed = true;
     _timer?.cancel();

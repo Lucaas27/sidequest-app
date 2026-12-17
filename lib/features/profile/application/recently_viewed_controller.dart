@@ -68,6 +68,17 @@ class RecentlyViewedController extends ChangeNotifier {
     _persist();
   }
 
+  /// Forgets every viewed spot, on the phone and in storage.
+  Future<void> clear() async {
+    _items.clear();
+    notifyListeners();
+    try {
+      await _storage.remove(storageKey);
+    } catch (_) {
+      return;
+    }
+  }
+
   /// A failed write keeps the list for this session only.
   Future<void> _persist() async {
     try {

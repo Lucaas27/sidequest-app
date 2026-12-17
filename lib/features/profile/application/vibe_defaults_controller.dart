@@ -109,6 +109,20 @@ class VibeDefaultsController extends ChangeNotifier {
     return true;
   }
 
+  /// Removes the defaults and their change time, on the phone and in storage.
+  /// This is not a change to send to an account, so the serial stays.
+  Future<void> clear() async {
+    _state = const FilterState();
+    _changedAt = null;
+    notifyListeners();
+    try {
+      await _storage.remove(storageKey);
+      await _storage.remove(changedAtKey);
+    } catch (_) {
+      return;
+    }
+  }
+
   Future<void> _store() async {
     try {
       await _storage.setString(changedAtKey, _changedAt!.toIso8601String());
