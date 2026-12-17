@@ -82,6 +82,8 @@ describe('normal results', () => {
       bookingUrl: 'https://www.ticketmaster.co.uk/event/fixture-jazz-ritz',
       imageUrl: 'https://images.example/fixture-jazz-large.jpg',
       imageCredit: TICKETMASTER_CREDIT,
+      thumbnailUrl: 'https://images.example/fixture-jazz-small.jpg',
+      featuredImage: { url: 'https://images.example/fixture-jazz-large.jpg', width: 1024, height: 576 },
       startsAt: '2026-12-10T19:30:00.000Z',
       endsAt: null,
       venue: 'Fixture Ritz Hall',

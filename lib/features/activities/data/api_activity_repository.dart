@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'activity_snapshot.dart';
 import '../domain/activity.dart';
 import '../domain/activity_query.dart';
 import '../domain/activity_repository.dart';
@@ -221,6 +222,8 @@ class ApiActivityRepository implements PagedActivityRepository {
       price: price,
       imageUrl: j['imageUrl'] as String?,
       imageCredit: j['imageCredit'] as String?,
+      thumbnailUrl: j['thumbnailUrl'] as String?,
+      featuredImage: parseFeaturedImage(j['featuredImage']),
       bookingUrl: j['bookingUrl'] as String?,
       duration: j['durationMinutes'] == null
           ? null

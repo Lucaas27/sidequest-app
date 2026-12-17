@@ -17,6 +17,8 @@ class ActivityCard extends StatelessWidget {
     required this.onTap,
     required this.onToggleFavourite,
     this.now,
+    this.photoUrl,
+    this.onPhotoFailed,
     super.key,
   });
 
@@ -28,13 +30,20 @@ class ActivityCard extends StatelessWidget {
   /// The moment used to tell if a place is open. Defaults to now.
   final DateTime? now;
 
+  /// A photo to draw instead of [Activity.imageUrl], and what to do when it
+  /// fails to load. The Discover feed uses these for its one large photo.
+  final String? photoUrl;
+  final VoidCallback? onPhotoFailed;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final price = formatPriceLine(activity);
     final status = activity.statusLine;
-    final credit = activity.imageUrl == null ? null : activity.imageCredit;
+    final credit = (photoUrl ?? activity.imageUrl) == null
+        ? null
+        : activity.imageCredit;
     return Material(
       color: scheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -48,7 +57,11 @@ class ActivityCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: ActivityImage(activity: activity),
+                  child: ActivityImage(
+                    activity: activity,
+                    photoUrl: photoUrl,
+                    onFailed: onPhotoFailed,
+                  ),
                 ),
                 if (credit != null)
                   Positioned(
@@ -87,7 +100,7 @@ class ActivityCard extends StatelessWidget {
                 Positioned(
                   top: AppSpacing.x2,
                   right: AppSpacing.x2,
-                  child: _FavouriteButton(
+                  child: FavouriteButton(
                     title: activity.title,
                     favourite: favourite,
                     onTap: onToggleFavourite,
@@ -157,11 +170,13 @@ class ActivityCard extends StatelessWidget {
   }
 }
 
-class _FavouriteButton extends StatelessWidget {
-  const _FavouriteButton({
+/// The round save button, 44 px square for a comfortable tap.
+class FavouriteButton extends StatelessWidget {
+  const FavouriteButton({
     required this.title,
     required this.favourite,
     required this.onTap,
+    super.key,
   });
 
   final String title;

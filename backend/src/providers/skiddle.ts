@@ -146,6 +146,8 @@ export function eventSummary(raw: unknown): ActivitySummary | null {
     address: null,
     openingHours: null,
   };
+  const thumbnail = httpUrl(raw.imageurl);
+  if (thumbnail !== null) summary.thumbnailUrl = thumbnail;
   const bookingUrl = httpUrl(raw.link);
   if (bookingUrl !== null) summary.bookingUrl = bookingUrl;
   return summary;

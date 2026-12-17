@@ -49,3 +49,6 @@ backend/dist/
 .dev.vars
 .dev.vars.*
 backend/wrangler.generated.toml
+
+# Flutter golden failure output
+test/**/failures/

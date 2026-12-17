@@ -256,7 +256,12 @@ function reviewCountOf(raw: Record<string, unknown>): number | null {
 interface Variant {
   url: string;
   width: number;
+  height: number;
 }
+
+// Photo widths for the one large Discover photo and for list thumbnails.
+const FEATURED_IMAGE_MIN_WIDTH = 720;
+const THUMBNAIL_MIN_WIDTH = 200;
 
 function variantsOf(image: Record<string, unknown>): Variant[] {
   if (!Array.isArray(image.variants)) return [];
@@ -264,7 +269,7 @@ function variantsOf(image: Record<string, unknown>): Variant[] {
   for (const variant of image.variants) {
     if (!isObject(variant)) continue;
     const url = httpUrl(variant.url);
-    if (url !== null) out.push({ url, width: number(variant.width) ?? 0 });
+    if (url !== null) out.push({ url, width: number(variant.width) ?? 0, height: number(variant.height) ?? 0 });
   }
   return out;
 }
@@ -275,8 +280,25 @@ function midVariant(variants: Variant[]): string | null {
   return mid?.url ?? null;
 }
 
+function smallestFrom(variants: Variant[], minWidth: number): Variant | null {
+  const sorted = [...variants].sort((a, b) => a.width - b.width);
+  return sorted.find((variant) => variant.width >= minWidth) ?? null;
+}
+
 // The cover image (isCover), else the first one with a usable variant. Its
 // credit is the image's own source, or Viator.
+// The variants of the same image coverOf picks.
+function coverVariants(value: unknown): Variant[] | null {
+  if (!Array.isArray(value)) return null;
+  const images = value.filter(isObject);
+  const ordered = [...images.filter((image) => image.isCover === true), ...images.filter((image) => image.isCover !== true)];
+  for (const image of ordered) {
+    const variants = variantsOf(image);
+    if (midVariant(variants) !== null) return variants;
+  }
+  return null;
+}
+
 function coverOf(value: unknown): { url: string; credit: string } | null {
   if (!Array.isArray(value)) return null;
   const images = value.filter(isObject);
@@ -324,6 +346,11 @@ export function summaryOf(raw: Record<string, unknown>, coordinates: Coordinates
     address: null,
     openingHours: null,
   };
+  const cover0 = coverVariants(raw.images);
+  const thumbnail = cover0 === null ? null : (smallestFrom(cover0, THUMBNAIL_MIN_WIDTH) ?? [...cover0].sort((a, b) => a.width - b.width)[0]);
+  if (thumbnail) summary.thumbnailUrl = thumbnail.url;
+  const featured = cover0 === null ? null : smallestFrom(cover0, FEATURED_IMAGE_MIN_WIDTH);
+  if (featured && featured.height > 0) summary.featuredImage = { url: featured.url, width: featured.width, height: featured.height };
   const bookingUrl = httpUrl(raw.productUrl);
   if (bookingUrl !== null) summary.bookingUrl = bookingUrl;
   return summary;

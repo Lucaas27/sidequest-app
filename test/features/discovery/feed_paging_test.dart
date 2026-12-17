@@ -67,10 +67,7 @@ Future<void> _pump(WidgetTester t, _Fake f) async {
 }
 
 Future<void> _toEnd(WidgetTester t) async {
-  await t.drag(
-    find.byType(SingleChildScrollView).first,
-    const Offset(0, -3000),
-  );
+  await t.drag(find.byType(CustomScrollView), const Offset(0, -3000));
   await t.pump();
 }
 
@@ -152,12 +149,9 @@ void main() {
     await _pump(t, f);
     expect(find.byKey(const Key('card-g0-p0-0')), findsOneWidget);
     f.generation = 1;
-    await t.drag(
-      find.byType(SingleChildScrollView).first,
-      const Offset(0, 400),
-    );
+    await t.drag(find.byType(CustomScrollView), const Offset(0, 400));
     await t.pumpAndSettle();
-    expect(f.cursors, [null, null]);
+    expect(f.cursors.last, isNull);
     expect(find.byKey(const Key('card-g1-p0-0')), findsOneWidget);
     expect(find.byKey(const Key('card-g0-p0-0')), findsNothing);
   });

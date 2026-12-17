@@ -132,6 +132,38 @@ function imageOf(value: unknown): string | null {
   return best?.url ?? null;
 }
 
+// Smallest photo that is at least this wide, else the smallest one there is.
+const THUMBNAIL_MIN_WIDTH = 200;
+
+interface SizedImage {
+  url: string;
+  width: number;
+  height: number;
+}
+
+function sizedImages(value: unknown): SizedImage[] {
+  if (!Array.isArray(value)) return [];
+  const out: SizedImage[] = [];
+  for (const image of value) {
+    if (!isObject(image)) continue;
+    const url = httpUrl(image.url);
+    const width = number(image.width);
+    const height = number(image.height);
+    if (url !== null && width !== null && height !== null && width > 0 && height > 0) out.push({ url, width, height });
+  }
+  return out;
+}
+
+// The widest photo with stated sizes, for the large Discover photo.
+function featuredOf(value: unknown): SizedImage | null {
+  return sizedImages(value).reduce<SizedImage | null>((best, image) => (best === null || image.width > best.width ? image : best), null);
+}
+
+function thumbnailOf(value: unknown): string | null {
+  const sorted = sizedImages(value).sort((a, b) => a.width - b.width);
+  return (sorted.find((image) => image.width >= THUMBNAIL_MIN_WIDTH) ?? sorted[0])?.url ?? null;
+}
+
 // Normalizes one event. Returns null for an item without an id or a name, so
 // a malformed item is skipped instead of failing the whole response.
 export function eventSummary(raw: unknown): ActivitySummary | null {
@@ -165,6 +197,10 @@ export function eventSummary(raw: unknown): ActivitySummary | null {
   };
   const bookingUrl = httpUrl(raw.url);
   if (bookingUrl !== null) summary.bookingUrl = bookingUrl;
+  const thumbnail = thumbnailOf(raw.images);
+  if (thumbnail !== null) summary.thumbnailUrl = thumbnail;
+  const featured = featuredOf(raw.images);
+  if (featured !== null) summary.featuredImage = featured;
   return summary;
 }
 

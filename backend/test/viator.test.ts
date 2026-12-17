@@ -181,6 +181,28 @@ describe('search results', () => {
     });
   });
 
+  it('offers a small thumbnail and a large photo with its stated size', async () => {
+    const items = await provider(router(okRoutes).fetch).search({ ...LONDON, moods: [] }, context());
+    const pottery = items.find((item) => item.id === 'viator:fixture-pottery-class');
+
+    expect(pottery?.thumbnailUrl).toBe('https://images.example/fixture-pottery-480.jpg');
+    expect(pottery?.featuredImage).toEqual({ url: 'https://images.example/fixture-pottery-1080.jpg', width: 1080, height: 900 });
+  });
+
+  it('offers no large photo when no variant is wide enough', () => {
+    const summary = summaryOf(
+      {
+        productCode: 'fixture-x',
+        title: 'X',
+        pricing: { summary: { fromPrice: 5 }, currency: 'GBP' },
+        images: [{ variants: [{ url: 'https://images.example/x-300.jpg', width: 300, height: 200 }] }],
+      },
+      null,
+    );
+    expect(summary?.thumbnailUrl).toBe('https://images.example/x-300.jpg');
+    expect(summary).not.toHaveProperty('featuredImage');
+  });
+
   it('keeps the productUrl tracking parameters as the booking URL', async () => {
     const items = await provider(router(okRoutes).fetch).search({ ...LONDON, moods: [] }, context());
     const pottery = items.find((item) => item.id === 'viator:fixture-pottery-class');

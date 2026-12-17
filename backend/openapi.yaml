@@ -326,6 +326,18 @@
           "bookingUrl": { "type": "string", "format": "uri", "description": "Provider page where booking happens; places link to their own website. Absent when the provider has none" },
           "imageUrl": { "type": ["string", "null"], "format": "uri" },
           "imageCredit": { "type": ["string", "null"] },
+          "thumbnailUrl": { "type": "string", "format": "uri", "description": "A small photo for list rows. Absent when the provider has none" },
+          "featuredImage": {
+            "type": "object",
+            "required": ["url", "width", "height"],
+            "additionalProperties": false,
+            "description": "A photo whose pixel size the provider states, for the one large photo on Discover. Absent when the provider states no size",
+            "properties": {
+              "url": { "type": "string", "format": "uri" },
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 }
+            }
+          },
           "startsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
           "endsAt": { "type": ["string", "null"], "format": "date-time", "description": "Events only" },
           "venue": { "type": ["string", "null"] },

@@ -55,7 +55,7 @@ Future<void> pumpFeed(
   double width = 390,
   ActivityRepository repository = const ExperienceSampleRepository(),
 }) async {
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

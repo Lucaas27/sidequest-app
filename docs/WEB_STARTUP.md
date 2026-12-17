@@ -94,6 +94,16 @@ It also prints the time from the tap to the page content, and the longest pause 
 
 Limits: a 404 for a Ticketmaster or Geoapify id cannot tell a removed event from an id the provider could not use, so the page says the host "may have been removed". Only ids with the `tm:`, `viator:` and `place:geoapify:` prefixes can show that state.
 
+### Discover photo evidence
+
+`scripts/perf/discover_photos_release.mjs <build dir> <proof dir> <before|after>` runs the same fixture against a release build of `main` and of a branch, at 320 and 390 px wide. The fixture photos are JPEGs that Chromium draws at the size written in the URL, so source size and bytes are real for the fixture but not for live provider photos. Four scenarios: `sharp` (first result has a 1024x576 photo), `lowres` (300x200, too small), `failed` (the photo answers 404) and `missing` (no photo). Item 3 has a broken thumbnail and item 4 has no photo in every scenario.
+
+For each case it records the photo requests and bytes of the first view and the source and drawn size of each photo. It also checks, and exits with an error on the branch (label `after`) if any check fails: the first view shows the first results in fixture order; only the `sharp` case has one large photo and no other case does; scrolling reaches all 18 events, loads the second page, repeats nothing and keeps the order; saving shows the saved state; opening the first card shows its detail page; going back keeps the same cards, order and saved state; the Outdoors filter shows exactly the Outdoors titles in order with no repeat and no large photo.
+
+On a label starting with `before` (main) the same checks print `WARN` and do not fail the run, because main has no featured photo and its timing in this fixture is less steady. Set `GATE=1` to make them fail there too.
+
+It then measures cold load: `RUNS` (default 5, 0 to skip) fresh browser contexts per case, cache off, 4x slower CPU, 9 Mbps and 170 ms delay, from navigation to the first result title (this includes picking London) and to the first fixture photo drawn. Compare `main` and the branch on the same machine in the same session. Setup is the same as above. It is headless Chromium on Linux, not Safari.
+
 ## Phone-size check
 
 One command takes screenshots of the release web app at 375x667 and 390x844. Use it for every change a person can see:
