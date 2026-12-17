@@ -76,3 +76,7 @@ simple = { limit = 60, period = 60 }
 name = "RATE_LIMIT_ACCOUNT"
 namespace_id = "1006"
 simple = { limit = 30, period = 60 }
+
+# One JSON log line per request (see src/log.ts). Shows in the Cloudflare dashboard.
+[observability]
+enabled = true

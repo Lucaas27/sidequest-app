@@ -141,7 +141,7 @@ function offsetOf(cursor: string | null, key: string): number | null {
   } catch { return null; }
 }
 
-export async function searchActivities(query: ActivityQuery, cursor: string | null, services: ActivityServices): Promise<{ status: number; body: unknown; retryAfter?: string }> {
+export async function searchActivities(query: ActivityQuery, cursor: string | null, services: ActivityServices): Promise<{ status: number; body: unknown; retryAfter?: string; sources?: Record<string, SourceStatus> }> {
   const now = services.now ?? new Date();
   const pageKey = JSON.stringify([geohash(query.lat, query.lng, 5), query.radiusMi, query.when, query.from, query.until, query.maxPrice, [...query.moods].sort(), query.q?.trim().toLowerCase(), query.category]);
   const offset = offsetOf(cursor, pageKey);
@@ -149,7 +149,7 @@ export async function searchActivities(query: ActivityQuery, cursor: string | nu
   const results = await Promise.all(services.providers.map((provider) => searchOne(provider, query, services, now)));
   const sources: Record<string, SourceStatus> = { viator: 'off', ticketmaster: 'off', skiddle: 'off', geoapify: 'off' };
   services.providers.forEach((provider, index) => { sources[provider.id] = results[index]!.status; });
-  if (!results.some((result) => result.usable)) return { status: 503, body: { error: { code: 'internal', message: 'Activity providers unavailable; retry shortly' } }, retryAfter: '60' };
+  if (!results.some((result) => result.usable)) return { status: 503, body: { error: { code: 'internal', message: 'Activity providers unavailable; retry shortly' } }, retryAfter: '60', sources };
   const q = query.q?.trim().toLowerCase();
   const items = rank(dedupeEvents(results.flatMap((result) => result.items))
     .filter((item) => !q || item.title.toLowerCase().includes(q) || item.category?.toLowerCase().includes(q))
@@ -160,7 +160,7 @@ export async function searchActivities(query: ActivityQuery, cursor: string | nu
       matchesMoodTitle(query.moods, item.title, item.category))
     .filter((item) => !query.category || matchesMoodTitle([query.category], item.title, item.category)), query);
   const page = items.slice(offset, offset + ACTIVITY_CONFIG.pageSize);
-  return { status: 200, body: { items: page, sources, cursor: offset + page.length < items.length ? cursorOf(offset + page.length, pageKey) : null,
+  return { status: 200, sources, body: { items: page, sources, cursor: offset + page.length < items.length ? cursorOf(offset + page.length, pageKey) : null,
     attribution: items.some((item) => item.source === 'geoapify') ? ['© OpenStreetMap contributors'] : [] } };
 }
 
