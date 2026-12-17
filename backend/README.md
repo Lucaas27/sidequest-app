@@ -79,6 +79,26 @@ What each route needs, and how often it can be called:
 - The address and account id are only given to the limiter. They are never logged or returned.
 - There is no device attestation: no App Attest and no Play Integrity. A valid token proves a signed-in account. It does not prove the request came from the real Sidequest app, and someone can call the API with their own tool.
 
+## Alerts
+
+A check runs every 15 minutes (cron `*/15 * * * *`). If something is wrong, it sends one message to a private webhook (a web address that accepts messages, such as a Slack or Discord channel). The message has both `text` and `content` fields, so either kind works. Each problem is reported at most once an hour.
+
+| Alert | What it means | What to check |
+|---|---|---|
+| `<provider> has been failing for N minutes` | The provider has failed since at least 30 minutes ago and has not had a good answer since. | `GET /v1/health` for the provider's `breaker`. Read the logs (`npx wrangler tail --env staging`) for its `sources` status. Check the provider's status page and that its key is still valid. |
+| `<provider> has used N of M requests today` | The provider used more than 80% of today's allowance (UTC day). Counts are approximate. | `quota` in `/v1/health`. Look for a burst of traffic or a loop. Raise the limit with the provider or wait for the new UTC day. |
+
+Providers without a key are not checked. With no webhook set, the check logs `alerts not configured` and sends nothing. If the webhook fails, only its HTTP status is logged (never the address), and it is tried again on the next run.
+
+Set the secret once per environment:
+
+```bash
+npx wrangler secret put ALERT_WEBHOOK_URL --env staging
+npx wrangler secret put ALERT_WEBHOOK_URL --env production
+```
+
+The code is in `src/monitor.ts`.
+
 ## Deploy
 
 Real deployment is an owner step, tracked in #112. Nothing here creates or pays
