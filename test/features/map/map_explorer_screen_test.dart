@@ -53,7 +53,55 @@ class _RecordingRepository implements ActivityRepository {
       const ExperienceSampleRepository().getActivity(id);
 }
 
+class _OneRepository implements ActivityRepository {
+  const _OneRepository(this.a);
+  final Activity a;
+  @override
+  Future<List<Activity>> search(ActivityQuery query) async => [a];
+  @override
+  Future<List<Activity>> getActivities() async => [a];
+  @override
+  Future<Activity?> getActivity(String id) async => a;
+}
+
 void main() {
+  testWidgets('selected card has no stray dot when the address is empty', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const a = Activity(
+      id: 'x',
+      title:
+          'An extraordinarily long titled evening of jazz, poetry and late '
+          'night street food across three riverside venues',
+      category: 'Music',
+      neighbourhood: '',
+      latitude: 51.5,
+      longitude: -0.12,
+      distanceKm: 0.6,
+      rating: null,
+      hostName: 'Skiddle',
+      hostUrl: 'https://example.com',
+      description: '',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: MapExplorerScreen(
+          repository: _OneRepository(a),
+          filters: FilterController(),
+          saved: SavedController(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('selectedCard')), findsOneWidget);
+    expect(find.text('0.6 km'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'moving the fallback map searches only when requested and replaces pins',
     (tester) async {

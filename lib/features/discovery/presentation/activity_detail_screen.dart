@@ -346,6 +346,16 @@ class _StatusNote extends StatelessWidget {
 const double _providerPhotoMaxWidth = 300;
 const double _providerPhotoMaxHeight = 180;
 
+/// Width over height of the hero when the activity has no photo.
+const double _noPhotoHeroRatio = 3;
+
+/// A venue name longer than this many characters is shown on its own row.
+const int longVenueLength = 24;
+
+/// Titles longer than this many characters use a smaller heading, so a long
+/// title does not fill a small phone screen.
+const int longTitleLength = 60;
+
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.activity,
@@ -366,7 +376,9 @@ class _Hero extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final top = MediaQuery.paddingOf(context).top;
     return AspectRatio(
-      aspectRatio: 5 / 3,
+      // Without a photo the block only holds the buttons and a placeholder
+      // icon, so it is shorter and leaves room for the title.
+      aspectRatio: activity.imageUrl == null ? _noPhotoHeroRatio : 5 / 3,
       child: ColoredBox(
         color: scheme.surfaceContainer,
         child: Stack(
@@ -597,15 +609,23 @@ class _Body extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.x2),
-        Text(activity.title, style: textTheme.displayMedium),
+        Text(
+          activity.title,
+          key: const Key('detailTitle'),
+          style: activity.title.length > longTitleLength
+              ? textTheme.headlineLarge
+              : textTheme.displayMedium,
+        ),
         if (_sourceAttribution(activity) case final attribution?) ...[
           const SizedBox(height: AppSpacing.x1),
           Text(attribution, key: const Key('sourceAttribution'), style: muted),
         ],
         const SizedBox(height: AppSpacing.x1),
         Text(
-          '${activity.neighbourhood} · '
-          '${formatDistance(activity.distanceKm)} away',
+          [
+            if (activity.neighbourhood.isNotEmpty) activity.neighbourhood,
+            '${formatDistance(activity.distanceKm)} away',
+          ].join(' · '),
           style: muted,
         ),
         const SizedBox(height: AppSpacing.x4),
@@ -781,6 +801,13 @@ class _FactsCard extends StatelessWidget {
     final endsAt = activity.endsAt;
     final venue = activity.venue;
     final openStatus = formatOpenStatus(context, activity, DateTime.now());
+    // A long venue name in a narrow column wraps into many short lines, so it
+    // gets its own full-width row under the date and time.
+    final venueOwnRow =
+        activity.kind == ActivityKind.event &&
+        startsAt != null &&
+        venue != null &&
+        venue.length > longVenueLength;
     Widget fact(IconData icon, String label, String value) => Expanded(
       child: Column(
         children: [
@@ -811,36 +838,53 @@ class _FactsCard extends StatelessWidget {
           horizontal: AppSpacing.x2,
           vertical: AppSpacing.x4,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
           children: [
-            if (activity.kind == ActivityKind.event) ...[
-              if (startsAt != null) ...[
-                fact(
-                  LucideIcons.calendar,
-                  'Date',
-                  formatDate(context, startsAt),
-                ),
-                fact(
-                  LucideIcons.clock,
-                  'Time',
-                  endsAt == null
-                      ? formatTime(context, startsAt)
-                      : '${formatTime(context, startsAt)} - '
-                            '${formatTime(context, endsAt)}',
-                ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (activity.kind == ActivityKind.event) ...[
+                  if (startsAt != null) ...[
+                    fact(
+                      LucideIcons.calendar,
+                      'Date',
+                      formatDate(context, startsAt),
+                    ),
+                    fact(
+                      LucideIcons.clock,
+                      'Time',
+                      endsAt == null
+                          ? formatTime(context, startsAt)
+                          : '${formatTime(context, startsAt)} - '
+                                '${formatTime(context, endsAt)}',
+                    ),
+                  ],
+                  if (venue != null && !venueOwnRow)
+                    fact(LucideIcons.mapPin, 'Venue', venue),
+                ] else if (activity.kind == ActivityKind.place) ...[
+                  if (openStatus != null)
+                    fact(LucideIcons.clock, 'Hours', openStatus),
+                ] else ...[
+                  if (duration != null)
+                    fact(
+                      LucideIcons.clock,
+                      'Duration',
+                      formatDuration(duration),
+                    ),
+                  if (groupSize != null)
+                    fact(LucideIcons.users, 'Group size', '$groupSize max'),
+                  if (skillLevel != null)
+                    fact(
+                      LucideIcons.chartNoAxesColumn,
+                      'Skill level',
+                      skillLevel,
+                    ),
+                ],
               ],
-              if (venue != null) fact(LucideIcons.mapPin, 'Venue', venue),
-            ] else if (activity.kind == ActivityKind.place) ...[
-              if (openStatus != null)
-                fact(LucideIcons.clock, 'Hours', openStatus),
-            ] else ...[
-              if (duration != null)
-                fact(LucideIcons.clock, 'Duration', formatDuration(duration)),
-              if (groupSize != null)
-                fact(LucideIcons.users, 'Group size', '$groupSize max'),
-              if (skillLevel != null)
-                fact(LucideIcons.chartNoAxesColumn, 'Skill level', skillLevel),
+            ),
+            if (venueOwnRow) ...[
+              const SizedBox(height: AppSpacing.x4),
+              Row(children: [fact(LucideIcons.mapPin, 'Venue', venue)]),
             ],
           ],
         ),
