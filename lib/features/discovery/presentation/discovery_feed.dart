@@ -357,8 +357,10 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
               return _MessageState(
                 key: const Key('feedError'),
                 icon: LucideIcons.wifiOff,
-                title: 'Could not load activities',
-                hint: 'Check your connection, then try again.',
+                title: 'Nothing loaded yet',
+                hint:
+                    'Sidequest needs a connection the first time. '
+                    'Check your internet, then try again.',
                 actionLabel: 'Retry',
                 onAction: _retry,
                 centered: true,

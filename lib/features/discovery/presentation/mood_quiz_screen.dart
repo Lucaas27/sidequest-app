@@ -87,9 +87,13 @@ class _MoodQuizScreenState extends State<MoodQuizScreen> {
   @override
   void initState() {
     super.initState();
-    widget.repository.getActivities().then((all) {
-      if (mounted) setState(() => _activities = all);
-    });
+    widget.repository.getActivities().then(
+      (all) {
+        if (mounted) setState(() => _activities = all);
+      },
+      // With no connection the match count stays blank; the quiz still works.
+      onError: (Object _) {},
+    );
   }
 
   /// The current filter with every answered part replaced.

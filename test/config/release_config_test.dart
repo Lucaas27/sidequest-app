@@ -97,7 +97,7 @@ void main() {
           ),
         );
         expect(find.textContaining('Set API_BASE_URL'), findsOneWidget);
-        expect(find.text('Could not load activities'), findsNothing);
+        expect(find.text('Nothing loaded yet'), findsNothing);
       },
     );
   });

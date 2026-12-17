@@ -54,7 +54,7 @@ const first = liveApi ? undefined : items[0]?.title;
 // `mode` is how the fixture answers the list for that screen (default normal).
 // `accounts` marks a screen that needs --accounts. In slow mode the page does
 // not wait for the list: the picture shows the wait.
-const readyText = { empty: 'No activities available right now', error: 'Could not load activities' };
+const readyText = { empty: 'No activities available right now', error: 'Nothing loaded yet' };
 const screens = {
   welcome: { fresh: true, taps: [], see: 'Get started' },
   explore: { taps: [], see: first ?? 'Filters' },
