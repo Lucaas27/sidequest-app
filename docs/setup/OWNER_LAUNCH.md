@@ -18,6 +18,7 @@ It links to the detailed guides and does not repeat them. Open the guide for the
 | 6 | Choose and deploy the privacy page address, set the app setting | 20 min | No public policy address, no Profile link |
 | 7 | Enter the App Store privacy answers and policy address | 30 min | No App Store submission |
 | 8 | Phone checks on the iPhone | 30 min | Nobody has seen sign-in, sync and deletion work for real |
+| 9 | Choose the feedback address, set it in the config files, send testers the guide | 10 min | No Feedback row in Profile, testers have no guide |
 
 ## 1. Supabase project, email code templates, signing keys
 
@@ -70,6 +71,12 @@ It links to the detailed guides and does not repeat them. Open the guide for the
   - Tap the Profile privacy policy link and see the page open.
 - **Worked when:** all four work. Write down only "worked" or "failed" for each, with no email or token.
 - **Until then:** the app has not been seen working with a real account on a real phone.
+
+## 9. Choose the feedback address and send testers the guide
+
+- **Where:** pick an email address you will read, then set `FEEDBACK_EMAIL` to it in `config/staging.json` and `config/production.json` (the `.example` files show the line). [`RELEASE.md`](../RELEASE.md) lists the build values. Rebuild the app. Then send each tester [`TESTER_GUIDE.md`](../TESTER_GUIDE.md).
+- **Worked when:** after a rebuild, Profile shows a Feedback row, and tapping it opens a mail draft addressed to you. The draft holds no device, location or account details.
+- **Until then:** Profile hides the Feedback row. Testers have no way to send feedback from the app.
 
 ## Left for later, owner decisions
 
