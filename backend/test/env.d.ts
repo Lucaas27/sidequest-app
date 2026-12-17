@@ -25,3 +25,14 @@ declare module '*.ts?raw' {
   const contents: string;
   export default contents;
 }
+
+// Lets tests read the privacy policy and its public page as text.
+declare module '*.md?raw' {
+  const contents: string;
+  export default contents;
+}
+
+declare module '*.html?raw' {
+  const contents: string;
+  export default contents;
+}
