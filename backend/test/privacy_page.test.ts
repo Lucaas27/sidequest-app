@@ -36,6 +36,18 @@ describe('public privacy page', () => {
     for (const cell of firstCells) expect(text).toContain(cell);
   });
 
+  it('describes feedback email the same way as the policy', () => {
+    const lines = [
+      'The app sends nothing itself. It adds no device, location or account details.',
+      'we see your email address and your message',
+      'we delete them if you ask',
+    ];
+    for (const line of lines) {
+      expect(policy.toLowerCase()).toContain(line.toLowerCase());
+      expect(text.toLowerCase()).toContain(line.toLowerCase());
+    }
+  });
+
   it('has no script, tracker, outside file or form', () => {
     expect(page).not.toMatch(/<script/i);
     expect(page).not.toMatch(/\son[a-z]+\s*=/i);

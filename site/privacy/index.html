@@ -54,6 +54,7 @@ th{background:#f0f0f3}
 <li>If you sign in with your email, your saved spots and settings are also kept in our database so they follow you.</li>
 <li>We do not run adverts, analytics or tracking. We do not sell your data.</li>
 <li>You can delete your data from the Profile screen (see "How to delete your data").</li>
+<li>If you choose to email us feedback, you write it in your own mail app. The app sends nothing and adds no device or account details.</li>
 </ul>
 <h2>What we collect, why, and on what basis</h2>
 <p>The "lawful basis" is the reason UK GDPR gives us for using the data. "Contract" means we need it to give you the service you asked for. "Legitimate interests" means a reasonable use that has a small effect on you and that we need to keep the service safe and working.</p>
@@ -70,6 +71,7 @@ th{background:#f0f0f3}
 <tr><td data-label="Data">Request records</td><td data-label="What it is">One line per request to our server: method, a fixed route name, status, how long it took, whether it was rate limited, and whether each provider answered. No address, query, token, account id or position</td><td data-label="Why">To find faults and keep the service running</td><td data-label="Lawful basis">Legitimate interests</td><td data-label="Who receives it">Cloudflare</td><td data-label="Where it is kept">Cloudflare's log retention, see below</td></tr>
 <tr><td data-label="Data">Rate limiting</td><td data-label="What it is">Cloudflare counts requests per network address (and per account id when signed in) to stop abuse. The count is not stored by us</td><td data-label="Why">To keep the service available to everyone</td><td data-label="Lawful basis">Legitimate interests</td><td data-label="Who receives it">Cloudflare</td><td data-label="Where it is kept">Short-lived counter</td></tr>
 <tr><td data-label="Data">Opening a booking site</td><td data-label="What it is">When you tap a booking button, your browser opens the host's own site</td><td data-label="Why">To let you book</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">The host's site, under its own privacy policy. We send nothing about you</td><td data-label="Where it is kept">Not applicable</td></tr>
+<tr><td data-label="Data">Feedback email</td><td data-label="What it is">If you choose Feedback in Profile, your own mail app opens a draft to us. What you write and send is your email: your address and your message. The app sends nothing itself and adds no device, location or account details to the draft</td><td data-label="Why">To read your feedback, answer you and improve the app</td><td data-label="Lawful basis">Consent (you choose to write to us)</td><td data-label="Who receives it">Us, through your mail provider and ours</td><td data-label="Where it is kept">Our mailbox, until you ask us to delete it or we no longer need it</td></tr>
 <tr><td data-label="Data">Map pictures</td><td data-label="What it is">The map asks OpenFreeMap for map tiles for the area you view. Your network address and the tile areas are visible to it</td><td data-label="Why">To draw the map</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">OpenFreeMap</td><td data-label="Where it is kept">Not by us. See their policy</td></tr>
 </tbody></table></div>
 <p>We do not send your email, account id or saved spots to the activity providers.</p>
@@ -94,6 +96,14 @@ th{background:#f0f0f3}
 <tr><td data-label="Provider">Skiddle</td><td data-label="What it receives">The rounded position, radius, dates and search text</td><td data-label="Used for">UK events</td></tr>
 </tbody></table></div>
 <p>Provider keys are kept on our server and are never in the app.</p>
+<h2>Feedback by email</h2>
+<p>The Profile screen has a Feedback row. It is shown only when the app build has a feedback address.</p>
+<ul>
+<li>Tapping it opens a draft email in your own mail app. The draft has a fixed subject and a few questions for you to answer.</li>
+<li>The app sends nothing itself. It adds no device, location or account details. You can edit or delete anything in the draft, or close it without sending.</li>
+<li>If you send it, we see your email address and your message. We keep them only to answer you and to improve the app, and we delete them if you ask.</li>
+<li>Your mail app and mail provider handle the email under their own terms.</li>
+</ul>
 <h2>Where data is held and who processes it</h2>
 <p>These companies process data for us ("processors"):</p>
 <ul>
@@ -106,6 +116,7 @@ th{background:#f0f0f3}
 <li><strong>Account data</strong> (email, account id, saved spots, preferences): until you delete your account.</li>
 <li><strong>Device data</strong>: until you uninstall the app or use "Delete my data".</li>
 <li><strong>Server cache</strong>: search results are cached by area (about 5 km cells), dates, filters and search words, not by person. They expire after 1 hour (Ticketmaster, Skiddle) or 6 hours (Viator, Geoapify) and are kept a short extra time to cover provider outages. Detail pages are cached the same way.</li>
+<li><strong>Feedback emails</strong>: kept in our mailbox only to answer you and improve the app, and deleted when you ask.</li>
 <li><strong>Request records</strong>: kept by Cloudflare under its log retention for our plan. <strong>OWNER: confirm the number of days in the Cloudflare dashboard and write it here.</strong></li>
 <li><strong>Rate limit counters</strong>: seconds to minutes.</li>
 </ul>
@@ -155,6 +166,7 @@ th{background:#f0f0f3}
 <li>Synced data: <code>lib/core/api/sync_client.dart</code>, <code>backend/src/sync.ts</code>, <code>supabase/migrations/</code> (<code>saved_spots</code>, <code>user_preferences</code>), <code>lib/features/profile/application/synced_preferences.dart</code>.</li>
 <li>Data kept on the phone: the storage keys listed above, in <code>lib/features/discovery/application/</code>, <code>lib/features/profile/application/</code> and <code>lib/features/location/</code>.</li>
 <li>Map tiles: <code>mapStyleUrl</code> in <code>lib/features/map/presentation/map_surface.dart</code>.</li>
+<li>Feedback email: <code>AppConfig.feedbackUri</code> in <code>lib/core/config/app_config.dart</code> builds a <code>mailto:</code> address only from the <code>FEEDBACK_EMAIL</code> build setting. The subject and prompts are in <code>lib/core/wording/feedback_wording.dart</code> and hold no device or account details. <code>lib/features/profile/presentation/feedback_row.dart</code> opens it through <code>HostSiteLauncher</code>, so the app sends nothing itself.</li>
 <li>Booking links: <code>lib/features/discovery/presentation/host_site_launcher.dart</code>.</li>
 </ul>
 </main>
