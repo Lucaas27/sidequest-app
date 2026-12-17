@@ -16,6 +16,7 @@ import 'package:sidequest/features/discovery/application/saved_controller.dart';
 import 'package:sidequest/features/location/location_controller.dart';
 import 'package:sidequest/features/location/location_service.dart';
 import 'package:sidequest/features/profile/application/delete_my_data.dart';
+import 'package:sidequest/features/profile/application/onboarding_controller.dart';
 import 'package:sidequest/features/profile/application/preferences_controller.dart';
 import 'package:sidequest/features/profile/application/preferences_sync.dart';
 import 'package:sidequest/features/profile/application/recently_viewed_controller.dart';
@@ -49,6 +50,7 @@ const _keys = [
   PreferencesController.changedAtKey,
   LocationController.cityKey,
   PreferencesSync.pendingKey,
+  OnboardingController.seenKey,
 ];
 
 Future<void> _seed() async {
@@ -65,6 +67,7 @@ Future<void> _seed() async {
   await LocationController(service: const PreviewLocationService())
       .selectCity('London');
   await SharedPreferencesAsync().setBool(PreferencesSync.pendingKey, true);
+  await OnboardingController().markSeen();
   await Future<void>.delayed(const Duration(milliseconds: 50));
 }
 
