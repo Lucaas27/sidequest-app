@@ -23,7 +23,7 @@ import { startServers, loadPlaywright, launchOptions, sampleItems, APP_PORT, IMA
 const sizes = [[375, 667], [390, 844]];
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' } },
+  options: { out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' }, 'privacy-url': { type: 'string' } },
 });
 const items = opt.items ? JSON.parse(readFileSync(opt.items, 'utf8')) : sampleItems();
 const first = items[0]?.title;
@@ -55,6 +55,7 @@ const out = opt.out ? resolve(opt.out) : join(work, 'shots');
 
 function build() {
   const flags = ['--release', '--no-web-resources-cdn', '--no-wasm-dry-run', '--dart-define=ACTIVITY_SOURCE=api', `--dart-define=API_BASE_URL=https://127.0.0.1:${APP_PORT}`];
+  if (opt['privacy-url']) flags.push(`--dart-define=PRIVACY_POLICY_URL=${opt['privacy-url']}`); // shows the Profile policy link
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', 'lib', 'web', 'assets', 'pubspec.yaml', 'pubspec.lock', 'scripts/web'], { cwd: root, encoding: 'utf8' });
   const hash = createHash('sha256').update(flags.join(' '));
   for (const file of [...new Set(files.split('\0'))].sort()) {

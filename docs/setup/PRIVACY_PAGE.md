@@ -63,8 +63,11 @@ curl -sI https://privacy.example.com/privacy/ | head -n 1
 It should print `HTTP/2 200`. A `302` or `403` means a sign-in rule (Cloudflare
 Access) covers the address. Remove it for this name.
 
-Then set `PRIVACY_POLICY_URL` to that address in the app build so the Profile
-screen shows the link.
+Then set `PRIVACY_POLICY_URL` to that address (it must start with `https://`)
+in `config/staging.json` and `config/production.json`, and rebuild the app. The
+Profile screen then shows a 'Privacy policy' row under 'Delete my data' that
+opens the page in the phone's browser. With the setting empty, or an address
+that is not https, the row is hidden.
 
 ## When the policy changes
 

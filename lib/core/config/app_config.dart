@@ -27,6 +27,7 @@ class AppConfig {
     this.apiBaseUrl = '',
     this.supabaseUrl = '',
     this.supabasePublishableKey = '',
+    this.privacyPolicyUrl = '',
   });
 
   final ActivitySource activitySource;
@@ -38,6 +39,18 @@ class AppConfig {
   /// accounts.
   final String supabaseUrl;
   final String supabasePublishableKey;
+
+  /// Address of the public privacy policy page. Empty hides the Profile link.
+  final String privacyPolicyUrl;
+
+  /// The policy address when it is a plain https address, else null.
+  Uri? get privacyPolicyUri {
+    final raw = privacyPolicyUrl.trim();
+    final uri = Uri.tryParse(raw);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    if (uri.userInfo.isNotEmpty) return null;
+    return uri;
+  }
 
   /// Accounts are available only when both Supabase settings are set.
   bool get authAvailable =>
@@ -71,5 +84,6 @@ class AppConfig {
     supabasePublishableKey: const String.fromEnvironment(
       'SUPABASE_PUBLISHABLE_KEY',
     ),
+    privacyPolicyUrl: const String.fromEnvironment('PRIVACY_POLICY_URL'),
   );
 }
