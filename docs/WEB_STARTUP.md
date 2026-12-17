@@ -122,11 +122,17 @@ Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`, plus
 | `explore-empty` | Explore with no activities | `empty` |
 | `explore-error` | Explore after a failed load, with Retry | `error` |
 | `explore-slow` | Explore while the list is still loading | `slow` |
+| `saved-spots` | Saves the first activity, then opens Saved | normal |
+| `signin-code` | Sign-in sheet after sending the code. Needs `--accounts` | normal |
+| `signin-wrong` | Code step after a wrong code. Needs `--accounts` | normal |
+| `signin-busy` | Email step with 'Too many tries' (the fixture answers 429 to `busy@` emails). Needs `--accounts` | normal |
+| `signin-bad` | Email step with 'does not look right' (`bad@` emails). Needs `--accounts` | normal |
+| `signin-wait` | Email step while the code is being sent (`slow@` emails wait 20 s). Needs `--accounts` | normal |
 | `saved-empty` | Saved tab with nothing saved | normal |
 | `no-results` | Filters applied (Tonight) over an empty list: 'No spots match these filters' | `empty` |
 | `filters-empty` | Filters sheet opened over an empty Explore | `empty` |
 
-With no names, every screen runs except `signin`, which needs `--accounts`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px:
+With no names, every screen runs except `signin`, which needs `--accounts`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px, and a label that starts with `type:` types that text into the focused field:
 
 ```bash
 node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-low=Sample Activity 0>scroll"

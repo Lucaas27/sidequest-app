@@ -184,7 +184,11 @@ class _SignInSheetState extends State<SignInSheet> {
               onPressed: _busy || _code.text.trim().length != 6
                   ? null
                   : _verify,
-              child: const Text('Verify'),
+              child: _BusyLabel(
+                busy: _busy,
+                idle: 'Verify',
+                working: 'Checking code…',
+              ),
             ),
             if (_canResend)
               TextButton(
@@ -206,10 +210,45 @@ class _SignInSheetState extends State<SignInSheet> {
               onPressed: _busy || _email.text.trim().isEmpty
                   ? null
                   : () => _sendCode(resend: false),
-              child: const Text('Continue'),
+              child: _BusyLabel(
+                busy: _busy,
+                idle: 'Continue',
+                working: 'Sending code…',
+              ),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// A button label that shows a small spinner and what is happening while the
+/// sheet waits for the sign-in service.
+class _BusyLabel extends StatelessWidget {
+  const _BusyLabel({
+    required this.busy,
+    required this.idle,
+    required this.working,
+  });
+
+  final bool busy;
+  final String idle;
+  final String working;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!busy) return Text(idle);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(width: AppSpacing.x2),
+        Text(working),
+      ],
     );
   }
 }

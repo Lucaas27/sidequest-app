@@ -16,6 +16,9 @@ class FakeAuthService implements AuthService {
   final bool isAvailable;
   final String correctCode;
   AuthResult nextSendResult;
+
+  /// When set, sending a code waits for this to complete (the waiting state).
+  Completer<void>? sendGate;
   final String? savedSessionEmail;
 
   final _controller = StreamController<AuthState>.broadcast();
@@ -51,6 +54,7 @@ class FakeAuthService implements AuthService {
     if (!email.contains('@') || email.startsWith('@') || email.endsWith('@')) {
       return AuthResult.invalidEmail;
     }
+    await sendGate?.future;
     if (nextSendResult != AuthResult.success) return nextSendResult;
     _codeSentTo = email;
     return AuthResult.success;

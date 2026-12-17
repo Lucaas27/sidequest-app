@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,10 +15,12 @@ import 'package:sidequest/features/discovery/application/filter_controller.dart'
 import 'package:sidequest/features/discovery/application/saved_controller.dart';
 import 'package:sidequest/features/location/location_controller.dart';
 import 'package:sidequest/features/location/location_service.dart';
+import 'package:sidequest/features/profile/application/delete_my_data.dart';
 import 'package:sidequest/features/profile/application/preferences_controller.dart';
 import 'package:sidequest/features/profile/application/preferences_sync.dart';
 import 'package:sidequest/features/profile/application/recently_viewed_controller.dart';
 import 'package:sidequest/features/profile/application/vibe_defaults_controller.dart';
+import 'package:sidequest/features/profile/presentation/delete_data_section.dart';
 import 'package:sidequest/features/shell/presentation/app_shell.dart';
 
 import '../../support/fake_auth_service.dart';
@@ -104,6 +108,7 @@ Future<void> _confirm(WidgetTester tester) async {
 
 void main() {
   late FakeAuthService auth;
+  deleteWaitTests();
 
   setUp(() async {
     SharedPreferencesAsyncPlatform.instance =
@@ -196,5 +201,43 @@ void main() {
     expect(me.calls, 0);
     expect(find.text('Your data on this phone is deleted.'), findsOneWidget);
     expect((await _stored()).values, everyElement(isFalse));
+  });
+}
+
+void deleteWaitTests() {
+  testWidgets('while deleting the row says so and cannot be tapped again', (
+    tester,
+  ) async {
+    final gate = Completer<DeleteDataOutcome>();
+    var calls = 0;
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: DeleteDataSection(
+            authService: FakeAuthService(),
+            onDelete: ({required bool signedIn}) {
+              calls++;
+              return gate.future;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('deleteMyData')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmDeleteMyData')));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleting…'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('deleteMyData')));
+    await tester.pump();
+    expect(calls, 1);
+    gate.complete(DeleteDataOutcome.deviceCleared);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete my data'), findsOneWidget);
   });
 }
