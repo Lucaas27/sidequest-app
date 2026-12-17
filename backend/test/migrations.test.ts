@@ -51,12 +51,58 @@ describe('supabase migrations', () => {
     }
   });
 
-  it('has no security definer and no service role', () => {
+  it('has no service role anywhere', () => {
     const sql = compact(all);
-    expect(sql).not.toContain('security definer');
     expect(sql).not.toContain('service_role');
     expect(sql).not.toContain('service-role');
     expect(compact(Object.values(files).join('\n'))).not.toContain('service_role');
+  });
+
+  it('allows security definer only in public.delete_my_account', () => {
+    for (const [name, s] of sources) {
+      const functions = compact(s).split('create or replace function ').flatMap((p) => p.split('create function ')).slice(1);
+      const before = compact(s).split(/create (?:or replace )?function /)[0] ?? '';
+      expect(before, name).not.toContain('security definer');
+      for (const f of functions) {
+        if (f.includes('security definer')) expect(f.startsWith('public.delete_my_account()'), `${name}: ${f.slice(0, 40)}`).toBe(true);
+      }
+    }
+    const definers = compact(all).split('security definer').length - 1;
+    expect(definers).toBe(1);
+  });
+
+  describe('public.delete_my_account', () => {
+    const sql = compact(all);
+    const start = sql.indexOf('create or replace function public.delete_my_account()');
+    const fn = start < 0 ? '' : sql.slice(start, sql.indexOf('$$;', sql.indexOf('begin', start)) + 3);
+
+    it('exists, takes no parameters and returns void', () => {
+      expect(fn).toContain('create or replace function public.delete_my_account() returns void language plpgsql security definer');
+    });
+
+    it('sets an empty search path', () => {
+      expect(fn).toContain("set search_path = ''");
+    });
+
+    it('raises when nobody is signed in', () => {
+      expect(fn).toMatch(/if auth\.uid\(\) is null then raise exception/);
+    });
+
+    it('filters every delete by auth.uid()', () => {
+      const deletes = fn.split(';').filter((st) => st.includes('delete from'));
+      expect(deletes.length).toBe(3);
+      for (const d of deletes) expect(d, d).toMatch(/where (user_)?id = auth\.uid\(\)|where user_id = auth\.uid\(\)/);
+      expect(fn).toContain('delete from public.saved_spots where user_id = auth.uid()');
+      expect(fn).toContain('delete from public.user_preferences where user_id = auth.uid()');
+      expect(fn).toContain('delete from auth.users where id = auth.uid()');
+    });
+
+    it('is not executable by public or anon, only by authenticated', () => {
+      expect(sql).toContain('revoke execute on function public.delete_my_account() from public;');
+      expect(sql).toContain('revoke execute on function public.delete_my_account() from anon;');
+      expect(sql).toContain('grant execute on function public.delete_my_account() to authenticated;');
+      expect(sql).not.toMatch(/grant execute on function public\.delete_my_account\(\) to [^;]*\b(anon|public)\b/);
+    });
   });
 
   it('only replaces a stored row with a newer change', () => {
