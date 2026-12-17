@@ -406,6 +406,76 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('long and missing content', () {
+    final longTitle =
+        'An extraordinarily long titled evening of jazz, poetry '
+        'and late night street food across three riverside venues';
+    Activity eventAt(String venue) => Activity(
+      id: 'e',
+      kind: ActivityKind.event,
+      title: longTitle,
+      category: 'Music',
+      neighbourhood: '',
+      latitude: 51.5,
+      longitude: -0.1,
+      distanceKm: 0.6,
+      rating: null,
+      hostName: 'Skiddle',
+      hostUrl: 'https://example.com/e',
+      description: 'Test data',
+      startsAt: DateTime.utc(2026, 12, 20, 19),
+      endsAt: DateTime.utc(2026, 12, 20, 22),
+      venue: venue,
+    );
+    final event = eventAt(
+      'The Very Long Named Roundhouse Concert Hall and Arts Centre',
+    );
+
+    testWidgets('a long title uses the smaller heading', (tester) async {
+      await pumpDetail(tester, event, width: 375);
+      final style = tester.widget<Text>(find.byKey(const Key('detailTitle')));
+      expect(
+        style.style?.fontSize,
+        AppTheme.light().textTheme.headlineLarge!.fontSize,
+      );
+      await pumpDetail(tester, _activity(), width: 375);
+      final short = tester.widget<Text>(find.byKey(const Key('detailTitle')));
+      expect(
+        short.style?.fontSize,
+        AppTheme.light().textTheme.displayMedium!.fontSize,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a long venue sits on its own row, full width', (tester) async {
+      await pumpDetail(tester, event, width: 375);
+      final venue = tester.getSize(find.text(event.venue!));
+      expect(venue.width, greaterThan(200));
+      expect(venue.height, lessThan(70), reason: 'two lines at most');
+      expect(find.text('Date'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a short venue stays beside the date and time', (tester) async {
+      await pumpDetail(tester, eventAt('The Roundhouse'), width: 375);
+      expect(
+        tester.getTopLeft(find.text('The Roundhouse')).dy,
+        tester.getTopLeft(find.text('7:00 PM - 10:00 PM').first).dy,
+      );
+    });
+
+    testWidgets('without a photo the header is shorter', (tester) async {
+      await pumpDetail(tester, event, width: 375);
+      final hero = tester.getSize(find.byType(AspectRatio).first);
+      expect(hero.height, closeTo(125, 1));
+    });
+
+    testWidgets('an empty address leaves no stray dot', (tester) async {
+      await pumpDetail(tester, event, width: 375);
+      expect(find.text('0.6 km away'), findsOneWidget);
+    });
+  });
+
   for (final width in [375.0, 430.0, 1200.0]) {
     testWidgets('no overflow at $width with large text', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;

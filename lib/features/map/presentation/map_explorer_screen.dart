@@ -527,8 +527,11 @@ class _SelectedCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${activity.neighbourhood} · '
-                          '${formatDistance(activity.distanceKm)}',
+                          [
+                            if (activity.neighbourhood.isNotEmpty)
+                              activity.neighbourhood,
+                            formatDistance(activity.distanceKm),
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
