@@ -56,6 +56,7 @@ const first = liveApi ? undefined : items[0]?.title;
 // not wait for the list: the picture shows the wait.
 const readyText = { empty: 'No activities available right now', error: 'Could not load activities' };
 const screens = {
+  welcome: { fresh: true, taps: [], see: 'Get started' },
   explore: { taps: [], see: first ?? 'Filters' },
   filters: { taps: ['Filters'], see: 'Max distance' },
   detail: { taps: [first], see: 'Get tickets' },
@@ -198,6 +199,8 @@ for (const [width, height] of sizes) {
       if (route.request().url().endsWith('/maplibre-gl.mjs')) noStreets = true;
       return route.abort();
     });
+    // Every screen but the welcome starts as a person who has already seen it.
+    if (!screen.fresh) await context.addInitScript(() => localStorage.setItem('flutter.onboarding.seen', 'true'));
     const page = await context.newPage();
     const problems = [];
     // Expected and left out: the photo server's missing photo and lack of CORS
@@ -214,9 +217,11 @@ for (const [width, height] of sizes) {
       await page.goto(`https://127.0.0.1:${APP_PORT}/`);
       await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60000 });
       await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
-      await tap(page, 'Choose a city');
-      await tap(page, 'London');
-      if (!(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
+      if (!screen.fresh) {
+        await tap(page, 'Choose a city');
+        await tap(page, 'London');
+      }
+      if (!screen.fresh && !(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
       for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
       if (screen.see) await waitFor(page, screen.see);
     } catch (error) { problems.push(error.message.split('\n')[0]); }

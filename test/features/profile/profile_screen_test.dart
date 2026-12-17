@@ -45,7 +45,7 @@ SemanticsNode row(WidgetTester tester, String label) =>
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'onboarding.seen': true});
   });
 
   testWidgets('shows Guest with empty states and no sample content', (

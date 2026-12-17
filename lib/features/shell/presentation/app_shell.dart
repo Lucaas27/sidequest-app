@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/auth/auth_service.dart';
 import '../../../core/api/me_client.dart';
 import '../../../core/api/sync_client.dart';
@@ -19,6 +21,7 @@ import '../../discovery/presentation/host_site_launcher.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
 import '../../discovery/presentation/discovery_destinations.dart';
 import '../../profile/application/delete_my_data.dart';
+import '../../profile/application/onboarding_controller.dart';
 import '../../profile/application/preferences_controller.dart';
 import '../../profile/application/preferences_sync.dart';
 import '../../profile/application/recently_viewed_controller.dart';
@@ -28,6 +31,7 @@ import '../../location/location_controller.dart';
 import '../../location/location_service.dart';
 import '../../../core/market/launch_cities.dart';
 import 'app_header.dart';
+import 'welcome_screen.dart';
 import '../data/app_update_client.dart';
 
 /// Root shell with four tabs, centred in a phone-width column.
@@ -38,6 +42,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     this.repository = const SampleActivityRepository(),
     this.preferences,
+    this.onboarding,
     this.locationService,
     this.showLocationRationale = false,
     this.updateClient,
@@ -58,6 +63,9 @@ class AppShell extends StatefulWidget {
 
   /// Profile preferences. The shell creates and owns one when null.
   final PreferencesController? preferences;
+
+  /// Whether the welcome page was shown. The shell creates one when null.
+  final OnboardingController? onboarding;
   final LocationService? locationService;
   final bool showLocationRationale;
   final AppUpdateClient? updateClient;
@@ -92,6 +100,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   );
   late final PreferencesController _preferences =
       widget.preferences ?? PreferencesController();
+  late final OnboardingController _onboarding =
+      widget.onboarding ?? OnboardingController();
   late final LocationController _location = LocationController(
     service: widget.locationService ?? const PreviewLocationService(),
   );
@@ -103,6 +113,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     auth: widget.authService,
     client: widget.syncClient,
   );
+  late final Future<void> _onboardingLoaded;
   int _selectedIndex = 0;
   bool _locationPreferenceReady = false;
   bool _lastLocationEnabled = true;
@@ -118,6 +129,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _onboardingLoaded = _onboarding.load();
     final prefsLoaded = _preferences.load();
     _preferences.addListener(_locationPreferenceChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _prepareLocation());
@@ -172,6 +184,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _prepareLocation() async {
+    // The welcome comes first, before the location question.
+    await _onboardingLoaded;
+    if (!_onboarding.seen) {
+      final done = Completer<void>();
+      void listener() {
+        if (_onboarding.seen && !done.isCompleted) done.complete();
+      }
+
+      _onboarding.addListener(listener);
+      await done.future;
+      _onboarding.removeListener(listener);
+    }
+    if (!mounted) return;
     await _preferences.load();
     var chooseCity = !_preferences.locationServices;
     if (widget.showLocationRationale &&
@@ -314,6 +339,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await _defaults.clear();
     await _preferences.clear();
     await _location.clear();
+    await _onboarding.clear();
     await _prefsSync.stop();
     if (defaultsApplied) _filters.reset();
   }
@@ -323,6 +349,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _preferences.removeListener(_locationPreferenceChanged);
     WidgetsBinding.instance.removeObserver(this);
     _preferences.dispose();
+    _onboarding.dispose();
     _location.dispose();
     _filters.dispose();
     _sync.dispose();
@@ -350,6 +377,44 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (_forceUpdate) return UpdateRequiredScreen(info: _updateInfo!);
+    // The shell stays mounted under the welcome page, so the feed and the
+    // location step start in their normal order. Offstage hides it from the
+    // screen, touches and screen readers until the welcome is done.
+    return ListenableBuilder(
+      listenable: _onboarding,
+      builder: (context, _) {
+        final welcome = _onboarding.loaded && !_onboarding.seen;
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: Offstage(offstage: welcome, child: _buildShell(context)),
+            ),
+            // Covers the shell for the moment the stored flag is read, so a
+            // first launch never flashes the feed.
+            if (!_onboarding.loaded)
+              Positioned.fill(child: ColoredBox(color: scheme.surface)),
+            if (welcome)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: scheme.surfaceContainer,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppSpacing.maxColumnWidth,
+                      ),
+                      child: WelcomeScreen(onContinue: _onboarding.markSeen),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildShell(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return ColoredBox(
       // Neutral tone around the column on wide windows.
       color: scheme.surfaceContainer,

@@ -38,7 +38,7 @@ void main() {
   setUp(() {
     // Saved spots persist, so each test starts on empty storage.
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'onboarding.seen': true});
     semantics = TestWidgetsFlutterBinding.ensureInitialized().ensureSemantics();
   });
   tearDown(() => semantics.dispose());

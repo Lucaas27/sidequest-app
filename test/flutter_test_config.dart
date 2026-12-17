@@ -12,7 +12,9 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// [FallbackMapSurface], so no MapLibre platform view or network is used.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   useFallbackMapSurface = true;
+  // Tests start as a person who already saw the welcome page, so it does not
+  // stand in front of the screen under test. welcome_test.dart starts fresh.
   SharedPreferencesAsyncPlatform.instance =
-      InMemorySharedPreferencesAsync.empty();
+      InMemorySharedPreferencesAsync.withData({'onboarding.seen': true});
   await testMain();
 }
