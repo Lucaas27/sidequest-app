@@ -11,7 +11,7 @@ import type { RateLimiter } from './ratelimit';
 import { getActivity, readProviderState, searchActivities } from './activities';
 import { buildLogRecord } from './log';
 import { runMonitor } from './monitor';
-import { applySavedChange, listSaved, parseChangedAt, syncConfigured, validId, validSnapshot } from './sync';
+import { applyPreferences, applySavedChange, getPreferences, listSaved, parseChangedAt, syncConfigured, validId, validPreferences, validSnapshot } from './sync';
 import type { SyncResult } from './sync';
 import type { LogInput } from './log';
 
@@ -58,15 +58,13 @@ const PROVIDER_BUDGET_MS = 2500;
 
 // Routes that belong to v1 but whose jobs have not landed yet.
 const PLANNED: ReadonlyArray<{ method: string; pattern: RegExp }> = [
-  { method: 'GET', pattern: /^\/v1\/me\/preferences$/ },
-  { method: 'PUT', pattern: /^\/v1\/me\/preferences$/ },
   { method: 'PUT', pattern: /^\/v1\/me\/devices\/[^/]+$/ },
 ];
 
 function syncFailure(result: Extract<SyncResult<unknown>, { ok: false }>): Response {
   if (result.reason === 'not_configured') return errorResponse(503, 'sync_not_configured', 'Saving to your account is not set up');
   if (result.reason === 'unauthorized') return errorResponse(401, 'unauthorized', 'Sign in to use this route');
-  return errorResponse(502, 'internal', 'Saved spots are unavailable; try again shortly');
+  return errorResponse(502, 'internal', 'Your account data is unavailable; try again shortly');
 }
 
 async function savedRoute(request: Request, url: URL, env: Env): Promise<Response | null> {
@@ -90,23 +88,54 @@ async function savedRoute(request: Request, url: URL, env: Env): Promise<Respons
     return errorResponse(400, 'bad_request', 'Invalid id');
   }
   if (!validId(id)) return errorResponse(400, 'bad_request', 'Invalid id');
-  let body: Record<string, unknown> = {};
-  const text = await request.text();
-  if (text.length > 32 * 1024) return errorResponse(400, 'bad_request', 'Request body is too large');
-  if (text.trim()) {
-    try {
-      const parsed: unknown = JSON.parse(text);
-      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('shape');
-      body = parsed as Record<string, unknown>;
-    } catch {
-      return errorResponse(400, 'bad_request', 'Body must be a JSON object');
-    }
-  }
+  const parsedBody = await readJsonObject(request);
+  if (parsedBody instanceof Response) return parsedBody;
+  const body = parsedBody;
   const put = request.method === 'PUT';
   const changedAt = parseChangedAt(body.changedAt ?? (put ? undefined : url.searchParams.get('changedAt')));
   if (!changedAt) return errorResponse(400, 'bad_request', 'changedAt must be a time that is not in the future');
   if (put && !validSnapshot(body.snapshot)) return errorResponse(400, 'bad_request', 'snapshot must be an object under 16 KB');
   const result = await applySavedChange(env, authorization, { id, snapshot: put ? (body.snapshot as Record<string, unknown>) : null, changedAt });
+  return result.ok ? json(result.value) : syncFailure(result);
+}
+
+/** Reads an optional JSON object body, or answers 400. */
+async function readJsonObject(request: Request): Promise<Record<string, unknown> | Response> {
+  const text = await request.text();
+  if (text.length > 32 * 1024) return errorResponse(400, 'bad_request', 'Request body is too large');
+  if (!text.trim()) return {};
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('shape');
+    return parsed as Record<string, unknown>;
+  } catch {
+    return errorResponse(400, 'bad_request', 'Body must be a JSON object');
+  }
+}
+
+async function preferencesRoute(request: Request, url: URL, env: Env): Promise<Response | null> {
+  if (url.pathname !== '/v1/me/preferences') return null;
+  if (request.method !== 'GET' && request.method !== 'PUT') {
+    return errorResponse(405, 'method_not_allowed', `Method ${request.method} is not allowed here`);
+  }
+  if (!syncConfigured(env)) return errorResponse(503, 'sync_not_configured', 'Saving to your account is not set up');
+  const authorization = request.headers.get('Authorization') ?? '';
+  if (request.method === 'GET') {
+    const result = await getPreferences(env, authorization);
+    if (!result.ok) return syncFailure(result);
+    return json(result.value ?? { preferences: null });
+  }
+  const body = await readJsonObject(request);
+  if (body instanceof Response) return body;
+  if (Object.keys(body).some((key) => key !== 'preferences' && key !== 'changedAt')) {
+    return errorResponse(400, 'bad_request', 'Only preferences and changedAt are allowed');
+  }
+  const changedAt = parseChangedAt(body.changedAt);
+  if (!changedAt) return errorResponse(400, 'bad_request', 'changedAt must be a time that is not in the future');
+  if (!validPreferences(body.preferences)) {
+    return errorResponse(400, 'bad_request', 'preferences must have locationServices, moods (at most 20), maxPrice, maxDistance, currency and distanceUnit, and nothing else');
+  }
+  const result = await applyPreferences(env, authorization, { preferences: body.preferences, changedAt });
   return result.ok ? json(result.value) : syncFailure(result);
 }
 
@@ -336,7 +365,7 @@ async function handle(request: Request, env: Env, context: ExecutionContext, tra
       // Never return the user id or email.
       return json({ signedIn: true });
     }
-    const saved = await savedRoute(request, url, env);
+    const saved = (await savedRoute(request, url, env)) ?? (await preferencesRoute(request, url, env));
     if (saved) return saved;
   }
 

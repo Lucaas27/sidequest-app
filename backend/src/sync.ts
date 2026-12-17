@@ -123,3 +123,80 @@ export async function applySavedChange(
   const item = toItem(result.value);
   return item ? { ok: true, value: item } : { ok: false, reason: 'failed' };
 }
+
+export interface Preferences {
+  locationServices: boolean;
+  moods: string[];
+  maxPrice: number | null;
+  maxDistance: number | null;
+  currency: string;
+  distanceUnit: string;
+}
+
+export interface StoredPreferences {
+  preferences: Preferences;
+  changedAt: string;
+}
+
+export const MAX_MOODS = 20;
+const MAX_MOOD_LENGTH = 100;
+const MAX_UNIT_LENGTH = 10;
+const PREFERENCE_KEYS = ['locationServices', 'moods', 'maxPrice', 'maxDistance', 'currency', 'distanceUnit'];
+
+const limit = (value: unknown): value is number | null => value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
+const unit = (value: unknown): value is string => typeof value === 'string' && value.length >= 1 && value.length <= MAX_UNIT_LENGTH;
+
+/** True only for the exact preferences shape. Unknown fields are refused. */
+export function validPreferences(value: unknown): value is Preferences {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const p = value as Record<string, unknown>;
+  if (Object.keys(p).some((key) => !PREFERENCE_KEYS.includes(key))) return false;
+  return (
+    typeof p.locationServices === 'boolean' &&
+    Array.isArray(p.moods) &&
+    p.moods.length <= MAX_MOODS &&
+    p.moods.every((mood) => typeof mood === 'string' && mood.length <= MAX_MOOD_LENGTH) &&
+    limit(p.maxPrice) &&
+    limit(p.maxDistance) &&
+    unit(p.currency) &&
+    unit(p.distanceUnit)
+  );
+}
+
+function toStored(row: unknown): StoredPreferences | null {
+  if (row === null || typeof row !== 'object') return null;
+  const { data, changed_at } = row as { data?: unknown; changed_at?: unknown };
+  if (typeof changed_at !== 'string' || !validPreferences(data)) return null;
+  const time = Date.parse(changed_at);
+  if (!Number.isFinite(time)) return null;
+  return { preferences: data, changedAt: new Date(time).toISOString() };
+}
+
+/** The caller's stored preferences, or null when none were saved yet. */
+export async function getPreferences(env: SyncEnv, authorization: string, fetcher: SyncFetch = fetch): Promise<SyncResult<StoredPreferences | null>> {
+  const result = await call(env, authorization, 'user_preferences?select=data,changed_at&limit=1', { method: 'GET' }, fetcher);
+  if (!result.ok) return result;
+  if (!Array.isArray(result.value)) return { ok: false, reason: 'failed' };
+  if (result.value.length === 0) return { ok: true, value: null };
+  const stored = toStored(result.value[0]);
+  return stored ? { ok: true, value: stored } : { ok: false, reason: 'failed' };
+}
+
+/** Replaces the preferences. Returns the stored row, which is newer when this change was older. */
+export async function applyPreferences(
+  env: SyncEnv,
+  authorization: string,
+  change: { preferences: Preferences; changedAt: string },
+  fetcher: SyncFetch = fetch,
+): Promise<SyncResult<StoredPreferences>> {
+  const result = await call(
+    env,
+    authorization,
+    'rpc/apply_preferences',
+    { method: 'POST', body: { p_data: change.preferences, p_changed_at: change.changedAt } },
+    fetcher,
+  );
+  if (!result.ok) return result;
+  const stored = toStored(result.value);
+  return stored ? { ok: true, value: stored } : { ok: false, reason: 'failed' };
+}
