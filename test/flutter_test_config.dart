@@ -15,6 +15,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // Tests start as a person who already saw the welcome page, so it does not
   // stand in front of the screen under test. welcome_test.dart starts fresh.
   SharedPreferencesAsyncPlatform.instance =
-      InMemorySharedPreferencesAsync.withData({'onboarding.seen': true});
+      InMemorySharedPreferencesAsync.withData({
+        'onboarding.seen': true,
+        'onboarding.locationExplained': true,
+      });
   await testMain();
 }
