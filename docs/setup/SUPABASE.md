@@ -2,7 +2,7 @@
 
 Owner guide for [#170](https://github.com/Lucaas27/sidequest-app/issues/170). It walks you through making one **development** Supabase project for Sidequest's email account sign-in and, later, saved spots and preferences.
 
-Nothing in the app or Worker uses Supabase yet. This guide only prepares the account. The code comes later in [#96](https://github.com/Lucaas27/sidequest-app/issues/96).
+Sign-in (#96) and saved spot and preference sync (#97, #167) are built. This guide prepares the Supabase account. The sections "Turn on sync" and "What is kept after uninstall" at the end cover the last owner steps for sync.
 
 Every value below is a placeholder such as `<project-ref>` or `<your publishable key>`. Never paste a real key into this file, an issue, a pull request or a chat. Every check here prints only a status code or a count, never a key.
 
@@ -95,6 +95,49 @@ The automatic check after each staging deploy cannot sign in, because it has no 
 
    Good result: `HTTP status: 200`. `401` means the token was not accepted. `503` means the Worker has no Supabase address (check `SUPABASE_URL_STAGING`).
 4. Do not paste the token, your email or any id into an issue or chat. Comment only "Manual sign-in check returned 200".
+
+## Turn on sync
+
+Sync is built but stays off until you do these steps. Until then the app keeps saved spots and preferences on the phone only, and the Worker answers `503 sync_not_configured` on the sync routes. Nothing breaks. None of the steps needs a secret key.
+
+1. **Create the tables.** In the Supabase dashboard open **SQL Editor**. For each file in `supabase/migrations/`, oldest name first, open the file, copy all of it, paste it into a new query and press **Run**. Today there is one file: `20261217000001_saved_spots_and_preferences.sql`. Run each file once. If a later file is added, run only the new one. Never edit a file you already ran.
+   - Do the development project first. Do production only after the checks below pass.
+2. **Check row access is on.** Open **Table Editor**, pick `saved_spots`, then `user_preferences`. Each should show **RLS enabled**. If you see an "RLS disabled" warning, the file did not run in full: run it again on a fresh project, or ask for help before using it. Row access is what keeps one person's data away from everyone else.
+3. **Give the Worker the public settings.** In the GitHub repository open **Settings > Secrets and variables > Actions > Variables** and set these repository **variables** (not secrets). They are public settings.
+   - `SUPABASE_URL_STAGING` and `SUPABASE_URL_PRODUCTION`: the project URL from step 6 above.
+   - `SUPABASE_PUBLISHABLE_KEY_STAGING` and `SUPABASE_PUBLISHABLE_KEY_PRODUCTION`: the publishable key from step 6. It starts with `sb_publishable_`. The deploy refuses a value that looks like a secret key.
+   - Never use the secret or service-role key here.
+4. **Deploy the Worker first, then the app.** A merge to `main` deploys staging when `backend/` changed. Production is deployed by hand (see `backend/README.md`). Install the new app only after the Worker is live. An older app with a newer Worker, or the reverse, still works: the app stays on the phone when the Worker says sync is not available.
+5. **Build the app with the Supabase settings** (`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the ignored config, plus `ACTIVITY_SOURCE=api` and `API_BASE_URL`). Sync runs only when the app uses the API and both Supabase settings are present.
+
+### Check it with two test accounts (optional)
+
+This shows that each account sees only its own saved spots. Make two test accounts with two email addresses you own. Sign in to each in the app and copy each access token from your own debug session. The script prints only status codes.
+
+```bash
+BASE="https://<worker-url>"
+read -rs TOKEN_A   # paste account A's token; nothing is shown
+read -rs TOKEN_B   # paste account B's token; nothing is shown
+NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+code() { curl -sS -o /dev/null -w '%{http_code}' "$@"; }
+echo "A saves a spot (want 200):     $(code -X PUT -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' -d "{\"snapshot\":{\"title\":\"Test\"},\"changedAt\":\"$NOW\"}" "$BASE/v1/me/saved/check-1")"
+echo "A lists spots (want 200):       $(code -H "Authorization: Bearer $TOKEN_A" "$BASE/v1/me/saved")"
+echo "B lists spots (want 200):       $(code -H "Authorization: Bearer $TOKEN_B" "$BASE/v1/me/saved")"
+echo "No token (want 401):            $(code "$BASE/v1/me/saved")"
+echo "B sees A's spot (want 0):       $(curl -sS -H "Authorization: Bearer $TOKEN_B" "$BASE/v1/me/saved" | grep -c 'check-1')"
+echo "A removes it (want 200):        $(code -X DELETE -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' -d "{\"changedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" "$BASE/v1/me/saved/check-1")"
+unset TOKEN_A TOKEN_B
+```
+
+The "B sees A's spot" line prints a count, not the data. Codes mean: `401` token missing or not accepted, `503` the Worker has no Supabase URL or publishable key yet (step 3), `502` the database could not be reached or the tables are missing (step 1). Tokens last about an hour; if you get `401`, copy a fresh one. Do not paste tokens, emails or ids into an issue. Comment only the codes.
+
+## What is kept after uninstall
+
+- **Signed out:** saved spots and preferences live only on the phone. Deleting the app deletes them. They cannot be brought back on a new phone or on another device. There is no guest or anonymous account to recover them from, because Sidequest does not create one.
+- **Signed in:** saved spots and preferences are also stored in your account. After you reinstall, or on a new phone, sign in with the same email and they come back.
+- **Changes made while offline or signed out** wait on the phone and go up the next time you are signed in and online. If the app is deleted before that happens, those changes are lost.
+- If you saved spots while signed out and then sign in, they go to the account you sign in to.
+- Deleting an account and its data is a separate task (#110).
 
 ## Troubleshooting
 
