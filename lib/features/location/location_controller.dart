@@ -80,6 +80,7 @@ class LocationController extends ChangeNotifier {
       _devicePoint = result.point;
     } else {
       _devicePoint = null;
+      _access = null;
     }
     notifyListeners();
   }
