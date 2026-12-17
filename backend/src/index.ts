@@ -18,10 +18,18 @@ interface Trace {
   sources?: LogInput['sources'];
 }
 
+function rateLimited(): Response {
+  const limited = errorResponse(429, 'rate_limited', 'Too many requests; try again shortly');
+  limited.headers.set('Retry-After', '60');
+  return limited;
+}
+
 export interface Env {
   CACHE: KVNamespace;
   // Cloudflare rate limit binding for public routes. Missing means no limit.
   RATE_LIMIT_PUBLIC?: RateLimiter;
+  // Per signed-in account limit for /v1/me routes. Missing means no limit.
+  RATE_LIMIT_ACCOUNT?: RateLimiter;
   API_VERSION: string;
   MIN_BUILD?: string;
   LATEST_BUILD?: string;
@@ -219,9 +227,7 @@ async function handle(request: Request, env: Env, context: ExecutionContext, tra
     const verdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
     if (verdict === 'limited') {
       trace.rateLimited = true;
-      const limited = errorResponse(429, 'rate_limited', 'Too many requests; try again shortly');
-      limited.headers.set('Retry-After', '60');
-      return limited;
+      return rateLimited();
     }
   }
 
@@ -238,12 +244,23 @@ async function handle(request: Request, env: Env, context: ExecutionContext, tra
   }
 
   if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) {
+    // Limit by address first, so a flood never reaches the token check.
+    const ipVerdict = await checkRateLimit(env.RATE_LIMIT_PUBLIC, request.headers.get('CF-Connecting-IP') || 'unknown');
+    if (ipVerdict === 'limited') {
+      trace.rateLimited = true;
+      return rateLimited();
+    }
     // Every private route needs a valid sign-in first, whatever the method.
     const auth = await verifyBearer(request.headers.get('Authorization'), env.SUPABASE_URL);
     if (!auth.ok) {
       return auth.reason === 'not_configured'
         ? errorResponse(503, 'auth_not_configured', 'Sign-in checks are not configured')
         : errorResponse(401, 'unauthorized', 'Sign in to use this route');
+    }
+    // Then limit by verified account. The sub is only passed to the limiter.
+    if ((await checkRateLimit(env.RATE_LIMIT_ACCOUNT, auth.sub)) === 'limited') {
+      trace.rateLimited = true;
+      return rateLimited();
     }
     if (url.pathname === '/v1/me') {
       if (request.method !== 'GET') return errorResponse(405, 'method_not_allowed', 'Use GET');

@@ -140,6 +140,54 @@ describe('/v1/me route guard', () => {
     }
   });
 
+  describe('rate limits', () => {
+    const deny = { limit: async () => ({ success: false }) };
+    const allow = { limit: async () => ({ success: true }) };
+    const good = async () => ({ headers: { Authorization: `Bearer ${await token(es, { ...goodClaims(), exp: Date.now() / 1000 + 600 })}` } });
+    const runWith = async (limits: Record<string, unknown>, init: RequestInit) => {
+      const original = globalThis.fetch;
+      let jwksCalls = 0;
+      globalThis.fetch = (async () => { jwksCalls += 1; return new Response(JSON.stringify({ keys: [es.jwk] })); }) as typeof fetch;
+      try {
+        const response = await worker.fetch(new Request('https://example.test/v1/me', init), { API_VERSION: 't', SUPABASE_URL: URL_A, ...limits } as never, ctx);
+        return { response, jwksCalls };
+      } finally {
+        globalThis.fetch = original;
+      }
+    };
+
+    it('answers 429 for a limited address before checking the token', async () => {
+      const { response, jwksCalls } = await runWith({ RATE_LIMIT_PUBLIC: deny }, { headers: { Authorization: 'Bearer junk' } });
+      expect(response.status).toBe(429);
+      expect(response.headers.get('retry-after')).toBe('60');
+      expect(await response.json()).toEqual({ error: { code: 'rate_limited', message: 'Too many requests; try again shortly' } });
+      expect(jwksCalls).toBe(0);
+    });
+
+    it('answers 429 for a limited account, keyed by sub and never returning it', async () => {
+      const keys: string[] = [];
+      const spy = { limit: async ({ key }: { key: string }) => { keys.push(key); return { success: false }; } };
+      const { response } = await runWith({ RATE_LIMIT_PUBLIC: allow, RATE_LIMIT_ACCOUNT: spy }, await good());
+      expect(response.status).toBe(429);
+      expect(keys).toEqual(['user-123']);
+      expect(JSON.stringify([...response.headers]) + (await response.text())).not.toContain('user-123');
+    });
+
+    it('keeps 401 and 503 when limits allow, and passes with no bindings', async () => {
+      expect((await runWith({ RATE_LIMIT_PUBLIC: allow, RATE_LIMIT_ACCOUNT: allow }, {})).response.status).toBe(401);
+      expect((await runWith({}, await good())).response.status).toBe(200);
+      const original = globalThis.fetch;
+      const none = await worker.fetch(new Request('https://example.test/v1/me'), { API_VERSION: 't', RATE_LIMIT_PUBLIC: allow } as never, ctx);
+      globalThis.fetch = original;
+      expect(none.status).toBe(503);
+    });
+
+    it('does not use the account limit when the token is bad', async () => {
+      const { response } = await runWith({ RATE_LIMIT_ACCOUNT: deny }, { headers: { Authorization: 'Bearer junk' } });
+      expect(response.status).toBe(401);
+    });
+  });
+
   it('answers 200 with only signedIn for a valid token', async () => {
     const response = await run('/v1/me', { headers: { Authorization: `Bearer ${await token(es, { ...goodClaims(), exp: Date.now() / 1000 + 600 })}` } });
     expect(response.status).toBe(200);
