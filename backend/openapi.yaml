@@ -111,11 +111,12 @@
         "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "200": {
-            "description": "Saved activity IDs",
+            "description": "Every saved spot of the account, including removed markers (tombstones)",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedList" } } }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "501": { "$ref": "#/components/responses/NotImplemented" }
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
         }
       }
     },
@@ -125,22 +126,29 @@
       ],
       "put": {
         "operationId": "saveActivity",
-        "summary": "Save an activity",
+        "summary": "Save an activity. A change older than the stored one is ignored and the stored item comes back.",
         "security": [{ "supabaseAccessToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedChange" } } } },
         "responses": {
-          "204": { "description": "Saved" },
+          "200": { "description": "The stored item", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedItem" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "501": { "$ref": "#/components/responses/NotImplemented" }
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
         }
       },
       "delete": {
         "operationId": "unsaveActivity",
-        "summary": "Remove a saved activity",
+        "summary": "Remove a saved activity. Keeps a removed marker (tombstone). changedAt goes in the JSON body or the changedAt query parameter.",
         "security": [{ "supabaseAccessToken": [] }],
+        "parameters": [{ "name": "changedAt", "in": "query", "required": false, "schema": { "type": "string", "format": "date-time" } }],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "changedAt": { "type": "string", "format": "date-time" } } } } } },
         "responses": {
-          "204": { "description": "Removed" },
+          "200": { "description": "The stored item", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedItem" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "501": { "$ref": "#/components/responses/NotImplemented" }
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
         }
       }
     },
@@ -206,6 +214,8 @@
       "NotFound": { "description": "Unknown ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "Unavailable": { "description": "All providers unavailable; retry after the Retry-After header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "TooManyRequests": { "description": "Too many requests from one address; retry after the Retry-After header (seconds)", "headers": { "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "BadGateway": { "description": "The account database failed; try again shortly", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "SyncNotConfigured": { "description": "Saving to the account is not set up (code sync_not_configured), or sign-in checks are not set up (auth_not_configured)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "NotImplemented": { "description": "Route is part of v1 but its job has not landed yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "UpdateRequired": { "description": "The installed app build is below the minimum", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateRequired" } } } }
     },
@@ -220,7 +230,7 @@
             "required": ["code", "message"],
             "additionalProperties": false,
             "properties": {
-              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "auth_not_configured", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required", "rate_limited"] },
+              "code": { "type": "string", "enum": ["bad_request", "unauthorized", "auth_not_configured", "sync_not_configured", "not_found", "method_not_allowed", "not_implemented", "internal", "update_required", "rate_limited"] },
               "message": { "type": "string" }
             }
           }
@@ -379,12 +389,31 @@
           "city": { "type": ["string", "null"] }
         }
       },
-      "SavedList": {
+      "SavedItem": {
         "type": "object",
-        "required": ["ids"],
+        "required": ["id", "snapshot", "removed", "changedAt"],
         "additionalProperties": false,
         "properties": {
-          "ids": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "snapshot": { "type": ["object", "null"] },
+          "removed": { "type": "boolean" },
+          "changedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SavedList": {
+        "type": "object",
+        "required": ["items"],
+        "additionalProperties": false,
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/SavedItem" } }
+        }
+      },
+      "SavedChange": {
+        "type": "object",
+        "required": ["snapshot", "changedAt"],
+        "properties": {
+          "snapshot": { "type": "object" },
+          "changedAt": { "type": "string", "format": "date-time" }
         }
       },
       "Preferences": {

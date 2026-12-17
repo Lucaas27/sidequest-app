@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import wrangler from '../wrangler.toml?raw';
 import workflow from '../../.github/workflows/deploy-backend.yml?raw';
-import { PLACEHOLDERS, PROVIDER_SECRETS, render, renderSupabase, supabaseUrl, validate } from '../scripts/deploy-config';
+import { PLACEHOLDERS, PROVIDER_SECRETS, render, renderPublishableKey, renderSupabase, supabasePublishableKey, supabaseUrl, validate } from '../scripts/deploy-config';
 
 const ID_A = 'a'.repeat(32);
 const ID_B = 'b'.repeat(32);
@@ -92,6 +92,20 @@ describe('Supabase address in the deploy config', () => {
 
   it('accepts a plain https address and drops a trailing slash', () => {
     expect(supabaseUrl('staging', { SUPABASE_URL_STAGING: 'https://abc.supabase.co/' }).url).toBe('https://abc.supabase.co');
+  });
+
+  it('fills only the publishable key of the environment being deployed, and refuses secret keys', () => {
+    const out = renderPublishableKey(wrangler, 'staging', 'sb_publishable_abc');
+    expect(out.slice(out.indexOf('[env.staging]'), out.indexOf('[env.production.triggers]'))).toContain('SUPABASE_PUBLISHABLE_KEY = "sb_publishable_abc"');
+    expect(out.slice(out.indexOf('[env.production]'))).toContain('SUPABASE_PUBLISHABLE_KEY = ""');
+    expect(wrangler).not.toMatch(/SUPABASE_PUBLISHABLE_KEY = "[^"]/);
+    const bad = supabasePublishableKey('staging', { SUPABASE_PUBLISHABLE_KEY_STAGING: 'sb_secret_xyz' });
+    expect(bad.key).toBeNull();
+    expect(bad.warning).not.toContain('xyz');
+    expect(supabasePublishableKey('production', {}).key).toBeNull();
+    expect(supabasePublishableKey('staging', { SUPABASE_PUBLISHABLE_KEY_STAGING: 'sb_publishable_abc' }).key).toBe('sb_publishable_abc');
+    expect(workflow).toContain('vars.SUPABASE_PUBLISHABLE_KEY_STAGING');
+    expect(workflow).toContain('vars.SUPABASE_PUBLISHABLE_KEY_PRODUCTION');
   });
 
   it('passes the repository variables from the workflow', () => {
