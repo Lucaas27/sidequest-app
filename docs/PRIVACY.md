@@ -20,6 +20,7 @@ Sidequest is run by an individual. Under UK GDPR that person is the "controller"
 - If you sign in with your email, your saved spots and settings are also kept in our database so they follow you.
 - We do not run adverts, analytics or tracking. We do not sell your data.
 - You can delete your data from the Profile screen (see "How to delete your data").
+- If you choose to email us feedback, you write it in your own mail app. The app sends nothing and adds no device or account details.
 
 ## What we collect, why, and on what basis
 
@@ -38,6 +39,7 @@ The "lawful basis" is the reason UK GDPR gives us for using the data. "Contract"
 | Request records | One line per request to our server: method, a fixed route name, status, how long it took, whether it was rate limited, and whether each provider answered. No address, query, token, account id or position | To find faults and keep the service running | Legitimate interests | Cloudflare | Cloudflare's log retention, see below |
 | Rate limiting | Cloudflare counts requests per network address (and per account id when signed in) to stop abuse. The count is not stored by us | To keep the service available to everyone | Legitimate interests | Cloudflare | Short-lived counter |
 | Opening a booking site | When you tap a booking button, your browser opens the host's own site | To let you book | Contract | The host's site, under its own privacy policy. We send nothing about you | Not applicable |
+| Feedback email | If you choose Feedback in Profile, your own mail app opens a draft to us. What you write and send is your email: your address and your message. The app sends nothing itself and adds no device, location or account details to the draft | To read your feedback, answer you and improve the app | Consent (you choose to write to us) | Us, through your mail provider and ours | Our mailbox, until you ask us to delete it or we no longer need it |
 | Map pictures | The map asks OpenFreeMap for map tiles for the area you view. Your network address and the tile areas are visible to it | To draw the map | Contract | OpenFreeMap | Not by us. See their policy |
 
 We do not send your email, account id or saved spots to the activity providers.
@@ -67,6 +69,15 @@ Every search goes to our server first. Our server then asks the providers below.
 
 Provider keys are kept on our server and are never in the app.
 
+## Feedback by email
+
+The Profile screen has a Feedback row. It is shown only when the app build has a feedback address.
+
+- Tapping it opens a draft email in your own mail app. The draft has a fixed subject and a few questions for you to answer.
+- The app sends nothing itself. It adds no device, location or account details. You can edit or delete anything in the draft, or close it without sending.
+- If you send it, we see your email address and your message. We keep them only to answer you and to improve the app, and we delete them if you ask.
+- Your mail app and mail provider handle the email under their own terms.
+
 ## Where data is held and who processes it
 
 These companies process data for us ("processors"):
@@ -81,6 +92,7 @@ Geoapify, Viator, Ticketmaster and Skiddle receive search data as described abov
 - **Account data** (email, account id, saved spots, preferences): until you delete your account.
 - **Device data**: until you uninstall the app or use "Delete my data".
 - **Server cache**: search results are cached by area (about 5 km cells), dates, filters and search words, not by person. They expire after 1 hour (Ticketmaster, Skiddle) or 6 hours (Viator, Geoapify) and are kept a short extra time to cover provider outages. Detail pages are cached the same way.
+- **Feedback emails**: kept in our mailbox only to answer you and improve the app, and deleted when you ask.
 - **Request records**: kept by Cloudflare under its log retention for our plan. **OWNER: confirm the number of days in the Cloudflare dashboard and write it here.**
 - **Rate limit counters**: seconds to minutes.
 
@@ -139,4 +151,5 @@ For reviewers:
 - Synced data: `lib/core/api/sync_client.dart`, `backend/src/sync.ts`, `supabase/migrations/` (`saved_spots`, `user_preferences`), `lib/features/profile/application/synced_preferences.dart`.
 - Data kept on the phone: the storage keys listed above, in `lib/features/discovery/application/`, `lib/features/profile/application/` and `lib/features/location/`.
 - Map tiles: `mapStyleUrl` in `lib/features/map/presentation/map_surface.dart`.
+- Feedback email: `AppConfig.feedbackUri` in `lib/core/config/app_config.dart` builds a `mailto:` address only from the `FEEDBACK_EMAIL` build setting. The subject and prompts are in `lib/core/wording/feedback_wording.dart` and hold no device or account details. `lib/features/profile/presentation/feedback_row.dart` opens it through `HostSiteLauncher`, so the app sends nothing itself.
 - Booking links: `lib/features/discovery/presentation/host_site_launcher.dart`.
