@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/market/market_format.dart';
 import '../../../core/theme/app_radii.dart';
+import '../../../core/wording/connection_wording.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/domain/activity.dart';
 import '../../activities/data/api_activity_repository.dart';
@@ -53,6 +54,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   bool _loading = false;
   bool _error = false;
   bool _offline = false;
+  DateTime? _cachedAt;
   bool _unverified = false;
 
   SavedController get _saved =>
@@ -110,9 +112,17 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     }
     if (!mounted) return;
     _loading = false;
-    _offline = repository is ApiActivityRepository && repository.offline;
-    if (fresh == null) {
+    final offline = repository is ApiActivityRepository && repository.offline;
+    _offline = offline;
+    _cachedAt = offline ? repository.cachedAt : null;
+    // An answer from the phone's own copy says nothing about the host, so it
+    // never marks the activity removed.
+    if (fresh == null && !offline) {
       setState(() => _noLongerListed = true);
+      return;
+    }
+    if (fresh == null) {
+      setState(() {});
       return;
     }
     _saved.refresh(fresh);
@@ -146,7 +156,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     }
     if (!opened) {
       messenger.showSnackBar(
-        const SnackBar(content: Text("Couldn't open the host site")),
+        const SnackBar(
+          content: Text(ConnectionWording.hostSiteNeedsConnection),
+        ),
       );
     }
   }
@@ -226,6 +238,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                             failed: _error,
                             unverified: _unverified,
                             offline: _offline,
+                            cachedAt: _cachedAt,
                             host: _hostLabel(activity),
                             onRetry: _refresh,
                             onRemove: _saved.isSaved(activity.id)
@@ -270,6 +283,7 @@ class _StatusNote extends StatelessWidget {
     required this.failed,
     required this.unverified,
     required this.offline,
+    required this.cachedAt,
     required this.host,
     required this.onRetry,
     required this.onRemove,
@@ -279,6 +293,7 @@ class _StatusNote extends StatelessWidget {
   final bool failed;
   final bool unverified;
   final bool offline;
+  final DateTime? cachedAt;
   final String host;
   final VoidCallback onRetry;
   final VoidCallback? onRemove;
@@ -295,11 +310,13 @@ class _StatusNote extends StatelessWidget {
       text = 'The host no longer returns this activity, so it may have been removed.';
       icon = LucideIcons.circleAlert;
     } else if (failed) {
-      text = "Couldn't check for the latest details. Showing what we had.";
+      text =
+          "Couldn't check for the latest details. "
+          '${ConnectionWording.savedEarlier(context, null)}';
     } else if (unverified) {
       text = 'Check availability on $host';
     } else if (offline) {
-      text = 'Offline: showing saved result';
+      text = ConnectionWording.savedEarlier(context, cachedAt);
     } else {
       return const SizedBox.shrink();
     }
@@ -332,7 +349,7 @@ class _StatusNote extends StatelessWidget {
               ),
             ),
           ),
-          if (failed && !removed)
+          if ((failed || offline) && !removed)
             TextButton(onPressed: onRetry, child: const Text('Try again')),
           if (removed && onRemove != null)
             TextButton(
