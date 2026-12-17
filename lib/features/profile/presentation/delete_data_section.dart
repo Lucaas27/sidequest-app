@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/auth_service.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/wording/connection_wording.dart';
 import '../application/delete_my_data.dart';
 
 /// The "Delete my data" action under the Account card. Always shown. It asks
@@ -71,6 +72,7 @@ class _DeleteDataSectionState extends State<DeleteDataSection> {
           'Please try again later.',
     DeleteDataOutcome.signedOut =>
       'You were signed out, so nothing was removed. Sign in and try again.',
+    DeleteDataOutcome.offline => ConnectionWording.deleteNeedsConnection,
     DeleteDataOutcome.failed =>
       'Something went wrong, so nothing was removed. Please try again.',
   };

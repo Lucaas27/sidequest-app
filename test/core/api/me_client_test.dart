@@ -186,10 +186,10 @@ void main() {
       }
     });
 
-    test('other answers and network errors are failed, never thrown', () async {
+    test('server errors are failed, a missing connection is offline', () async {
       expect((await run([500])).$1, DeleteResult.failed);
       expect((await run([502])).$1, DeleteResult.failed);
-      expect((await run([], throws: true)).$1, DeleteResult.failed);
+      expect((await run([], throws: true)).$1, DeleteResult.offline);
     });
   });
 }

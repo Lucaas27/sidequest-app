@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/wording/connection_wording.dart';
 
 /// Seconds before "Resend code" appears.
 const int resendDelaySeconds = 60;
@@ -23,9 +24,7 @@ String authErrorMessage(AuthResult result, {required bool codeStep}) =>
       AuthResult.tooManyRequests =>
         'Too many tries. Wait a few minutes and '
             'try again.',
-      AuthResult.offline =>
-        'No connection. Check your internet and try '
-            'again.',
+      AuthResult.offline => ConnectionWording.noConnection,
     };
 
 /// Opens the two-step sign-in sheet: email, then the 6-digit code.

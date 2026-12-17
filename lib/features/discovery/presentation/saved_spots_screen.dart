@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/auth_service.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/wording/connection_wording.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../application/saved_controller.dart';
 import '../../profile/application/recently_viewed_controller.dart';
@@ -18,6 +19,7 @@ class SavedSpotsScreen extends StatelessWidget {
     this.recent,
     this.onBrowse,
     this.authService = const DisabledAuthService(),
+    this.syncs = false,
     super.key,
   });
 
@@ -32,6 +34,10 @@ class SavedSpotsScreen extends StatelessWidget {
 
   /// Decides whether the empty state offers Sign in (available and signed out).
   final AuthService authService;
+
+  /// True when this build sends saved spots to an account. Only then does
+  /// the tab say that changes are waiting.
+  final bool syncs;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +76,30 @@ class SavedSpotsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (syncs && saved.hasPending)
+              StreamBuilder<AuthState>(
+                stream: authService.authState,
+                builder: (context, snapshot) {
+                  if (snapshot.data is! SignedIn) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageMargin,
+                      0,
+                      AppSpacing.pageMargin,
+                      AppSpacing.x2,
+                    ),
+                    child: Text(
+                      ConnectionWording.waitingToSync,
+                      key: const Key('savedSyncWaiting'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  );
+                },
+              ),
             if (items.isEmpty)
               _EmptyState(onBrowse: onBrowse, authService: authService)
             else
