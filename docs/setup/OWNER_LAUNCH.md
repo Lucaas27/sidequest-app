@@ -27,13 +27,13 @@ It links to the detailed guides and does not repeat them. Open the guide for the
 
 ## 2. Run the two SQL files
 
-- **Where:** the Supabase dashboard, SQL Editor. Run each file in `supabase/migrations/` once, oldest name first. See "Turn on sync", step 1, in [`SUPABASE.md`](SUPABASE.md#turn-on-sync).
+- **Where:** the Supabase dashboard, SQL Editor. Run each file in `supabase/migrations/` once, oldest name first: `20261217000001_saved_spots_and_preferences.sql`, then `20261217000002_delete_my_account.sql`. If a new file is added later, run only the new one. See "Turn on sync", step 1, in [`SUPABASE.md`](SUPABASE.md#turn-on-sync).
 - **Worked when:** the Table Editor shows **RLS enabled** on both `saved_spots` and `user_preferences`.
 - **Until then:** saved spots and preferences stay on the phone only, and Delete my data cannot remove an account.
 
 ## 3. Set the four Supabase variables and build values, deploy Worker before app
 
-- **Where:** GitHub repository settings, Actions variables, then your ignored `config/staging.json` and `config/production.json`. See "Turn on sync", steps 3 to 5, in [`SUPABASE.md`](SUPABASE.md#turn-on-sync). The four variables are the Supabase address and the publishable key, each for staging and production. [`RELEASE.md`](../RELEASE.md) lists the build values.
+- **Where:** GitHub repository settings, Actions variables, then your ignored `config/staging.json` and `config/production.json`. See "Turn on sync", steps 3 to 5, in [`SUPABASE.md`](SUPABASE.md#turn-on-sync). The four variables are `SUPABASE_URL_STAGING`, `SUPABASE_URL_PRODUCTION`, `SUPABASE_PUBLISHABLE_KEY_STAGING` and `SUPABASE_PUBLISHABLE_KEY_PRODUCTION`. The build values in the config files are `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. [`RELEASE.md`](../RELEASE.md) lists the build values.
 - **Worked when:** the Worker is deployed first and the manual sign-in check in [`SUPABASE.md`](SUPABASE.md#manual-sign-in-check) prints `HTTP status: 200`. Only then install the new app.
 - **Until then:** the Worker answers `503 sync_not_configured`, and the app hides sign-in or stays local.
 
