@@ -42,6 +42,32 @@ In-app account deletion (#110) is built, so email sign-in can ship once the owne
 
 All issue states above are unverified. Phases are planned one after another: do not start Supabase code before the setup guide exists.
 
+## Live staging walk-through (2026-12-17)
+
+Commit tested: `744889a`.
+
+**Staging data: not reached, so nothing was seen on it.** The staging API sits behind Cloudflare Access (the preview address answers with a redirect to the sign-in page), and the docs do not give a full direct staging address. The `--api-url` option of the phone check was not run, and no address was guessed.
+
+**What was walked instead.** Every screen of the phone check, at 375x667 and 390x844, in a release web build in headless Chromium. All passed with no page errors or blank pages. Data used:
+
+| Screens | Data |
+|---|---|
+| Explore, Filters, Detail, Mood Quiz, Saved (with and without spots), Profile, Delete my data | Built-in sample data |
+| Explore empty, Explore error, Explore slow, No results, Filters empty | Local test server answering empty, error and slow lists |
+| Sign-in sheet, code step, wrong code, too many tries, bad email, waiting | Local test server with fake sign-in settings (`--accounts`); no real email or code |
+| Map | Page and controls only. The map library and tiles do not load in this check, so no streets were seen |
+
+No new layout problem was found, so nothing was changed in the app.
+
+**Not checked yet:**
+
+- Any screen on real staging data (needs a machine that can pass Access, or the staging address).
+- Real iPhone Safari rendering, touch feel, safe areas and fonts.
+- Real sign-in with an email and a code.
+- Saved spot and preference sync, and "Delete my data" against a real account.
+- The map with real streets.
+- The steps in the [owner checklist](setup/OWNER_LAUNCH.md) that switch these on.
+
 ## Left out on purpose
 
 - #68: a tracker, not a piece of work.
