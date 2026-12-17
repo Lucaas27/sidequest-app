@@ -1,6 +1,6 @@
 // Phone-size screenshots of the real release web app. One command, from the repo:
 //   node scripts/perf/phone_check.mjs [screen ...] [--out dir] [--prefix text] [--items file.json]
-//        [--mode normal|empty|error|slow] [--accounts] [--api-url https://...] [--privacy-url https://...]
+//        [--mode normal|empty|error|slow|offline] [--accounts] [--api-url https://...] [--privacy-url https://...]
 //
 // Builds the release web app (again only when its sources changed), serves it
 // with sample data from fixture.mjs, opens each screen in headless Chromium at
@@ -13,7 +13,7 @@
 // The word "scroll" instead of a label moves the page down by 400 px.
 // --items replaces the sample activities with a JSON list in the API's shape.
 // --mode makes the fixture answer the activity list that way for every screen
-// (empty, error, slow); without it each screen uses its own mode.
+// (empty, error, slow, offline); without it each screen uses its own mode.
 // --accounts builds with fake Supabase settings made at run time, so Profile
 // shows the sign-in button. --api-url builds against a real https address and
 // skips the fixture's data. Setup and limits: docs/WEB_STARTUP.md.
@@ -34,7 +34,7 @@ const { values: opt, positionals } = parseArgs({
     mode: { type: 'string' }, accounts: { type: 'boolean', default: false }, 'api-url': { type: 'string' },
   },
 });
-const modes = ['normal', 'empty', 'error', 'slow'];
+const modes = ['normal', 'empty', 'error', 'slow', 'offline'];
 if (opt.mode && !modes.includes(opt.mode)) { console.error(`--mode must be one of ${modes.join(', ')}.`); process.exit(2); }
 // A real API address: https only, no user info, no path (the app's own rule).
 let apiUrl = null;
@@ -54,7 +54,7 @@ const first = liveApi ? undefined : items[0]?.title;
 // `mode` is how the fixture answers the list for that screen (default normal).
 // `accounts` marks a screen that needs --accounts. In slow mode the page does
 // not wait for the list: the picture shows the wait.
-const readyText = { empty: 'No activities available right now', error: 'Nothing loaded yet' };
+const readyText = { empty: 'No activities available right now', error: 'Nothing loaded yet', offline: 'Nothing loaded yet' };
 const screens = {
   welcome: { fresh: true, taps: [], see: 'Get started' },
   location: { bare: true, taps: [], see: 'Use my location' },
@@ -79,6 +79,12 @@ const screens = {
   'signin-busy': { taps: ['Profile', 'Sign in or create account', 'type:busy@example.com', 'Continue'], see: 'Too many tries', accounts: true },
   'signin-bad': { taps: ['Profile', 'Sign in or create account', 'type:bad@example.com', 'Continue'], see: 'does not look right', accounts: true },
   'signin-wait': { taps: ['Profile', 'Sign in or create account', 'type:slow@example.com', 'Continue'], see: 'Sending code', accounts: true },
+  // Two steps: load normally and do `taps`, then switch the fixture to offline,
+  // reload the page and do `then.taps`. The phone's stored copy is what shows.
+  'explore-offline': { taps: [], then: { taps: [], see: 'Showing results' } },
+  'saved-offline': { taps: [first && `Save ${first}`], then: { taps: ['Saved', first], see: 'Saved earlier' } },
+  // First visit with no connection and nothing stored: the same page as explore-error.
+  'explore-nocache': { mode: 'offline', taps: [], see: 'Retry' },
   'saved-empty': { taps: ['Saved'], see: 'No saved spots yet' },
   'no-results': { mode: 'empty', taps: ['Filters', 'Tonight', 'Show spots'], see: 'No spots match these filters' },
   'filters-empty': { mode: 'empty', taps: ['Filters'], see: 'Max distance' },
@@ -210,7 +216,7 @@ for (const [width, height] of sizes) {
     // Expected and left out: the photo server's missing photo and lack of CORS
     // (as in smoke_release.mjs), and the outside addresses blocked above.
     // In error mode the browser also logs the fixture's 500 answer.
-    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED') || (mode === 'error' && text.includes('status of 500')) || (screen.accounts && /status of (400|429)/.test(text));
+    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED') || (mode === 'error' && text.includes('status of 500')) || (mode === 'offline' && text.includes('net::ERR_')) || (screen.accounts && /status of (400|429)/.test(text));
     page.on('pageerror', (error) => {
       if (noStreets && /^(Error)?$/.test(error.message) && mapErrors++ === 0) return;
       problems.push(`page error: ${error.message || error.stack}`);
@@ -227,7 +233,16 @@ for (const [width, height] of sizes) {
       }
       if (!screen.fresh && !screen.bare && !(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
       for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('key:') ? page.keyboard.press(label.slice(4)) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
-      if (screen.see) await waitFor(page, screen.see);
+      if (screen.see && !screen.then) await waitFor(page, screen.see);
+      if (screen.then) {
+        await waitFor(page, screen.see ?? first ?? 'Filters');
+        mode = 'offline'; // from here every list and detail request is dropped
+        await page.reload();
+        await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60000 });
+        await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+        for (const label of screen.then.taps) { await page.waitForTimeout(500); await tap(page, label); }
+        await waitFor(page, screen.then.see);
+      }
     } catch (error) { problems.push(error.message.split('\n')[0]); }
     await page.waitForTimeout(1500); // let animations and photos finish
     const png = await page.screenshot({ path: file });

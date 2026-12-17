@@ -93,6 +93,22 @@ Small things seen, left as they are: the feed says "0 spots" above the empty-lis
 - Welcome and location pages on an actual first install (this check sets the browser's stored flags directly).
 - Starting with no network on a real phone. The error page was shown by a test server, not by a phone with no signal.
 
+## Offline and slow network at phone size (2026-12-17)
+
+The phone check has three new screens, at 375x667 and 390x844 (6 pictures, all passed with no page errors or blank pages). Every picture was looked at and no layout problem needed a fix, so the app was not changed.
+
+| Screen | What it shows |
+|---|---|
+| `explore-offline` | Results stored earlier, with the 'may be out of date' note, Try again and the stored count |
+| `saved-offline` | A saved spot opened with no connection, with its 'Saved earlier' note and the booking button |
+| `explore-nocache` | First visit with no connection: 'Nothing loaded yet' and Retry (same page as `explore-error`) |
+
+Seen only in headless Chromium, with a test server that closes the connection. Data: built-in sample data.
+
+**Needs a real iPhone:** a real loss of signal (airplane mode, a lift, a tunnel), how the app behaves when the network returns, and iPhone Safari's rendering, touch feel, safe areas and fonts.
+
+Small thing seen, left as it is: on the saved spot page the note reads "Couldn't check for the latest details. Saved earlier. Details may be out of date." Two sentences say nearly the same thing.
+
 ## Left out on purpose
 
 - #68: a tracker, not a piece of work.
