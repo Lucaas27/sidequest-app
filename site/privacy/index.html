@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidequest privacy policy</title>
+<meta name="description" content="How Sidequest uses your data.">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c1b1f;background:#fff}
+main{max-width:46rem;margin:0 auto;padding:1rem 1rem 3rem;overflow-wrap:anywhere}
+h1{font-size:1.6rem;line-height:1.25}
+h2{font-size:1.25rem;line-height:1.3;margin-top:2rem}
+a{color:#0b57d0}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:#f0f0f3;padding:.1em .3em;border-radius:4px}
+ul{padding-left:1.25rem}
+li{margin:.3rem 0}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:38rem;font-size:.9rem}
+th,td{border:1px solid #cfcfd6;padding:.5rem;text-align:left;vertical-align:top}
+th{background:#f0f0f3}
+@media (max-width:40rem){
+ table,thead,tbody,tr,th,td{display:block;min-width:0}
+ thead{position:absolute;left:-9999px}
+ tr{border:1px solid #cfcfd6;border-radius:8px;margin:0 0 1rem;padding:.25rem}
+ td{border:0;padding:.3rem .5rem}
+ td::before{content:attr(data-label);display:block;font-weight:600;font-size:.8rem;color:#55555e}
+}
+@media (prefers-color-scheme:dark){
+ body{color:#e6e1e5;background:#141316}
+ a{color:#a8c7fa}
+ code,th{background:#2a292e}
+ th,td,tr{border-color:#48474d}
+ td::before{color:#b0afb8}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Sidequest privacy policy</h1>
+<p><strong>Effective date:</strong> 2026-12-17</p>
+<p><strong>Last updated:</strong> 2026-12-17</p>
+<p>This is the source of truth for privacy. Anything the app or the website says about privacy must match this page. When data collection changes, change this page in the same pull request. It must also update <code>docs/APP_STORE_PRIVACY.md</code>, once that page exists.</p>
+<p>Status: <strong>draft for the owner to complete and approve.</strong> The lines marked <strong>OWNER</strong> below need the owner's own details. Do not publish this page until they are filled in.</p>
+<h2>Who is responsible</h2>
+<p>Sidequest is run by an individual. Under UK GDPR that person is the "controller", the one who decides why and how your data is used.</p>
+<ul>
+<li><strong>Controller and contact: OWNER, fill in before publishing.</strong> Name (or trading name), and an email address for privacy requests.</li>
+</ul>
+<h2>The short version</h2>
+<ul>
+<li>Sidequest finds activities near you. To do that it sends the area you are in, rounded to about 100 metres, to our server. Our server asks activity providers for results.</li>
+<li>You can use the app without an account. Without one, your saved spots and settings stay on your phone.</li>
+<li>If you sign in with your email, your saved spots and settings are also kept in our database so they follow you.</li>
+<li>We do not run adverts, analytics or tracking. We do not sell your data.</li>
+<li>You can delete your data from the Profile screen (see "How to delete your data").</li>
+</ul>
+<h2>What we collect, why, and on what basis</h2>
+<p>The "lawful basis" is the reason UK GDPR gives us for using the data. "Contract" means we need it to give you the service you asked for. "Legitimate interests" means a reasonable use that has a small effect on you and that we need to keep the service safe and working.</p>
+<div class="table"><table>
+<thead><tr><th>Data</th><th>What it is</th><th>Why</th><th>Lawful basis</th><th>Who receives it</th><th>Where it is kept</th></tr></thead><tbody>
+<tr><td data-label="Data">Location for searches</td><td data-label="What it is">Your phone's position (only if you allow location) or the city you picked. The app rounds it to 3 decimal places (about 110 m) before sending. Without permission or a picked city, the app uses central London</td><td data-label="Why">To find activities near you and sort them by distance</td><td data-label="Lawful basis">Consent for the phone's location (you can say no, and the OS permission can be withdrawn at any time). Contract for a city you pick</td><td data-label="Who receives it">Our server (Cloudflare), then the providers listed below</td><td data-label="Where it is kept">Not stored by us beyond the short cache described below. Your phone keeps the picked city</td></tr>
+<tr><td data-label="Data">Place name lookup</td><td data-label="What it is">The same rounded position, sent to turn it into a town or area name for the screen</td><td data-label="Why">To show "near ..." wording</td><td data-label="Lawful basis">Same as above</td><td data-label="Who receives it">Our server, then Geoapify</td><td data-label="Where it is kept">Not stored</td></tr>
+<tr><td data-label="Data">Search words</td><td data-label="What it is">Text you type in search</td><td data-label="Why">To filter results</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Our server. Ticketmaster and Skiddle also receive the text. Viator and Geoapify results are filtered by it on our server</td><td data-label="Where it is kept">Part of a cache key for up to 6 hours</td></tr>
+<tr><td data-label="Data">Filters</td><td data-label="What it is">Time window, mood, budget, distance</td><td data-label="Why">To filter results</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Our server, then the providers (not every provider takes every filter)</td><td data-label="Where it is kept">Same cache</td></tr>
+<tr><td data-label="Data">Email address</td><td data-label="What it is">The address you type to sign in</td><td data-label="Why">To send you a sign-in code and recognise your account</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Supabase (sign-in service) and its email sender</td><td data-label="Where it is kept">Supabase, until you delete your account</td></tr>
+<tr><td data-label="Data">Account id</td><td data-label="What it is">A random id Supabase gives your account. Your sign-in token is checked by our server on each account request</td><td data-label="Why">To keep one person's data apart from another's</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Supabase. Our server sees it only to apply rate limits and does not log it</td><td data-label="Where it is kept">Supabase</td></tr>
+<tr><td data-label="Data">Saved spots</td><td data-label="What it is">The activities you saved, a copy of their details at the time, when you changed them, and removals</td><td data-label="Why">To show your saved list on every phone you sign in on</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Our server passes it to Supabase</td><td data-label="Where it is kept">Phone, and Supabase when signed in</td></tr>
+<tr><td data-label="Data">Preferences</td><td data-label="What it is">Location on or off, favourite moods, default budget and distance, and when you changed them</td><td data-label="Why">The same</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">Our server passes it to Supabase</td><td data-label="Where it is kept">Phone, and Supabase when signed in</td></tr>
+<tr><td data-label="Data">Request records</td><td data-label="What it is">One line per request to our server: method, a fixed route name, status, how long it took, whether it was rate limited, and whether each provider answered. No address, query, token, account id or position</td><td data-label="Why">To find faults and keep the service running</td><td data-label="Lawful basis">Legitimate interests</td><td data-label="Who receives it">Cloudflare</td><td data-label="Where it is kept">Cloudflare's log retention, see below</td></tr>
+<tr><td data-label="Data">Rate limiting</td><td data-label="What it is">Cloudflare counts requests per network address (and per account id when signed in) to stop abuse. The count is not stored by us</td><td data-label="Why">To keep the service available to everyone</td><td data-label="Lawful basis">Legitimate interests</td><td data-label="Who receives it">Cloudflare</td><td data-label="Where it is kept">Short-lived counter</td></tr>
+<tr><td data-label="Data">Opening a booking site</td><td data-label="What it is">When you tap a booking button, your browser opens the host's own site</td><td data-label="Why">To let you book</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">The host's site, under its own privacy policy. We send nothing about you</td><td data-label="Where it is kept">Not applicable</td></tr>
+<tr><td data-label="Data">Map pictures</td><td data-label="What it is">The map asks OpenFreeMap for map tiles for the area you view. Your network address and the tile areas are visible to it</td><td data-label="Why">To draw the map</td><td data-label="Lawful basis">Contract</td><td data-label="Who receives it">OpenFreeMap</td><td data-label="Where it is kept">Not by us. See their policy</td></tr>
+</tbody></table></div>
+<p>We do not send your email, account id or saved spots to the activity providers.</p>
+<h2>What stays on your phone only</h2>
+<p>These are kept on the device and are removed when you uninstall the app or use "Delete my data":</p>
+<ul>
+<li>Saved spots and the list of changes waiting to be sent (<code>saved.activities</code>, <code>saved.changes</code>).</li>
+<li>Recently viewed activities, the last 10 (<code>recent.activities</code>).</li>
+<li>Default moods, budget and distance (<code>profile.vibeDefaults</code>).</li>
+<li>The location setting and the city you picked (<code>profile.locationServices</code>, <code>location.selectedCity</code>).</li>
+<li>A flag that says changes are waiting to sync (<code>profile.sync.pending</code>).</li>
+<li>A copy of recent activity results so the app opens fast and works offline.</li>
+<li>If you sign in, the sign-in session kept by the Supabase library.</li>
+</ul>
+<h2>Who receives search data</h2>
+<p>Every search goes to our server first. Our server then asks the providers below. They see our server's address, not yours.</p>
+<div class="table"><table>
+<thead><tr><th>Provider</th><th>What it receives</th><th>Used for</th></tr></thead><tbody>
+<tr><td data-label="Provider">Geoapify</td><td data-label="What it receives">The rounded position and search radius and the mood categories. The rounded position again for name lookups. Place ids for place details</td><td data-label="Used for">Places and place names</td></tr>
+<tr><td data-label="Provider">Viator</td><td data-label="What it receives">The nearest destination to your position (chosen on our server, so Viator gets a destination, not your position), dates, mood tags and your top price</td><td data-label="Used for">Experiences</td></tr>
+<tr><td data-label="Provider">Ticketmaster</td><td data-label="What it receives">Your rounded position written as a short location code, the radius, dates, mood types and search text</td><td data-label="Used for">Events</td></tr>
+<tr><td data-label="Provider">Skiddle</td><td data-label="What it receives">The rounded position, radius, dates and search text</td><td data-label="Used for">UK events</td></tr>
+</tbody></table></div>
+<p>Provider keys are kept on our server and are never in the app.</p>
+<h2>Where data is held and who processes it</h2>
+<p>These companies process data for us ("processors"):</p>
+<ul>
+<li><strong>Cloudflare</strong>: runs our server, its short cache and its rate limits, and keeps request records. Cloudflare may process data outside the UK. <strong>OWNER: confirm region and add the transfer safeguard Cloudflare lists in its data processing terms.</strong></li>
+<li><strong>Supabase</strong>: sign-in and the database for saved spots and preferences. <strong>OWNER: state the region of the Supabase project here.</strong></li>
+</ul>
+<p>Geoapify, Viator, Ticketmaster and Skiddle receive search data as described above and handle it under their own policies. OpenFreeMap serves map tiles. Host booking sites are separate from us.</p>
+<h2>How long we keep it</h2>
+<ul>
+<li><strong>Account data</strong> (email, account id, saved spots, preferences): until you delete your account.</li>
+<li><strong>Device data</strong>: until you uninstall the app or use "Delete my data".</li>
+<li><strong>Server cache</strong>: search results are cached by area (about 5 km cells), dates, filters and search words, not by person. They expire after 1 hour (Ticketmaster, Skiddle) or 6 hours (Viator, Geoapify) and are kept a short extra time to cover provider outages. Detail pages are cached the same way.</li>
+<li><strong>Request records</strong>: kept by Cloudflare under its log retention for our plan. <strong>OWNER: confirm the number of days in the Cloudflare dashboard and write it here.</strong></li>
+<li><strong>Rate limit counters</strong>: seconds to minutes.</li>
+</ul>
+<h2>Your rights</h2>
+<p>Under UK GDPR you can ask us to:</p>
+<ul>
+<li>tell you what we hold and give you a copy;</li>
+<li>correct it;</li>
+<li>delete it;</li>
+<li>limit or object to how we use it;</li>
+<li>move it to another service (portability);</li>
+<li>stop at any time anything we do on the basis of your consent.</li>
+</ul>
+<p>You can use your phone's settings to turn off location at any time. To use a right, write to the contact above. We aim to answer within one month. We do not make decisions about you by computer that have legal or similar effects.</p>
+<h2>How to delete your data</h2>
+<p>This describes how it will work. It is not all built yet, and the app will say so until it is.</p>
+<ul>
+<li><strong>Profile, "Delete my data".</strong> When you are signed in, the app asks our server to delete your account. The server removes your saved spots, your preferences and your sign-in identity from Supabase. Only when the server confirms, the app clears everything it keeps on the phone and signs you out. If the server cannot do it, the app tells you and deletes nothing, so you can try again.</li>
+<li><strong>Signed out.</strong> The same action clears only what is on your phone.</li>
+<li><strong>Uninstall.</strong> Removes everything on the phone. It does not delete an account. Delete the account first if you want it gone.</li>
+<li><strong>By email.</strong> You can always write to the contact above.</li>
+</ul>
+<h2>Complaints</h2>
+<p>Tell us first and we will try to put it right. You can also complain to the Information Commissioner's Office (ICO), the UK data protection regulator:</p>
+<ul>
+<li>Website: <a href="https://ico.org.uk/make-a-complaint/">https://ico.org.uk/make-a-complaint/</a></li>
+<li>Telephone: 0303 123 1113</li>
+<li>Post: Information Commissioner's Office, Wycliffe House, Water Lane, Wilmslow, Cheshire, SK9 5AF</li>
+</ul>
+<h2>ICO data protection fee</h2>
+<p>UK controllers who process personal data must usually pay the ICO fee, unless an exemption applies. This depends on how Sidequest is run and the ICO's self-assessment at <a href="https://ico.org.uk/for-organisations/data-protection-fee/">https://ico.org.uk/for-organisations/data-protection-fee/</a>. <strong>OWNER decision, left open:</strong> run the ICO self-assessment and record here whether you are paying the fee or exempt, with the registration number if you pay. Until then this policy makes no claim either way.</p>
+<h2>Not built yet</h2>
+<p>These features do not exist today. The app does not collect any data for them. We will update this policy before either one ships.</p>
+<ul>
+<li><strong>Push alerts</strong> (weekend alerts). Proposal: <code>docs/proposals/WEEKEND_ALERTS_PUSH.md</code>. It would need a device token and your alert settings.</li>
+<li><strong>Crash reporting.</strong> Proposal: <code>docs/proposals/CRASH_REPORTING.md</code>. It would send crash details from your phone to a reporting service.</li>
+</ul>
+<h2>Changes to this policy</h2>
+<p>When this page changes, the "Last updated" date changes. Material changes will also be shown in the app.</p>
+<h2>Where each statement comes from in the code</h2>
+<p>For reviewers:</p>
+<ul>
+<li>Rounding to 3 decimals, default city London, search parameters: <code>lib/features/activities/data/api_activity_repository.dart</code>, <code>lib/features/location/location_service.dart</code>.</li>
+<li>What each provider receives: <code>backend/src/providers/geoapify.ts</code>, <code>viator.ts</code>, <code>ticketmaster.ts</code> (<code>geohash.ts</code>), <code>skiddle.ts</code>.</li>
+<li>Cache keys and lifetimes: <code>backend/src/activities.ts</code> (<code>keyFor</code>, <code>ACTIVITY_CONFIG</code>).</li>
+<li>Request records: <code>backend/src/log.ts</code> and <code>[observability]</code> in <code>backend/wrangler.toml</code>. Rate limits: <code>backend/src/ratelimit.ts</code>, <code>backend/src/index.ts</code>.</li>
+<li>Sign-in by email code: <code>lib/core/auth/supabase_auth_service.dart</code>.</li>
+<li>Synced data: <code>lib/core/api/sync_client.dart</code>, <code>backend/src/sync.ts</code>, <code>supabase/migrations/</code> (<code>saved_spots</code>, <code>user_preferences</code>), <code>lib/features/profile/application/synced_preferences.dart</code>.</li>
+<li>Data kept on the phone: the storage keys listed above, in <code>lib/features/discovery/application/</code>, <code>lib/features/profile/application/</code> and <code>lib/features/location/</code>.</li>
+<li>Map tiles: <code>mapStyleUrl</code> in <code>lib/features/map/presentation/map_surface.dart</code>.</li>
+<li>Booking links: <code>lib/features/discovery/presentation/host_site_launcher.dart</code>.</li>
+</ul>
+</main>
+</body>
+</html>

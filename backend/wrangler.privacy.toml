@@ -1,0 +1,13 @@
+# Public privacy page: an assets-only Worker that serves ../site (the page is
+# site/privacy/index.html). It has no code, KV, secrets or vars and no Access
+# rule, so anyone can open it. Deploy by hand, see docs/setup/PRIVACY_PAGE.md.
+#
+# No route is filled in on purpose. The owner picks the address and adds it as a
+# Workers Custom Domain in the Cloudflare dashboard, or adds a routes line here.
+# workers.dev and per-version preview URLs are off so there is no other address.
+name = "sidequest-privacy"
+compatibility_date = "2026-08-01"
+workers_dev = false
+preview_urls = false
+
+assets = { directory = "../site", html_handling = "auto-trailing-slash", not_found_handling = "404-page" }
