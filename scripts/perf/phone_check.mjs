@@ -200,7 +200,7 @@ for (const [width, height] of sizes) {
       return route.abort();
     });
     // Every screen but the welcome starts as a person who has already seen it.
-    if (!screen.fresh) await context.addInitScript(() => localStorage.setItem('flutter.onboarding.seen', 'true'));
+    if (!screen.fresh) await context.addInitScript(() => { localStorage.setItem('onboarding.seen', 'true'); localStorage.setItem('flutter.onboarding.seen', 'true'); });
     const page = await context.newPage();
     const problems = [];
     // Expected and left out: the photo server's missing photo and lack of CORS
