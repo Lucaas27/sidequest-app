@@ -34,6 +34,20 @@ sections marked historical in `PRODUCT.md` and `docs/` are not instructions.
 - A merge to `main` publishes the private web preview, and deploys the staging
   Worker when `backend/` changed. Production deploys only by hand.
 
+## Show visual changes in a release build
+
+A golden picture or a widget test is not enough for a change a person can see.
+Take screenshots of the real release web app at 375x667 and 390x844:
+
+```bash
+node scripts/perf/phone_check.mjs explore detail      # no names: every screen
+```
+
+It builds only when the sources changed, uses sample data, and fails on page
+errors, a missing screen or a blank page. Look at every picture it saves: passing
+does not mean the layout is right. Don't write another harness; extend this one.
+Setup, options and limits: `docs/WEB_STARTUP.md`, "Phone-size check".
+
 ## Say what you verified
 
 - Claim only what you ran and saw. Name what is unverified and what evidence is
