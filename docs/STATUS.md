@@ -17,6 +17,7 @@ GitHub CLI was not signed in when this page was written, so the issue states bel
 - Email account sign-in with a 6-digit code (#96): built. Profile has a sign-in sheet, the Worker checks the sign-in on `/v1/me`, and each staging deploy runs an automatic account check. The owner has not yet checked real sign-in on a phone (see the manual check in [setup/SUPABASE.md](setup/SUPABASE.md)).
 - Sync of saved spots and preferences (#97, #167): built. Signed-in people's saved spots and preferences go to their account through the Worker and come back after sign-in on any device. Removals are kept so an old copy cannot bring a spot back. Not yet turned on: the owner still has to run the SQL files and set the Supabase repository variables ([setup/SUPABASE.md](setup/SUPABASE.md), "Turn on sync"). Not checked against a real Supabase project or a phone. Signed-out data stays on the phone only and is lost on uninstall.
 - "Delete my data" in Profile: built. Signed in, it asks the Worker to delete the account (`DELETE /v1/me`), and only when the Worker confirms does the app clear the phone and sign out. With an older Worker, or before the owner has run the database step, nothing is removed and the app says so. Signed out, it clears the phone only. Not checked against a real account or a phone.
+- Privacy and deletion (#110): built. The policy, its public page, the Profile privacy link and the App Store answers with the code behind each are written ([PRIVACY.md](PRIVACY.md), [APP_STORE_PRIVACY.md](APP_STORE_PRIVACY.md)). The owner still has to do the steps listed there, "Things only the owner can do". Not checked on a phone or against a real account.
 - API protection (#99): done. Public routes are limited per address, and `/v1/me` per address and per signed-in account (30 a minute). No device attestation; see "API protection" in [backend/README.md](../backend/README.md).
 - Monitoring (#100): done. A check every 15 minutes posts to a private webhook when a provider has failed for 30 minutes or used over 80% of its daily allowance, at most once an hour per problem. See "Alerts" in [backend/README.md](../backend/README.md).
 - CI: Flutter checks, factory tests, backend checks, secret scan and an unsigned iOS build.
@@ -33,9 +34,9 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 | | Crash reporting: recommendation written ([proposal](proposals/CRASH_REPORTING.md)), waiting for the owner; no SDK added | #113 |
 | | Weekend alerts push plan written, Proposed ([proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md)); push is not built and needs a paid Apple team, so the alerts toggle stays hidden | #98 |
 | 4. Sync | Built. Owner setup left: run the SQL files, set the four Supabase repository variables, then do the two-account check ([setup/SUPABASE.md](setup/SUPABASE.md)) | #97, #167 |
-| 5. Privacy and deletion | Privacy and account deletion | #110 |
+| 5. Privacy and deletion | Built. Policy ([PRIVACY.md](PRIVACY.md)), public page, in-app "Delete my data" and App Store answers ([APP_STORE_PRIVACY.md](APP_STORE_PRIVACY.md)). Owner steps left: fill the OWNER lines in the policy (contact, regions, log days), choose the ICO fee answer, pick the page address and set `PRIVACY_POLICY_URL`, run `20261217000002_delete_my_account.sql`, enter the answers in App Store Connect | #110 |
 
-Offering accounts means in-app account deletion (phase 6, #110) must ship before any App Store release that includes email sign-in.
+In-app account deletion (#110) is built, so email sign-in can ship once the owner has run the deletion SQL and checked it on a phone.
 
 All issue states above are unverified. Phases are planned one after another: do not start Supabase code before the setup guide exists.
 

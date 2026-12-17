@@ -3,7 +3,7 @@
 **Effective date:** 2026-12-17
 **Last updated:** 2026-12-17
 
-This is the source of truth for privacy. Anything the app or the website says about privacy must match this page. When data collection changes, change this page in the same pull request. It must also update `docs/APP_STORE_PRIVACY.md`, once that page exists.
+This is the source of truth for privacy. Anything the app or the website says about privacy must match this page. When data collection changes, change this page in the same pull request. It must also update `docs/APP_STORE_PRIVACY.md`.
 
 Status: **draft for the owner to complete and approve.** The lines marked **OWNER** below need the owner's own details. Do not publish this page until they are filled in.
 
@@ -98,8 +98,6 @@ Under UK GDPR you can ask us to:
 You can use your phone's settings to turn off location at any time. To use a right, write to the contact above. We aim to answer within one month. We do not make decisions about you by computer that have legal or similar effects.
 
 ## How to delete your data
-
-This describes how it will work. It is not all built yet, and the app will say so until it is.
 
 - **Profile, "Delete my data".** When you are signed in, the app asks our server to delete your account. The server removes your saved spots, your preferences and your sign-in identity from Supabase. Only when the server confirms, the app clears everything it keeps on the phone and signs you out. If the server cannot do it, the app tells you and deletes nothing, so you can try again.
 - **Signed out.** The same action clears only what is on your phone.
