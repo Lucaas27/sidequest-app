@@ -59,6 +59,8 @@ const screens = {
   welcome: { fresh: true, taps: [], see: 'Get started' },
   location: { bare: true, taps: [], see: 'Use my location' },
   city: { bare: true, taps: ['Choose a city'], see: 'Choose your city' },
+  // Location refused: answer the explanation with Choose a city, then close the picker.
+  refused: { bare: true, taps: ['Choose a city', 'key:Escape'], see: 'In London' },
   explore: { taps: [], see: first ?? 'Filters' },
   filters: { taps: ['Filters'], see: 'Max distance' },
   detail: { taps: [first], see: 'Get tickets' },
@@ -224,7 +226,7 @@ for (const [width, height] of sizes) {
         await tap(page, 'London');
       }
       if (!screen.fresh && !screen.bare && !(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
-      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
+      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('key:') ? page.keyboard.press(label.slice(4)) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
       if (screen.see) await waitFor(page, screen.see);
     } catch (error) { problems.push(error.message.split('\n')[0]); }
     await page.waitForTimeout(1500); // let animations and photos finish

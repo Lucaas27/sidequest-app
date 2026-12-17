@@ -212,8 +212,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _lastLocationEnabled = _preferences.locationServices;
     _locationPreferenceReady = true;
     if (mounted &&
-        (_location.needsCityPicker ||
-            (chooseCity && !_location.hasChosenCity))) {
+        ((_location.needsCityPicker || chooseCity) &&
+            !_location.hasChosenCity)) {
       _showCityPicker();
     }
   }

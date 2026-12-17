@@ -315,6 +315,10 @@ class _MapExplorerScreenState extends State<MapExplorerScreen> {
                               widget.saved,
                               repository: widget.repository,
                               recent: widget.recent,
+                              distanceFromCity:
+                                  widget.location?.devicePoint == null
+                                  ? widget.location?.city
+                                  : null,
                             ),
                           ),
                         ],

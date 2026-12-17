@@ -22,6 +22,7 @@ import 'feed_chip.dart';
 import '../../profile/application/recently_viewed_controller.dart';
 import 'filters_sheet.dart';
 import '../../location/location_controller.dart';
+import '../../location/location_service.dart';
 
 class _Category {
   const _Category(this.label, this.icon, this.matches);
@@ -456,6 +457,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                             onLocation: widget.onChooseCity,
                           ),
                         ),
+                        if (_cityShown)
+                          _CityHeader(
+                            city: widget.location!.city,
+                            access: widget.location!.access,
+                            onChange: widget.onChooseCity,
+                          ),
                         const SizedBox(height: AppSpacing.x4),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -647,7 +654,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     _saved,
     repository: widget.repository,
     recent: widget.recent,
+    distanceFromCity: _cityShown ? widget.location?.city : null,
   );
+
+  /// True when results are measured from a city, not from the phone.
+  bool get _cityShown =>
+      widget.location != null && widget.location!.devicePoint == null;
 
   Widget _summaryChip(BuildContext context, String label, VoidCallback onTap) {
     final scheme = Theme.of(context).colorScheme;
@@ -660,6 +672,79 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
       foreground: scheme.onSurface,
       borderColor: scheme.secondary,
       onTap: onTap,
+    );
+  }
+}
+
+/// Says which city the feed shows when the phone's position is not used, and
+/// how to change that. It never says the results are near the person.
+class _CityHeader extends StatelessWidget {
+  const _CityHeader({required this.city, this.access, this.onChange});
+
+  final String city;
+  final LocationAccess? access;
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final note = switch (access) {
+      LocationAccess.denied =>
+        'Location is off for Sidequest, so we show things in $city.',
+      LocationAccess.permanentlyDenied =>
+        'Location is off for Sidequest, so we show things in $city. You can '
+            'turn it on in your phone\'s Settings.',
+      LocationAccess.serviceOff =>
+        'Location is switched off on this phone, so we show things in $city.',
+      _ => null,
+    };
+    return Padding(
+      key: const Key('cityHeader'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageMargin,
+        AppSpacing.x2,
+        AppSpacing.pageMargin,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'In $city',
+                  key: const Key('cityHeaderText'),
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              if (onChange != null)
+                TextButton(
+                  key: const Key('changeCityButton'),
+                  onPressed: onChange,
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  child: const Text('Change'),
+                ),
+            ],
+          ),
+          if (note != null) ...[
+            Text(note, key: const Key('locationNote'), style: muted),
+            if (onChange != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: const Key('locationNoteButton'),
+                  onPressed: onChange,
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  child: const Text('Choose a city'),
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

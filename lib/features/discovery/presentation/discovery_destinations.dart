@@ -21,6 +21,7 @@ void openActivityDetail(
   SavedController saved, {
   ActivityRepository? repository,
   RecentlyViewedController? recent,
+  String? distanceFromCity,
 }) {
   recent?.record(activity);
   Navigator.of(context).push(
@@ -29,6 +30,7 @@ void openActivityDetail(
         activity: activity,
         saved: saved,
         repository: repository,
+        distanceFromCity: distanceFromCity,
       ),
     ),
   );

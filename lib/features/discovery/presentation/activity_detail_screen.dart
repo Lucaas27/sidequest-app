@@ -19,6 +19,7 @@ class ActivityDetailScreen extends StatefulWidget {
   const ActivityDetailScreen({
     required this.activity,
     this.saved,
+    this.distanceFromCity,
     this.repository,
     this.launcher = const UrlLauncherHostSiteLauncher(),
     super.key,
@@ -28,6 +29,10 @@ class ActivityDetailScreen extends StatefulWidget {
 
   /// Shared saved activities. The screen owns its own when none is given.
   final SavedController? saved;
+
+  /// Set when the phone's position is not used: distances are then measured
+  /// from the middle of this city, not from the person.
+  final String? distanceFromCity;
 
   /// When given, the screen refreshes the activity from it. Only a confirmed
   /// removal shows "No longer listed". A failed lookup keeps the details and
@@ -215,6 +220,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                         padding: const EdgeInsets.all(AppSpacing.pageMargin),
                         child: _Body(
                           activity: activity,
+                          distanceFromCity: widget.distanceFromCity,
                           note: _StatusNote(
                             removed: _noLongerListed,
                             failed: _error,
@@ -547,6 +553,7 @@ class _Body extends StatelessWidget {
   const _Body({
     required this.activity,
     required this.note,
+    required this.distanceFromCity,
     required this.days,
     required this.selectedDay,
     required this.visibleSlots,
@@ -557,6 +564,7 @@ class _Body extends StatelessWidget {
 
   final Activity activity;
   final Widget note;
+  final String? distanceFromCity;
 
   /// The dates that have time slots, earliest first. Empty when no slot has a
   /// date.
@@ -624,7 +632,10 @@ class _Body extends StatelessWidget {
         Text(
           [
             if (activity.neighbourhood.isNotEmpty) activity.neighbourhood,
-            '${formatDistance(activity.distanceKm)} away',
+            if (distanceFromCity case final city?)
+              '${formatDistance(activity.distanceKm)} from the middle of $city'
+            else
+              '${formatDistance(activity.distanceKm)} away',
           ].join(' · '),
           style: muted,
         ),
