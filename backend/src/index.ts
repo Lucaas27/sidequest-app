@@ -10,6 +10,7 @@ import { checkRateLimit } from './ratelimit';
 import type { RateLimiter } from './ratelimit';
 import { getActivity, readProviderState, searchActivities } from './activities';
 import { buildLogRecord } from './log';
+import { runMonitor } from './monitor';
 import type { LogInput } from './log';
 
 // Facts the route handlers pass back for the log line. Nothing personal goes in here.
@@ -42,6 +43,8 @@ export interface Env {
   VIATOR_API_KEY?: string;
   TICKETMASTER_API_KEY?: string;
   SKIDDLE_API_KEY?: string;
+  // Worker secret: private webhook for provider alerts. Missing means no alerts.
+  ALERT_WEBHOOK_URL?: string;
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -174,7 +177,11 @@ function isLimitedRoute(pathname: string): boolean {
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (controller.cron === '*/15 * * * *') {
+      await runMonitor(env, new Date());
+      return;
+    }
     if (!env.VIATOR_API_KEY) throw new Error('Viator provider is not configured');
     await new ViatorProvider({ apiKey: env.VIATOR_API_KEY, store: env.CACHE }).refreshDestinations({
       now: new Date(), signal: AbortSignal.timeout(30000),

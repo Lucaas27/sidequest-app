@@ -16,6 +16,7 @@ GitHub CLI was not signed in when this page was written, so the issue states bel
 - Sample data fallback when no API is set.
 - Email account sign-in with a 6-digit code (#96): built. Profile has a sign-in sheet, the Worker checks the sign-in on `/v1/me`, and each staging deploy runs an automatic account check. The owner has not yet checked real sign-in on a phone (see the manual check in [setup/SUPABASE.md](setup/SUPABASE.md)).
 - API protection (#99): done. Public routes are limited per address, and `/v1/me` per address and per signed-in account (30 a minute). No device attestation; see "API protection" in [backend/README.md](../backend/README.md).
+- Monitoring (#100): done. A check every 15 minutes posts to a private webhook when a provider has failed for 30 minutes or used over 80% of its daily allowance, at most once an hour per problem. See "Alerts" in [backend/README.md](../backend/README.md).
 - CI: Flutter checks, factory tests, backend checks, secret scan and an unsigned iOS build.
 - Private web preview on every push to `main`: built and live at `sidequest-preview.lucasgomes.dev`, behind Cloudflare Access, using the staging API only. Verified: Web preview run 49528035190 (push of merge `fe7d9ad44f72d3c631ea46c381038739126b943c`, 2026-12-15) succeeded, with the deploy and the Access checks on `/`, `/v1/health` and `/v1/activities` passing before and after the deploy. The owner has opened it on an iPhone. Guide: [setup/WEB_PREVIEW.md](setup/WEB_PREVIEW.md).
 
@@ -29,7 +30,6 @@ Signing the app and installing it on the phone stay manual, on the owner's Mac (
 | | Provider accounts and keys guide (written: [setup/PROVIDERS.md](setup/PROVIDERS.md); the owner still has to sign up and set the keys) | #171 |
 | | Crash reporting: recommendation written ([proposal](proposals/CRASH_REPORTING.md)), waiting for the owner; no SDK added | #113 |
 | | Weekend alerts push plan written, Proposed ([proposals/WEEKEND_ALERTS_PUSH.md](proposals/WEEKEND_ALERTS_PUSH.md)); push is not built and needs a paid Apple team, so the alerts toggle stays hidden | #98 |
-| 3. API protection and monitoring | Monitoring | #100 |
 | 4. Sync | Sync saved spots and preferences | #97 |
 | | Sync follow-up | #167 |
 | 5. Privacy and deletion | Privacy and account deletion | #110 |
