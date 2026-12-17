@@ -1,0 +1,178 @@
+// Phone-size screenshots of the real release web app. One command, from the repo:
+//   node scripts/perf/phone_check.mjs [screen ...] [--out dir] [--prefix text] [--items file.json]
+//
+// Builds the release web app (again only when its sources changed), serves it
+// with sample data from fixture.mjs, opens each screen in headless Chromium at
+// 375x667 and 390x844 and saves a screenshot. Exits 1 on an error in the page,
+// a missing app file, a screen that does not open, or a blank page.
+//
+// Screens: see `screens` below; none named means all. For any other place,
+// give a name and the labels to tap, starting from Explore:
+//   node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots"
+// The word "scroll" instead of a label moves the page down by 400 px.
+// --items replaces the sample activities with a JSON list in the API's shape.
+// Setup and limits: docs/WEB_STARTUP.md, "Phone-size check".
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { startServers, loadPlaywright, launchOptions, sampleItems, APP_PORT, IMAGE_PORT } from './fixture.mjs';
+
+const sizes = [[375, 667], [390, 844]];
+const { values: opt, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' } },
+});
+const items = opt.items ? JSON.parse(readFileSync(opt.items, 'utf8')) : sampleItems();
+const first = items[0]?.title;
+
+// Labels to tap from Explore, then a text that proves the screen is open.
+const screens = {
+  explore: { taps: [], see: first ?? 'Filters' },
+  filters: { taps: ['Filters'], see: 'Max distance' },
+  detail: { taps: [first], see: 'Get tickets' },
+  quiz: { taps: ['Mood Quiz'], see: 'Progress' },
+  map: { taps: ['Map'], see: 'List' },
+  saved: { taps: ['Saved'], see: 'Saved spots' },
+  profile: { taps: ['Profile'], see: 'Your vibe defaults' },
+};
+const wanted = (positionals.length ? positionals : Object.keys(screens)).map((arg) => {
+  const [name, path] = arg.split(/=(.*)/s);
+  const screen = path ? { taps: path.split('>').map((s) => s.trim()) } : screens[name];
+  if (!screen || !/^[\w-]+$/.test(name)) {
+    console.error(`Unknown screen "${arg}". Use ${Object.keys(screens).join(', ')} or "name=Label>Label".`);
+    process.exit(2);
+  }
+  return { name, ...screen };
+});
+
+const root = resolve(fileURLToPath(import.meta.url), '../../..');
+const work = join(root, 'build', 'phone-check'); // build/ is git-ignored
+const web = join(work, 'web');
+const out = opt.out ? resolve(opt.out) : join(work, 'shots');
+
+function build() {
+  const flags = ['--release', '--no-web-resources-cdn', '--no-wasm-dry-run', '--dart-define=ACTIVITY_SOURCE=api', `--dart-define=API_BASE_URL=https://127.0.0.1:${APP_PORT}`];
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', 'lib', 'web', 'assets', 'pubspec.yaml', 'pubspec.lock', 'scripts/web'], { cwd: root, encoding: 'utf8' });
+  const hash = createHash('sha256').update(flags.join(' '));
+  for (const file of [...new Set(files.split('\0'))].sort()) {
+    if (file && existsSync(join(root, file))) hash.update(`\0${file}\0`).update(readFileSync(join(root, file)));
+  }
+  const key = hash.digest('hex');
+  const stamp = join(work, 'sources.sha256');
+  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === key) return console.log('Sources unchanged: using the last release build.');
+  rmSync(stamp, { force: true });
+  console.log('Building the release web app. This takes some minutes.');
+  execFileSync('flutter', ['build', 'web', ...flags, '--output', web], { cwd: root, stdio: 'inherit' });
+  // The same clean-up the web preview workflow does.
+  execFileSync('node', ['scripts/web/prune_unused_fonts.mjs', web], { cwd: root, stdio: 'inherit' });
+  writeFileSync(stamp, key);
+}
+
+// Share of the picture that is not its most common colour, between 0 and 1.
+const paintedShare = (page, png) => page.evaluate(async (data) => {
+  const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+  context.drawImage(bitmap, 0, 0);
+  const pixels = new Uint32Array(context.getImageData(0, 0, bitmap.width, bitmap.height).data.buffer);
+  const counts = new Map();
+  for (const p of pixels) counts.set(p, (counts.get(p) ?? 0) + 1);
+  return 1 - Math.max(...counts.values()) / pixels.length;
+}, png.toString('base64'));
+
+// Flutter draws on a canvas; its accessibility tree is what can be read and tapped.
+const nodeFor = (label) => {
+  const named = [...document.querySelectorAll('flt-semantics')].map((node) => [node, (node.getAttribute('aria-label') || node.textContent).trim()]);
+  const shortest = (test) => named.filter(([, name]) => test(name)).sort((a, b) => a[1].length - b[1].length)[0]?.[0];
+  return shortest((name) => name.split('\n').includes(label)) ?? shortest((name) => name.includes(label));
+};
+const waitFor = async (page, label) => {
+  const node = await page.waitForFunction(nodeFor, label, { timeout: 30000, polling: 100 })
+    .catch(() => { throw new Error(`"${label}" did not appear`); });
+  return node.asElement();
+};
+// Clicks the middle of the node. Scrolls first when that point is off screen or
+// something else lies over it.
+const tap = async (page, label) => {
+  const node = await waitFor(page, label);
+  for (let tries = 0; tries < 15; tries++) {
+    const at = await node.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      // Something later in the page, with nothing inside it, over the same point.
+      // A dialog's backdrop fills the whole screen and does not count.
+      const covered = [...document.querySelectorAll('flt-semantics:not(:has(flt-semantics))')].some((other) => {
+        const o = other.getBoundingClientRect();
+        const backdrop = o.width >= innerWidth && o.height >= innerHeight;
+        return !backdrop && !el.contains(other) && (el.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && x > o.left && x < o.right && y > o.top && y < o.bottom;
+      });
+      return { x, y, down: y > innerHeight / 2, ok: r.width > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight && !covered };
+    });
+    if (at.ok) return page.mouse.click(at.x, at.y);
+    await scroll(page, at.down ? 150 : -150);
+  }
+  throw new Error(`"${label}" could not be reached by scrolling`);
+};
+const scroll = async (page, by) => {
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.wheel(0, by);
+  await page.waitForTimeout(300);
+};
+
+build();
+mkdirSync(out, { recursive: true });
+const { chromium } = await loadPlaywright();
+const missing = [];
+const servers = await startServers(web, (path, status) => { if (status === 404 && path !== '/missing.png') missing.push(path); }, { items });
+const browser = await chromium.launch(launchOptions());
+let failed = false;
+
+for (const [width, height] of sizes) {
+  for (const screen of wanted) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true });
+    // Nothing outside this machine is contacted.
+    let noStreets = false; // MapLibre is one of the blocked addresses,
+    let mapErrors = 0; // and without it the map raises one error with no text
+    await context.route((url) => url.hostname !== '127.0.0.1', (route) => {
+      if (route.request().url().endsWith('/maplibre-gl.mjs')) noStreets = true;
+      return route.abort();
+    });
+    const page = await context.newPage();
+    const problems = [];
+    // Expected and left out: the photo server's missing photo and lack of CORS
+    // (as in smoke_release.mjs), and the outside addresses blocked above.
+    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED');
+    page.on('pageerror', (error) => {
+      if (noStreets && /^(Error)?$/.test(error.message) && mapErrors++ === 0) return;
+      problems.push(`page error: ${error.message || error.stack}`);
+    });
+    page.on('console', (message) => { if (message.type() === 'error' && !expected(message.text() + message.location().url)) problems.push(`console error: ${message.text()}`); });
+    const file = join(out, `${opt.prefix}${screen.name}-${width}x${height}.png`);
+    try {
+      await page.goto(`https://127.0.0.1:${APP_PORT}/`);
+      await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60000 });
+      await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+      await tap(page, 'Choose a city');
+      await tap(page, 'London');
+      await waitFor(page, first ?? 'Filters');
+      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : tap(page, label)); }
+      if (screen.see) await waitFor(page, screen.see);
+    } catch (error) { problems.push(error.message.split('\n')[0]); }
+    await page.waitForTimeout(1500); // let animations and photos finish
+    const png = await page.screenshot({ path: file });
+    if (await paintedShare(page, png) < 0.01) problems.push('blank page');
+    if (missing.length) problems.push(`missing app files: ${missing.splice(0).join(', ')}`);
+    if (problems.length) failed = true;
+    console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${file}${problems.map((p) => `\n      ${p}`).join('')}${noStreets ? '\n      note: the map has no streets here, its library and tiles are not loaded' : ''}`);
+    await context.close();
+  }
+}
+await browser.close();
+servers.close();
+console.log('Headless Chromium with sample data. This does not show how iPhone Safari draws or feels.');
+process.exit(failed ? 1 : 0);

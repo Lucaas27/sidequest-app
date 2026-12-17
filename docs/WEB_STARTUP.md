@@ -93,3 +93,38 @@ Options for a later job: lazy-load the map and its stylesheet, or split `main.da
 It also prints the time from the tap to the page content, and the longest pause of the page after the tap. Those are from headless Chromium on the build machine, without throttling. They say nothing about iPhone Safari.
 
 Limits: a 404 for a Ticketmaster or Geoapify id cannot tell a removed event from an id the provider could not use, so the page says the host "may have been removed". Only ids with the `tm:`, `viator:` and `place:geoapify:` prefixes can show that state.
+
+## Phone-size check
+
+One command takes screenshots of the release web app at 375x667 and 390x844. Use it for every change a person can see:
+
+```bash
+node scripts/perf/phone_check.mjs                  # every screen
+node scripts/perf/phone_check.mjs explore detail   # only these
+```
+
+Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`. For anything else, give a name and the labels to tap, starting from Explore. The word `scroll` moves the page down by 400 px:
+
+```bash
+node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-low=Sample Activity 0>scroll"
+```
+
+| Option | Use |
+| --- | --- |
+| `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
+| `--prefix before-` | Put text in front of the file names, for before and after pictures |
+| `--items <file.json>` | Replace the sample activities with your own list, in the shape of `sampleItems()` in `fixture.mjs` |
+
+**Build.** The first run builds the app into `build/phone-check/web`; that took 3.5 to 6 minutes on a 2-core machine. Later runs reuse it until a file in `lib/`, `web/`, `assets/`, `scripts/web/` or the pubspec files changes. Run it in the background with a time limit. Delete `build/phone-check` to force a new build.
+
+**It fails when** the page reports an error, an app file is missing, a screen or label does not appear, or the page is one flat colour. It cannot judge the layout: look at the pictures.
+
+**Needs** Flutter 3.50.1, Node 20 or newer, `openssl`, free ports 8443 and 8444, and Playwright with Chromium. It looks for Playwright in `PLAYWRIGHT_MODULE`, then near the repository, then in the global npm folder. `CHROMIUM_PATH` picks one browser file and `PLAYWRIGHT_BROWSERS_PATH` a browsers folder (`/opt/pw-browsers` is used if it exists). See "Setup from a fresh checkout" above. Nothing is added to the app.
+
+**Limits**
+
+- It is Chromium, not Safari. Real iPhone rendering, touch feel, safe areas and fonts are not covered.
+- Nothing outside the machine is contacted, so the map screen shows its controls without streets or price pins.
+- The API is sample data and ignores filters: the filter controls change, the list does not.
+- Accounts are off, because the build has no Supabase settings.
+- Drawing files come from the build instead of Google's CDN. Otherwise it is built like the web preview.
