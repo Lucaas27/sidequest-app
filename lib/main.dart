@@ -152,6 +152,7 @@ class SidequestApp extends StatelessWidget {
               syncClient: _syncClient(),
               meClient: _meClient(),
               privacyPolicyUri: config?.privacyPolicyUri,
+              feedbackUri: config?.feedbackUri,
               updateClient: config?.activitySource == ActivitySource.api
                   ? HttpAppUpdateClient(baseUrl: config!.apiBaseUrl)
                   : null,
