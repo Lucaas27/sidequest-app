@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/features/discovery/presentation/discovery_feed.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 // ignore: depend_on_referenced_packages
@@ -241,5 +242,78 @@ void main() {
       offline.search(const ActivityQuery(text: 'other')),
       throwsA(isA<Exception>()),
     );
+  });
+
+  group('fetch time', () {
+    final fetched = DateTime.utc(2026, 12, 17, 9, 30);
+    final failing = MockClient((_) async => throw http.ClientException('x'));
+    ApiActivityRepository stamped() => ApiActivityRepository(
+      baseUrl: 'https://example.test',
+      client: MockClient((_) async => http.Response(page([item]), 200)),
+      now: () => fetched,
+    );
+
+    test('a fresh answer has no cached time', () async {
+      final r = repo(MockClient((_) async => http.Response(page([item]), 200)));
+      await r.getActivities();
+      expect(r.offline, isFalse);
+      expect(r.cachedAt, isNull);
+    });
+
+    test('cached fallback reports offline and the saved time', () async {
+      await stamped().getActivities();
+      final r = repo(failing);
+      expect((await r.getActivities()).single.id, 'place:one');
+      expect(r.offline, isTrue);
+      expect(r.cachedAt, fetched);
+    });
+
+    test('a fresh answer clears the time', () async {
+      await stamped().getActivities();
+      var down = true;
+      final r = repo(
+        MockClient(
+          (_) async => down
+              ? throw http.ClientException('x')
+              : http.Response(page([item]), 200),
+        ),
+      );
+      await r.getActivities();
+      expect(r.cachedAt, fetched);
+      down = false;
+      await r.getActivities();
+      expect(r.offline, isFalse);
+      expect(r.cachedAt, isNull);
+    });
+
+    test('an old entry with no time still loads, time unknown', () async {
+      late String key;
+      final seed = repo(
+        MockClient((request) async {
+          key = 'activity.api.${request.url}';
+          return http.Response(page([item]), 200);
+        }),
+      );
+      await seed.getActivities();
+      await SharedPreferencesAsync().setString(key, page([item]));
+      final r = repo(failing);
+      expect((await r.getActivities()).single.id, 'place:one');
+      expect(r.offline, isTrue);
+      expect(r.cachedAt, isNull);
+    });
+
+    test('an invalid answer does not replace a good entry', () async {
+      await stamped().getActivities();
+      final bad = repo(
+        MockClient((_) async => http.Response('{"nope": 1}', 200)),
+      );
+      // The bad answer is rejected, so the saved copy answers instead.
+      expect((await bad.getActivities()).single.id, 'place:one');
+      expect(bad.offline, isTrue);
+      expect(bad.cachedAt, fetched);
+      final r = repo(failing);
+      expect((await r.getActivities()).single.id, 'place:one');
+      expect(r.cachedAt, fetched);
+    });
   });
 }

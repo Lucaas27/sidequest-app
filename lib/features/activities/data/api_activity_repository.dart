@@ -18,14 +18,24 @@ class ApiActivityRepository implements PagedActivityRepository {
     http.Client? client,
     SharedPreferencesAsync? storage,
     this.timeout = const Duration(seconds: 8),
-  }) : _client = client ?? http.Client(),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       _client = client ?? http.Client(),
        _storage = storage ?? SharedPreferencesAsync();
 
   final String baseUrl;
   final http.Client _client;
   final SharedPreferencesAsync _storage;
   final Duration timeout;
+  final DateTime Function() _now;
+
+  /// True when the last answer came from the saved copy because the request
+  /// failed.
   bool offline = false;
+
+  /// When the saved copy behind the last answer was fetched. Null after a
+  /// fresh answer, and null when the copy is an old entry with no time.
+  DateTime? cachedAt;
   final Map<String, GeoPoint> _origins = {};
   static const _london = GeoPoint(latitude: 51.5074, longitude: -0.1278);
 
@@ -148,8 +158,16 @@ class ApiActivityRepository implements PagedActivityRepository {
             (uri.path.endsWith('/activities') && decoded['items'] is! List)) {
           throw const FormatException('Invalid activity response');
         }
-        await _storage.setString(key, response.body);
+        await _storage.setString(
+          key,
+          jsonEncode({
+            _wrapperMarker: 1,
+            'fetchedAt': _now().toUtc().toIso8601String(),
+            'body': response.body,
+          }),
+        );
         offline = false;
+        cachedAt = null;
         return decoded;
       } on _NotFound {
         rethrow;
@@ -166,11 +184,31 @@ class ApiActivityRepository implements PagedActivityRepository {
     }
     final cached = await _storage.getString(key);
     if (cached != null) {
+      final entry = _readEntry(cached);
       offline = true;
-      return jsonDecode(cached);
+      cachedAt = entry.fetchedAt;
+      return entry.body;
     }
     throw failure ?? StateError('Activity request failed');
   }
+
+  /// Reads a saved entry in either format: the wrapper with a fetch time, or
+  /// the bare body written by earlier versions (time unknown).
+  static ({dynamic body, DateTime? fetchedAt}) _readEntry(String raw) {
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic> &&
+        decoded[_wrapperMarker] == 1 &&
+        decoded['body'] is String) {
+      final at = decoded['fetchedAt'];
+      return (
+        body: jsonDecode(decoded['body'] as String),
+        fetchedAt: at is String ? DateTime.tryParse(at) : null,
+      );
+    }
+    return (body: decoded, fetchedAt: null);
+  }
+
+  static const _wrapperMarker = 'sidequestCache';
 
   Activity _parse(Map<String, dynamic> j, GeoPoint origin) {
     final id = j['id'] as String;
