@@ -49,8 +49,21 @@ void main() {
 
     expect(find.text('No saved spots yet'), findsOneWidget);
     expect(find.text('0 saved'), findsOneWidget);
+    expect(
+      find.textContaining('Find something you like on Explore'),
+      findsOneWidget,
+    );
     expect(find.text('Saved placeholder'), findsNothing);
     expect(find.byKey(const Key('saved-card-$potteryId')), findsNothing);
+  });
+
+  testWidgets('empty Saved offers a button that opens Explore', (tester) async {
+    await pumpShell(tester);
+    await openTab(tester, 'Saved');
+    await tester.tap(find.byKey(const Key('savedFindActivities')));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved spots yet'), findsNothing);
+    expect(find.text(pottery), findsWidgets);
   });
 
   testWidgets('saving from Discovery lists it on Saved', (tester) async {

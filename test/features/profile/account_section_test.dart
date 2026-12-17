@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sidequest/core/auth/auth_service.dart';
@@ -160,4 +162,57 @@ void main() {
       matchesGoldenFile('goldens/account_section.png'),
     );
   });
+
+  testWidgets('waiting for the code shows a spinner and what is happening', (
+    tester,
+  ) async {
+    final auth = FakeAuthService()..sendGate = Completer<void>();
+    await pump(tester, auth);
+    await openSheet(tester);
+    await tester.enterText(find.byKey(const Key('email-field')), 'a@b.co');
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    expect(find.text('Sending code…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    auth.sendGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your code'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  for (final step in ['email', 'code', 'code with error']) {
+    testWidgets('every button is reachable at 375x667 with the keyboard up '
+        '($step)', (tester) async {
+      final auth = FakeAuthService();
+      await pump(tester, auth);
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await openSheet(tester);
+      var buttons = ['Continue'];
+      if (step != 'email') {
+        await sendCodeTo(tester, 'sam@example.com');
+        if (step == 'code with error') await verify(tester, '000000');
+        await tester.enterText(find.byKey(const Key('code-field')), '123456');
+        await tester.pump();
+        buttons = ['Verify', 'Use a different email'];
+      } else {
+        await tester.enterText(find.byKey(const Key('email-field')), 'a@b.co');
+        await tester.pump();
+      }
+      final viewTop = 0.0;
+      final viewBottom = 667.0 - 300.0;
+      for (final label in buttons) {
+        final finder = find.text(label);
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        final box = tester.getRect(finder);
+        expect(box.top, greaterThanOrEqualTo(viewTop), reason: label);
+        expect(box.bottom, lessThanOrEqualTo(viewBottom), reason: label);
+        expect(box.left, greaterThanOrEqualTo(0), reason: label);
+        expect(box.right, lessThanOrEqualTo(375), reason: label);
+      }
+    });
+  }
 }

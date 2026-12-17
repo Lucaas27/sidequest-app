@@ -90,7 +90,7 @@ class _DeleteDataSectionState extends State<DeleteDataSection> {
             minimumSize: const Size(48, 48),
             alignment: Alignment.centerLeft,
           ),
-          child: const Text('Delete my data'),
+          child: Text(_busy ? 'Deleting…' : 'Delete my data'),
         ),
       ),
     );

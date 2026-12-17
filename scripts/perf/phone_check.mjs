@@ -68,6 +68,12 @@ const screens = {
   'explore-empty': { mode: 'empty', taps: [], see: 'No activities available right now' },
   'explore-error': { mode: 'error', taps: [], see: 'Retry' },
   'explore-slow': { mode: 'slow', taps: [], see: 'Mood Quiz' },
+  'saved-spots': { taps: [first && `Save ${first}`, 'Saved'], see: '1 saved' },
+  'signin-code': { taps: ['Profile', 'Sign in or create account', 'type:you@example.com', 'Continue'], see: 'Enter your code', accounts: true },
+  'signin-wrong': { taps: ['Profile', 'Sign in or create account', 'type:you@example.com', 'Continue', 'type:123456', 'Verify'], see: 'That code is wrong', accounts: true },
+  'signin-busy': { taps: ['Profile', 'Sign in or create account', 'type:busy@example.com', 'Continue'], see: 'Too many tries', accounts: true },
+  'signin-bad': { taps: ['Profile', 'Sign in or create account', 'type:bad@example.com', 'Continue'], see: 'does not look right', accounts: true },
+  'signin-wait': { taps: ['Profile', 'Sign in or create account', 'type:slow@example.com', 'Continue'], see: 'Sending code', accounts: true },
   'saved-empty': { taps: ['Saved'], see: 'No saved spots yet' },
   'no-results': { mode: 'empty', taps: ['Filters', 'Tonight', 'Show spots'], see: 'No spots match these filters' },
   'filters-empty': { mode: 'empty', taps: ['Filters'], see: 'Max distance' },
@@ -197,7 +203,7 @@ for (const [width, height] of sizes) {
     // Expected and left out: the photo server's missing photo and lack of CORS
     // (as in smoke_release.mjs), and the outside addresses blocked above.
     // In error mode the browser also logs the fixture's 500 answer.
-    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED') || (mode === 'error' && text.includes('status of 500'));
+    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED') || (mode === 'error' && text.includes('status of 500')) || (screen.accounts && /status of (400|429)/.test(text));
     page.on('pageerror', (error) => {
       if (noStreets && /^(Error)?$/.test(error.message) && mapErrors++ === 0) return;
       problems.push(`page error: ${error.message || error.stack}`);
@@ -211,7 +217,7 @@ for (const [width, height] of sizes) {
       await tap(page, 'Choose a city');
       await tap(page, 'London');
       if (!(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
-      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : tap(page, label)); }
+      for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : label.startsWith('type:') ? page.keyboard.type(label.slice(5)) : tap(page, label)); }
       if (screen.see) await waitFor(page, screen.see);
     } catch (error) { problems.push(error.message.split('\n')[0]); }
     await page.waitForTimeout(1500); // let animations and photos finish

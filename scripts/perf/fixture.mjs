@@ -112,8 +112,23 @@ export async function startServers(dir, log = () => {}, options = {}) {
       res.setHeader('access-control-allow-origin', '*');
       res.setHeader('access-control-allow-headers', '*');
       if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
-      if (u.pathname.endsWith('/otp')) res.end('{}');
-      else { res.statusCode = 400; res.end('{"error":"fixture","error_description":"sign-in is a fixture"}'); }
+      if (u.pathname.endsWith('/otp')) {
+        // The email picks the answer, so a picture can show each state:
+        // "slow@" waits 20 s, "busy@" is too many tries, "bad@" is not valid.
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          const email = String((() => { try { return JSON.parse(Buffer.concat(chunks).toString()).email; } catch { return ''; } })());
+          const reply = () => {
+            if (email.startsWith('busy@')) { res.statusCode = 429; res.end('{"error":"over_email_send_rate_limit","error_description":"fixture"}'); }
+            else if (email.startsWith('bad@')) { res.statusCode = 400; res.end('{"error":"validation_failed","error_description":"fixture"}'); }
+            else res.end('{}');
+            log(u.pathname, res.statusCode);
+          };
+          if (email.startsWith('slow@')) setTimeout(reply, 20000); else reply();
+        });
+        return;
+      } else { res.statusCode = 400; res.end('{"error":"fixture","error_description":"sign-in is a fixture"}'); }
       log(u.pathname, res.statusCode);
       return;
     }

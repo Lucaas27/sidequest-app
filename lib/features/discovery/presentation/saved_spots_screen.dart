@@ -14,6 +14,7 @@ class SavedSpotsScreen extends StatelessWidget {
     required this.saved,
     this.repository,
     this.recent,
+    this.onBrowse,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class SavedSpotsScreen extends StatelessWidget {
   /// Lets the detail screen refresh a saved activity.
   final ActivityRepository? repository;
   final RecentlyViewedController? recent;
+
+  /// Opens the Explore tab. When set, the empty state offers a button for it.
+  final VoidCallback? onBrowse;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +65,7 @@ class SavedSpotsScreen extends StatelessWidget {
               ),
             ),
             if (items.isEmpty)
-              const _EmptyState()
+              _EmptyState(onBrowse: onBrowse)
             else
               for (final a in items)
                 Padding(
@@ -93,7 +97,9 @@ class SavedSpotsScreen extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+  const _EmptyState({this.onBrowse});
+
+  final VoidCallback? onBrowse;
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +123,21 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x1),
           Text(
-            'Tap the heart on an activity to save it here.',
+            'Find something you like on Explore and tap its heart. '
+            'It will wait for you here.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),
+          if (onBrowse != null) ...[
+            const SizedBox(height: AppSpacing.x4),
+            FilledButton(
+              key: const Key('savedFindActivities'),
+              onPressed: onBrowse,
+              child: const Text('Find activities'),
+            ),
+          ],
         ],
       ),
     );
