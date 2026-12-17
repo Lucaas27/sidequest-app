@@ -91,7 +91,8 @@ const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applic
 // 150 ms pause (the staging response time). `log` receives every request path
 // and status, so a test can see 404s.
 // `options.mode()` (read on every request) picks how the list answers: 'normal',
-// 'empty' (no items), 'error' (HTTP 500) or 'slow' (20 s). Sign-in calls under
+// 'empty' (no items), 'error' (HTTP 500), 'slow' (20 s) or 'offline' (the
+// connection is dropped with no answer, for list and detail requests only). Sign-in calls under
 // /auth/v1/ get a fixed answer here, so a build with fake Supabase settings
 // pointing at this server never contacts the outside. `options.api === false`
 // serves only the app (the build talks to a real address instead).
@@ -135,6 +136,12 @@ export async function startServers(dir, log = () => {}, options = {}) {
     if (u.pathname.startsWith('/v1/') && options.api !== false) {
       const mode = options.mode?.() ?? 'normal';
       const isList = u.pathname === '/v1/activities';
+      if (mode === 'offline' && (isList || u.pathname.startsWith('/v1/activities/'))) {
+        // No answer at all, as with no signal. Other /v1 calls keep answering.
+        log(u.pathname, 'dropped');
+        req.socket.destroy();
+        return;
+      }
       setTimeout(() => {
         res.setHeader('content-type', 'application/json');
         if (isList && mode === 'error') {

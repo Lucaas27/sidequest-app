@@ -131,6 +131,9 @@ Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`, plus
 | `signin-busy` | Email step with 'Too many tries' (the fixture answers 429 to `busy@` emails). Needs `--accounts` | normal |
 | `signin-bad` | Email step with 'does not look right' (`bad@` emails). Needs `--accounts` | normal |
 | `signin-wait` | Email step while the code is being sent (`slow@` emails wait 20 s). Needs `--accounts` | normal |
+| `explore-offline` | Loads normally, then the test server drops the connection and the page reloads: the feed shows the stored results with the 'Showing results from ... may be out of date' note and Try again | normal, then `offline` |
+| `saved-offline` | Saves the first activity, drops the connection, reloads, opens Saved and then the saved spot: the detail page shows its 'Saved earlier' note | normal, then `offline` |
+| `explore-nocache` | First visit with the connection down and nothing stored: 'Nothing loaded yet' with Retry. Looks the same as `explore-error` | `offline` |
 | `saved-empty` | Saved tab with nothing saved | normal |
 | `no-results` | Filters applied (Tonight) over an empty list: 'No spots match these filters' | `empty` |
 | `filters-empty` | Filters sheet opened over an empty Explore | `empty` |
@@ -145,7 +148,7 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 | --- | --- |
 | `--out <dir>` | Save the pictures there, for example `"$FACTORY_PROOF_DIR"`. Default: `build/phone-check/shots` (git-ignored) |
 | `--privacy-url <https address>` | Build with `PRIVACY_POLICY_URL` set, so Profile shows the 'Privacy policy' row |
-| `--mode normal\|empty\|error\|slow` | Make the fixture answer the activity list that way for every screen. Empty: no activities. Error: an HTTP 500. Slow: 20 seconds. Without it each screen uses its own mode, as in the table above |
+| `--mode normal\|empty\|error\|slow\|offline` | Make the fixture answer that way for every screen. Empty: no activities. Error: an HTTP 500. Slow: 20 seconds. Offline: the connection is dropped for list and detail requests. Without it each screen uses its own mode, as in the table above |
 | `--accounts` | Build with fake Supabase settings, made at run time and never saved in a file, so Profile shows 'Sign in or create account'. The fixture answers the sign-in calls itself, so nothing outside the machine is contacted. Without it accounts stay off |
 | `--api-url <https address>` | Build against a real API instead of the fixture's data, for a place that can reach staging. Plain https only, no path. The fixture modes do not apply then, and screens that name a sample activity (`detail`) will not work: use `"name=Label>Label"` with a title you know. Say in your report which data you saw |
 | `--prefix before-` | Put text in front of the file names, for before and after pictures |
@@ -159,6 +162,7 @@ node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots" "detail-l
 
 **Limits**
 
+- Offline means the test server closes the connection with no answer. It is not a real loss of signal, and Chromium's own offline handling, airplane mode and a phone switching networks are not shown. The two-step screens (`explore-offline`, `saved-offline`) reload the page, so they show what the app reads back from its stored copy, not a live drop.
 - It is Chromium, not Safari. Real iPhone rendering, touch feel, safe areas and fonts are not covered.
 - Nothing outside the machine is contacted, so the map screen shows its controls without streets or price pins.
 - The API is sample data and ignores filters: the filter controls change, the list does not.
