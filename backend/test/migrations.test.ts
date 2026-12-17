@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+// Vite reads the files at test time; its types are not loaded in this project.
+declare global {
+  interface ImportMeta {
+    glob(pattern: string, options: { query: string; import: string; eager: true }): Record<string, unknown>;
+  }
+}
+
 const files = import.meta.glob('../../supabase/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const names = Object.keys(files);
 
