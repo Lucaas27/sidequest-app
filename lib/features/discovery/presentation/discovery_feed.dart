@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_radii.dart';
+import '../../../core/wording/connection_wording.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/data/api_activity_repository.dart';
@@ -82,6 +83,12 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   bool _locationLoaded = false;
   List<Activity>? _items;
   Object? _error;
+  // Set while old results stay on screen because a newer answer did not
+  // arrive. [_staleAt] is when those results were fetched, if known.
+  bool _stale = false;
+  DateTime? _staleAt;
+  DateTime? _shownAt;
+  bool _refreshing = false;
   String? _cursor;
   bool _loadingMore = false;
   bool _moreFailed = false;
@@ -180,12 +187,19 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
   /// Loads the first page and replaces the current results when it completes.
   Future<void> _reload() async {
     final gen = ++_generation;
+    if (_items != null && mounted) setState(() => _refreshing = true);
     try {
       await widget.location?.ready;
       final query = _activityQuery;
       final (items, cursor) = await _fetchFirst(query);
       if (!mounted || gen != _generation) return;
       setState(() {
+        final repo = widget.repository;
+        final old = repo is ApiActivityRepository && repo.offline;
+        _stale = old;
+        _staleAt = old ? repo.cachedAt : null;
+        _shownAt = old ? repo.cachedAt : DateTime.now();
+        _refreshing = false;
         _loadedQuery = query;
         _items = items;
         _cursor = cursor;
@@ -196,17 +210,21 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
     } on Object catch (e) {
       if (!mounted || gen != _generation) return;
       setState(() {
-        _error = e;
+        _refreshing = false;
         _loadingMore = false;
+        if (_items == null) {
+          _error = e;
+        } else {
+          // Keep the list. Say it may be old instead of showing an error.
+          _stale = true;
+          _staleAt = _shownAt;
+        }
       });
     }
   }
 
   void _retry() {
-    setState(() {
-      _items = null;
-      _error = null;
-    });
+    setState(() => _error = null);
     _reload();
   }
 
@@ -371,11 +389,16 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
               listenable: Listenable.merge([_filters, _saved]),
               builder: (context, _) => Column(
                 children: [
-                  if (widget.repository is ApiActivityRepository &&
-                      (widget.repository as ApiActivityRepository).offline)
-                    const MaterialBanner(
-                      content: Text('Offline — showing saved results'),
-                      actions: [SizedBox.shrink()],
+                  if (_refreshing)
+                    const LinearProgressIndicator(
+                      key: Key('feedRefreshing'),
+                      minHeight: 2,
+                    ),
+                  if (_stale)
+                    _StaleNote(
+                      key: const Key('staleNote'),
+                      at: _staleAt,
+                      onRetry: _retry,
                     ),
                   Expanded(child: _buildFeed(context, items)),
                 ],
@@ -909,6 +932,53 @@ class _QuizCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One inline line above old results, with a way to try again.
+class _StaleNote extends StatelessWidget {
+  const _StaleNote({required this.at, required this.onRetry, super.key});
+
+  final DateTime? at;
+  final VoidCallback onRetry;
+
+  String? _when(BuildContext context) {
+    final t = at?.toLocal();
+    if (t == null) return null;
+    final l10n = MaterialLocalizations.of(context);
+    final time = l10n.formatTimeOfDay(TimeOfDay.fromDateTime(t));
+    final now = DateTime.now();
+    final today =
+        t.year == now.year && t.month == now.month && t.day == now.day;
+    return today ? time : '${l10n.formatMediumDate(t)}, $time';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.pageMargin,
+        vertical: AppSpacing.x2,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              ConnectionWording.staleResults(_when(context)),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.x2),
+          TextButton(
+            onPressed: onRetry,
+            child: const Text(ConnectionWording.tryAgain),
+          ),
+        ],
       ),
     );
   }
