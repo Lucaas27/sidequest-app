@@ -125,4 +125,71 @@ void main() {
       );
     }
   });
+
+  group('deleteAccount', () {
+    Future<(DeleteResult, List<http.Request>)> run(
+      List<int> answers, {
+      bool signedIn = true,
+      bool throws = false,
+    }) async {
+      final auth = signedIn ? await _signedIn() : FakeAuthService();
+      final seen = <http.Request>[];
+      final me = MeClient(
+        auth: auth,
+        baseUrl: _base,
+        client: MockClient((r) async {
+          seen.add(r);
+          if (throws) throw http.ClientException('offline');
+          return http.Response('', answers[seen.length - 1]);
+        }),
+      );
+      return (await me.deleteAccount(), seen);
+    }
+
+    test('204 is deleted, sent as DELETE /v1/me with the token', () async {
+      final (result, seen) = await run([204]);
+      expect(result, DeleteResult.deleted);
+      expect(seen.single.method, 'DELETE');
+      expect(seen.single.url.path, '/v1/me');
+      expect(seen.single.headers['Authorization'], startsWith('Bearer '));
+    });
+
+    test('401 refreshes once and tries again with the new token', () async {
+      final (result, seen) = await run([401, 204]);
+      expect(result, DeleteResult.deleted);
+      expect(seen, hasLength(2));
+      expect(
+        seen[0].headers['Authorization'],
+        isNot(seen[1].headers['Authorization']),
+      );
+    });
+
+    test('a second 401 is signed out', () async {
+      final (result, seen) = await run([401, 401]);
+      expect(result, DeleteResult.signedOut);
+      expect(seen, hasLength(2));
+    });
+
+    test('signed out makes no request', () async {
+      final (result, seen) = await run([], signedIn: false);
+      expect(result, DeleteResult.signedOut);
+      expect(seen, isEmpty);
+    });
+
+    test('404, 405, 501 and 503 are unavailable', () async {
+      for (final code in [404, 405, 501, 503]) {
+        expect(
+          (await run([code])).$1,
+          DeleteResult.unavailable,
+          reason: '$code',
+        );
+      }
+    });
+
+    test('other answers and network errors are failed, never thrown', () async {
+      expect((await run([500])).$1, DeleteResult.failed);
+      expect((await run([502])).$1, DeleteResult.failed);
+      expect((await run([], throws: true)).$1, DeleteResult.failed);
+    });
+  });
 }

@@ -110,6 +110,19 @@ class PreferencesController extends ChangeNotifier {
     });
   }
 
+  /// Forgets the stored value and change time, returning to the defaults.
+  /// This is not a change to send to an account, so the serial stays.
+  Future<void> clear() async {
+    _locationServicesChanged = true;
+    _locationServices = true;
+    _changedAt = null;
+    notifyListeners();
+    await _write(() async {
+      await _storage.remove(locationServicesKey);
+      await _storage.remove(changedAtKey);
+    });
+  }
+
   /// A failed write keeps the value for this session only.
   Future<void> _write(Future<void> Function() write) async {
     try {

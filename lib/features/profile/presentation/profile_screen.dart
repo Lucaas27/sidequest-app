@@ -9,10 +9,12 @@ import '../../activities/domain/activity.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
 import '../../discovery/presentation/activity_format.dart';
+import '../application/delete_my_data.dart';
 import '../application/preferences_controller.dart';
 import '../application/recently_viewed_controller.dart';
 import '../application/vibe_defaults_controller.dart';
 import 'account_section.dart';
+import 'delete_data_section.dart';
 
 /// Profile tab: identity, recently viewed spots, vibe defaults and
 /// preferences, all from data stored on the device.
@@ -24,6 +26,7 @@ class ProfileScreen extends StatelessWidget {
     required this.defaults,
     required this.onOpenActivity,
     required this.onEditDefaults,
+    required this.onDeleteData,
     this.authService = const DisabledAuthService(),
     super.key,
   });
@@ -34,6 +37,7 @@ class ProfileScreen extends StatelessWidget {
   final VibeDefaultsController defaults;
   final void Function(Activity activity) onOpenActivity;
   final VoidCallback onEditDefaults;
+  final DeleteMyData onDeleteData;
   final AuthService authService;
 
   @override
@@ -97,6 +101,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.x6),
         AccountSection(authService: authService),
+        DeleteDataSection(authService: authService, onDelete: onDeleteData),
         const SizedBox(height: AppSpacing.x6),
         Text('Recently viewed', style: text.titleLarge),
         const SizedBox(height: AppSpacing.x2),

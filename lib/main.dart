@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/api/me_client.dart';
 import 'core/api/sync_client.dart';
 import 'core/auth/auth_service.dart';
 import 'core/auth/supabase_auth_service.dart';
@@ -112,6 +113,18 @@ class SidequestApp extends StatelessWidget {
     return SyncClient(auth: authService, baseUrl: c.apiBaseUrl);
   }
 
+  /// Account deletion needs the same conditions as sync.
+  MeClient? _meClient() {
+    final c = config;
+    if (c == null ||
+        c.activitySource != ActivitySource.api ||
+        c.apiBaseUrl.trim().isEmpty ||
+        !authService.isAvailable) {
+      return null;
+    }
+    return MeClient(auth: authService, baseUrl: c.apiBaseUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     final error = config?.configurationError;
@@ -137,6 +150,7 @@ class SidequestApp extends StatelessWidget {
               locationService: locationService,
               showLocationRationale: showLocationRationale,
               syncClient: _syncClient(),
+              meClient: _meClient(),
               updateClient: config?.activitySource == ActivitySource.api
                   ? HttpAppUpdateClient(baseUrl: config!.apiBaseUrl)
                   : null,
