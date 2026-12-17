@@ -1,14 +1,7 @@
-# Notice: software factory tooling
+# Notice
 
-These files are adapted from ZazenCodes Software Factory v2:
-
-- `factory/bin/` (`job`, `gate`, `route`), `factory/config.json`,
-  `factory/dashboard.html`
-- `factory/checks.sh`, adapted locally (the guard and the test calls)
-- `.claude/agents/*.md` and `.claude/skills/factory/SKILL.md`
-
-These are local to this repository and are not in upstream: `factory/tests/`
-and the CI wiring in `.github/workflows/ci.yml`.
+`factory/checks.sh` is adapted from ZazenCodes Software Factory v2 and changed
+locally. `factory/tests/` is local to this repository.
 
 - Upstream: https://github.com/zazencodes/zazencodes-season-3
 - Commit: `f5907928e6421be6957d6b82676102f0756d3ce2`
@@ -16,11 +9,6 @@ and the CI wiring in `.github/workflows/ci.yml`.
 - Licence: GNU General Public License, version 3. The full text is in
   `factory/LICENSE-upstream-GPL-3.0`.
 
-This tooling is development infrastructure. It is not part of the Sidequest app:
-the Flutter build does not bundle `factory/`, `.claude/` or `design/` (see
-`pubspec.yaml` and `docs/design/ASSET_RIGHTS.md`). Nothing under `factory/` is
-shipped to users.
-
-Before any of this tooling is included in a distributed build, or copied into
-code the app ships, the user must review the GPLv3 obligations for that
-distribution. Those obligations are not decided here.
+It is development tooling and is not part of the Sidequest app. Before it is
+included in a distributed build, or copied into code the app ships, the owner
+must review the GPLv3 obligations for that distribution.
