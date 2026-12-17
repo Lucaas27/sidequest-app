@@ -188,8 +188,11 @@ void main() {
       [_activity('a', 'Alpha')],
     ]);
     await pumpFeed(tester, repository: repo, width: 375);
-    expect(find.text('Could not load activities'), findsOneWidget);
-    expect(find.text('Check your connection, then try again.'), findsOneWidget);
+    expect(find.text('Nothing loaded yet'), findsOneWidget);
+    expect(
+      find.textContaining('needs a connection the first time'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     final size = tester.getSize(find.text('Retry'));
     expect(
@@ -211,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Could not load activities'), findsNothing);
+    expect(find.text('Nothing loaded yet'), findsNothing);
   });
 
   testWidgets('category chips filter the list', (tester) async {
