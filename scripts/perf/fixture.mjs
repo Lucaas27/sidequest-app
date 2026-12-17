@@ -90,6 +90,11 @@ const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applic
 // Serves `dir` (brotli, as Cloudflare does) and /v1/* with sample data after a
 // 150 ms pause (the staging response time). `log` receives every request path
 // and status, so a test can see 404s.
+// `options.mode()` (read on every request) picks how the list answers: 'normal',
+// 'empty' (no items), 'error' (HTTP 500) or 'slow' (20 s). Sign-in calls under
+// /auth/v1/ get a fixed answer here, so a build with fake Supabase settings
+// pointing at this server never contacts the outside. `options.api === false`
+// serves only the app (the build talks to a real address instead).
 // `options.items` replaces the sample list. `options.detail(id)` may return
 // {status, body} to answer one detail request itself. `options.pages` serves
 // paged lists. `options.image(path, res)` may answer a photo request and
@@ -101,10 +106,30 @@ export async function startServers(dir, log = () => {}, options = {}) {
   const png = testPng();
   const app = createServer(tls, (req, res) => {
     const u = new URL(req.url, 'https://x');
-    if (u.pathname.startsWith('/v1/')) {
+    if (u.pathname.startsWith('/auth/v1/') && options.api !== false) {
+      // Fake sign-in service: the code is never checked, nothing is stored.
+      res.setHeader('content-type', 'application/json');
+      res.setHeader('access-control-allow-origin', '*');
+      res.setHeader('access-control-allow-headers', '*');
+      if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+      if (u.pathname.endsWith('/otp')) res.end('{}');
+      else { res.statusCode = 400; res.end('{"error":"fixture","error_description":"sign-in is a fixture"}'); }
+      log(u.pathname, res.statusCode);
+      return;
+    }
+    if (u.pathname.startsWith('/v1/') && options.api !== false) {
+      const mode = options.mode?.() ?? 'normal';
+      const isList = u.pathname === '/v1/activities';
       setTimeout(() => {
         res.setHeader('content-type', 'application/json');
-        if (u.pathname === '/v1/activities' && options.pages) {
+        if (isList && mode === 'error') {
+          res.statusCode = 500;
+          res.end('{"error":{"code":"internal","message":"fixture failure"}}');
+          log(u.pathname, 500);
+          return;
+        }
+        if (isList && mode === 'empty') res.end(JSON.stringify({ items: [], cursor: null, sources: {} }));
+        else if (u.pathname === '/v1/activities' && options.pages) {
           // options.pages: a list of item lists. The cursor is the next page number.
           // A `category` query keeps only items of that category, as the Worker does.
           const n = Number(u.searchParams.get('cursor') ?? 0);
@@ -113,6 +138,7 @@ export async function startServers(dir, log = () => {}, options = {}) {
           res.end(JSON.stringify({ items: page, cursor: n + 1 < options.pages.length ? String(n + 1) : null, sources: {} }));
         } else if (u.pathname === '/v1/activities') res.end(JSON.stringify({ items, cursor: null, sources: {} }));
         else if (u.pathname === '/v1/me/saved') res.end('{"items":[]}'); // saved-spot sync, always empty
+        else if (u.pathname.startsWith('/v1/me')) { res.statusCode = 401; res.end('{"error":{"code":"unauthorized","message":"fixture"}}'); } // nobody is signed in
         else if (u.pathname.startsWith('/v1/activities/')) {
           const id = decodeURIComponent(u.pathname.split('/')[3]);
           const custom = options.detail?.(id);
@@ -121,8 +147,8 @@ export async function startServers(dir, log = () => {}, options = {}) {
           else if (item) res.end(JSON.stringify(item)); else { res.statusCode = 404; res.end('{"error":{"code":"not_found","message":"no"}}'); }
         } else if (u.pathname === '/v1/places/reverse') res.end(JSON.stringify({ city: 'London' }));
         else res.end('{}');
-        log(u.pathname, 200);
-      }, 150);
+        log(u.pathname, res.statusCode);
+      }, isList && mode === 'slow' ? 20000 : 150);
       return;
     }
     let p = join(dir, normalize(decodeURIComponent(u.pathname)));

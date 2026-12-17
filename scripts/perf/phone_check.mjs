@@ -1,5 +1,6 @@
 // Phone-size screenshots of the real release web app. One command, from the repo:
 //   node scripts/perf/phone_check.mjs [screen ...] [--out dir] [--prefix text] [--items file.json]
+//        [--mode normal|empty|error|slow] [--accounts] [--api-url https://...] [--privacy-url https://...]
 //
 // Builds the release web app (again only when its sources changed), serves it
 // with sample data from fixture.mjs, opens each screen in headless Chromium at
@@ -11,6 +12,11 @@
 //   node scripts/perf/phone_check.mjs "tonight=Filters>Tonight>Show spots"
 // The word "scroll" instead of a label moves the page down by 400 px.
 // --items replaces the sample activities with a JSON list in the API's shape.
+// --mode makes the fixture answer the activity list that way for every screen
+// (empty, error, slow); without it each screen uses its own mode.
+// --accounts builds with fake Supabase settings made at run time, so Profile
+// shows the sign-in button. --api-url builds against a real https address and
+// skips the fixture's data. Setup and limits: docs/WEB_STARTUP.md.
 // Setup and limits: docs/WEB_STARTUP.md, "Phone-size check".
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -23,12 +29,32 @@ import { startServers, loadPlaywright, launchOptions, sampleItems, APP_PORT, IMA
 const sizes = [[375, 667], [390, 844]];
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' }, 'privacy-url': { type: 'string' } },
+  options: {
+    out: { type: 'string' }, prefix: { type: 'string', default: '' }, items: { type: 'string' }, 'privacy-url': { type: 'string' },
+    mode: { type: 'string' }, accounts: { type: 'boolean', default: false }, 'api-url': { type: 'string' },
+  },
 });
+const modes = ['normal', 'empty', 'error', 'slow'];
+if (opt.mode && !modes.includes(opt.mode)) { console.error(`--mode must be one of ${modes.join(', ')}.`); process.exit(2); }
+// A real API address: https only, no user info, no path (the app's own rule).
+let apiUrl = null;
+if (opt['api-url']) {
+  try {
+    const u = new URL(opt['api-url']);
+    if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) throw new Error('bad');
+    apiUrl = u.origin;
+  } catch { console.error('--api-url must be a plain https address such as https://api.example.com.'); process.exit(2); }
+}
+const liveApi = apiUrl !== null;
 const items = opt.items ? JSON.parse(readFileSync(opt.items, 'utf8')) : sampleItems();
-const first = items[0]?.title;
+// With a real API the first activity is not known, so screens wait for Filters.
+const first = liveApi ? undefined : items[0]?.title;
 
 // Labels to tap from Explore, then a text that proves the screen is open.
+// `mode` is how the fixture answers the list for that screen (default normal).
+// `accounts` marks a screen that needs --accounts. In slow mode the page does
+// not wait for the list: the picture shows the wait.
+const readyText = { empty: 'No activities available right now', error: 'Could not load activities' };
 const screens = {
   explore: { taps: [], see: first ?? 'Filters' },
   filters: { taps: ['Filters'], see: 'Max distance' },
@@ -37,16 +63,31 @@ const screens = {
   map: { taps: ['Map'], see: 'List' },
   saved: { taps: ['Saved'], see: 'Saved spots' },
   profile: { taps: ['Profile'], see: 'Your vibe defaults' },
+  signin: { taps: ['Profile', 'Sign in or create account'], see: 'Enter your email. We will send you a 6-digit code.', accounts: true },
+  delete: { taps: ['Profile', 'Delete my data'], see: 'Delete my data?' },
+  'explore-empty': { mode: 'empty', taps: [], see: 'No activities available right now' },
+  'explore-error': { mode: 'error', taps: [], see: 'Retry' },
+  'explore-slow': { mode: 'slow', taps: [], see: 'Mood Quiz' },
+  'saved-empty': { taps: ['Saved'], see: 'No saved spots yet' },
+  'no-results': { mode: 'empty', taps: ['Filters', 'Tonight', 'Show spots'], see: 'No spots match these filters' },
+  'filters-empty': { mode: 'empty', taps: ['Filters'], see: 'Max distance' },
 };
-const wanted = (positionals.length ? positionals : Object.keys(screens)).map((arg) => {
+// Screens that need the fake sign-in settings are left out of a run that does
+// not ask for them, so the old pictures stay the same.
+const wanted = (positionals.length ? positionals : Object.keys(screens).filter((n) => opt.accounts || !screens[n].accounts)).map((arg) => {
   const [name, path] = arg.split(/=(.*)/s);
   const screen = path ? { taps: path.split('>').map((s) => s.trim()) } : screens[name];
   if (!screen || !/^[\w-]+$/.test(name)) {
     console.error(`Unknown screen "${arg}". Use ${Object.keys(screens).join(', ')} or "name=Label>Label".`);
     process.exit(2);
   }
+  if (screen.accounts && !opt.accounts) {
+    console.error(`Screen "${name}" needs --accounts (a build with fake Supabase settings).`);
+    process.exit(2);
+  }
   return { name, ...screen };
 });
+if (liveApi && wanted.some((s) => s.mode || opt.mode)) console.log('Note: --api-url is set, so the fixture modes do not apply; screens show what that API answers.');
 
 const root = resolve(fileURLToPath(import.meta.url), '../../..');
 const work = join(root, 'build', 'phone-check'); // build/ is git-ignored
@@ -54,7 +95,13 @@ const web = join(work, 'web');
 const out = opt.out ? resolve(opt.out) : join(work, 'shots');
 
 function build() {
-  const flags = ['--release', '--no-web-resources-cdn', '--no-wasm-dry-run', '--dart-define=ACTIVITY_SOURCE=api', `--dart-define=API_BASE_URL=https://127.0.0.1:${APP_PORT}`];
+  const flags = ['--release', '--no-web-resources-cdn', '--no-wasm-dry-run', '--dart-define=ACTIVITY_SOURCE=api', `--dart-define=API_BASE_URL=${apiUrl ?? `https://127.0.0.1:${APP_PORT}`}`];
+  if (opt.accounts) {
+    // Fake settings that point at the fixture. Made here, never stored in a file
+    // that is tracked. The same text every run, so the build can be reused.
+    const fake = createHash('sha256').update('phone-check-fake-settings').digest('hex').slice(0, 40);
+    flags.push(`--dart-define=SUPABASE_URL=https://127.0.0.1:${APP_PORT}`, `--dart-define=SUPABASE_PUBLISHABLE_KEY=fake-${fake}`);
+  }
   if (opt['privacy-url']) flags.push(`--dart-define=PRIVACY_POLICY_URL=${opt['privacy-url']}`); // shows the Profile policy link
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', 'lib', 'web', 'assets', 'pubspec.yaml', 'pubspec.lock', 'scripts/web'], { cwd: root, encoding: 'utf8' });
   const hash = createHash('sha256').update(flags.join(' '));
@@ -129,12 +176,14 @@ build();
 mkdirSync(out, { recursive: true });
 const { chromium } = await loadPlaywright();
 const missing = [];
-const servers = await startServers(web, (path, status) => { if (status === 404 && path !== '/missing.png') missing.push(path); }, { items });
+let mode = 'normal';
+const servers = await startServers(web, (path, status) => { if (status === 404 && path !== '/missing.png') missing.push(path); }, { items, mode: () => mode, api: !liveApi });
 const browser = await chromium.launch(launchOptions());
 let failed = false;
 
 for (const [width, height] of sizes) {
   for (const screen of wanted) {
+    mode = opt.mode ?? screen.mode ?? 'normal';
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true });
     // Nothing outside this machine is contacted.
     let noStreets = false; // MapLibre is one of the blocked addresses,
@@ -147,7 +196,8 @@ for (const [width, height] of sizes) {
     const problems = [];
     // Expected and left out: the photo server's missing photo and lack of CORS
     // (as in smoke_release.mjs), and the outside addresses blocked above.
-    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED');
+    // In error mode the browser also logs the fixture's 500 answer.
+    const expected = (text) => text.includes(`:${IMAGE_PORT}/`) || text.includes('ERR_FAILED') || (mode === 'error' && text.includes('status of 500'));
     page.on('pageerror', (error) => {
       if (noStreets && /^(Error)?$/.test(error.message) && mapErrors++ === 0) return;
       problems.push(`page error: ${error.message || error.stack}`);
@@ -160,7 +210,7 @@ for (const [width, height] of sizes) {
       await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
       await tap(page, 'Choose a city');
       await tap(page, 'London');
-      await waitFor(page, first ?? 'Filters');
+      if (!(mode === 'slow' && !liveApi)) await waitFor(page, liveApi ? 'Filters' : readyText[mode] ?? first ?? 'Filters');
       for (const label of screen.taps) { await page.waitForTimeout(500); await (label === 'scroll' ? scroll(page, 400) : tap(page, label)); }
       if (screen.see) await waitFor(page, screen.see);
     } catch (error) { problems.push(error.message.split('\n')[0]); }
