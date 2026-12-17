@@ -51,6 +51,7 @@ class AppShell extends StatefulWidget {
     this.syncClient,
     this.meClient,
     this.privacyPolicyUri,
+    this.feedbackUri,
     this.linkLauncher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
@@ -59,6 +60,9 @@ class AppShell extends StatefulWidget {
 
   /// Public privacy policy page. Null hides the Profile link.
   final Uri? privacyPolicyUri;
+
+  /// Email draft for feedback. Null hides the Profile row.
+  final Uri? feedbackUri;
   final HostSiteLauncher linkLauncher;
 
   /// Profile preferences. The shell creates and owns one when null.
@@ -424,6 +428,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         defaults: _defaults,
                         onDeleteData: _deleteMyData,
                         privacyPolicyUri: widget.privacyPolicyUri,
+                        feedbackUri: widget.feedbackUri,
                         linkLauncher: widget.linkLauncher,
                         onOpenActivity: (a) => openActivityDetail(
                           context,

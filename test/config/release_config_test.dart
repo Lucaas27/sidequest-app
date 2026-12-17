@@ -14,6 +14,7 @@ const _keys = {
   'SUPABASE_URL',
   'SUPABASE_PUBLISHABLE_KEY',
   'PRIVACY_POLICY_URL',
+  'FEEDBACK_EMAIL',
 };
 
 Map<String, dynamic> _readJson(String path) {

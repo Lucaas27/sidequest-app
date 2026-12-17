@@ -1,3 +1,5 @@
+import '../wording/feedback_wording.dart';
+
 /// Where the activities come from. Unknown values are rejected at startup.
 enum ActivitySource {
   sample,
@@ -28,6 +30,7 @@ class AppConfig {
     this.supabaseUrl = '',
     this.supabasePublishableKey = '',
     this.privacyPolicyUrl = '',
+    this.feedbackEmail = '',
   });
 
   final ActivitySource activitySource;
@@ -42,6 +45,26 @@ class AppConfig {
 
   /// Address of the public privacy policy page. Empty hides the Profile link.
   final String privacyPolicyUrl;
+
+  /// Address that receives tester feedback. Empty hides the Profile row.
+  final String feedbackEmail;
+
+  /// A mailto address with the subject and prompts, only when [feedbackEmail]
+  /// is a plain email address, else null. Nothing else goes in the draft.
+  Uri? get feedbackUri {
+    final raw = feedbackEmail.trim();
+    const part = r'[^\s@?&#%:/,;<>"]+';
+    final match = RegExp('$part@$part\\.$part').matchAsPrefix(raw);
+    if (match == null || match.end != raw.length) return null;
+    return Uri(
+      scheme: 'mailto',
+      path: raw,
+      query: [
+        'subject=${Uri.encodeComponent(FeedbackWording.subject)}',
+        'body=${Uri.encodeComponent(FeedbackWording.body)}',
+      ].join('&'),
+    );
+  }
 
   /// The policy address when it is a plain https address, else null.
   Uri? get privacyPolicyUri {
@@ -85,5 +108,6 @@ class AppConfig {
       'SUPABASE_PUBLISHABLE_KEY',
     ),
     privacyPolicyUrl: const String.fromEnvironment('PRIVACY_POLICY_URL'),
+    feedbackEmail: const String.fromEnvironment('FEEDBACK_EMAIL'),
   );
 }

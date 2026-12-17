@@ -16,6 +16,7 @@ import '../application/recently_viewed_controller.dart';
 import '../application/vibe_defaults_controller.dart';
 import 'account_section.dart';
 import 'delete_data_section.dart';
+import 'feedback_row.dart';
 import 'privacy_policy_row.dart';
 
 /// Profile tab: identity, recently viewed spots, vibe defaults and
@@ -31,6 +32,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onDeleteData,
     this.authService = const DisabledAuthService(),
     this.privacyPolicyUri,
+    this.feedbackUri,
     this.linkLauncher = const UrlLauncherHostSiteLauncher(),
     super.key,
   });
@@ -44,6 +46,7 @@ class ProfileScreen extends StatelessWidget {
   final DeleteMyData onDeleteData;
   final AuthService authService;
   final Uri? privacyPolicyUri;
+  final Uri? feedbackUri;
   final HostSiteLauncher linkLauncher;
 
   @override
@@ -108,6 +111,8 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.x6),
         AccountSection(authService: authService),
         DeleteDataSection(authService: authService, onDelete: onDeleteData),
+        if (feedbackUri case final uri?)
+          FeedbackRow(uri: uri, launcher: linkLauncher),
         if (privacyPolicyUri case final uri?)
           PrivacyPolicyRow(uri: uri, launcher: linkLauncher),
         const SizedBox(height: AppSpacing.x6),
