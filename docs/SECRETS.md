@@ -20,6 +20,7 @@ history is not enough: GitHub caches, forks and clones keep the old value.
 | Supabase database password (development project) | Password manager only. Never in the repo | Supabase dashboard > Project Settings > Database: reset the password, then update the password manager |
 | Supabase service-role or secret key | Nowhere in the app or repo. Only if a later task needs it: a Worker secret or GitHub secret. Never logged | Supabase dashboard > Project Settings > API Keys: create a new secret key, update the Worker or GitHub secret, then delete the old key |
 | Supabase publishable key (public, but kept out of git) | Ignored `config/staging.json` or `config/production.json`, passed with `--dart-define-from-file` | Supabase dashboard > Project Settings > API Keys: create a new publishable key, update the ignored config, rebuild, then delete the old key |
+| Supabase publishable key for the Worker (public config, not a secret) | Repository variables `SUPABASE_PUBLISHABLE_KEY_STAGING` and `SUPABASE_PUBLISHABLE_KEY_PRODUCTION`; the deploy writes it into the Worker as a plain var. Deploy refuses a secret-looking value | Same as the row above, then update the variables and redeploy |
 | Supabase project URL and JWKS URL (public, not secrets) | Project URL in the same ignored config. JWKS URL as a Worker var | Change only if the project is replaced. Setup guide: [setup/SUPABASE.md](setup/SUPABASE.md) |
 
 The private web preview adds no secret. Its deploy uses the same
