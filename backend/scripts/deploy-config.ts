@@ -51,6 +51,32 @@ export function supabaseUrl(target: Target, env: Record<string, string | undefin
   }
 }
 
+export const SUPABASE_KEY_NAMES: Record<Target, string> = {
+  staging: 'SUPABASE_PUBLISHABLE_KEY_STAGING',
+  production: 'SUPABASE_PUBLISHABLE_KEY_PRODUCTION',
+};
+
+/** The public (publishable) key for this environment, or null with a reason. A secret or service-role key is refused. Never echoes the value. */
+export function supabasePublishableKey(target: Target, env: Record<string, string | undefined>): { key: string | null; warning?: string } {
+  const name = SUPABASE_KEY_NAMES[target];
+  const raw = env[name]?.trim();
+  if (!raw) return { key: null, warning: `${name} is not set. Saved spots will answer 503 until it is.` };
+  if (raw.startsWith('sb_secret_') || !/^[A-Za-z0-9._-]+$/.test(raw)) {
+    return { key: null, warning: `${name} is not a publishable key, so it was left out. Saved spots will answer 503.` };
+  }
+  return { key: raw };
+}
+
+/** Puts the publishable key into this environment's vars. Null leaves the empty default. */
+export function renderPublishableKey(toml: string, target: Target, key: string | null): string {
+  if (!key) return toml;
+  const start = toml.indexOf(`[env.${target}]\n`);
+  const empty = 'SUPABASE_PUBLISHABLE_KEY = ""';
+  const at = start < 0 ? -1 : toml.indexOf(empty, start);
+  if (at < 0) throw new Error(`wrangler.toml has no SUPABASE_PUBLISHABLE_KEY for ${target}.`);
+  return toml.slice(0, at) + `SUPABASE_PUBLISHABLE_KEY = "${key}"` + toml.slice(at + empty.length);
+}
+
 /** Puts the Supabase address into this environment's vars. Empty or null leaves the empty default. */
 export function renderSupabase(toml: string, target: Target, url: string | null): string {
   if (!url) return toml;
@@ -87,7 +113,13 @@ async function main(argv: string[]): Promise<number> {
   const { readFileSync, writeFileSync } = await import('node:fs');
   const supabase = supabaseUrl(target, process.env);
   if (supabase.warning) console.warn(`::warning::${supabase.warning}`);
-  const out = renderSupabase(render(readFileSync('wrangler.toml', 'utf8'), target, process.env[PLACEHOLDERS[target]] as string), target, supabase.url);
+  const publishable = supabasePublishableKey(target, process.env);
+  if (publishable.warning) console.warn(`::warning::${publishable.warning}`);
+  const out = renderPublishableKey(
+    renderSupabase(render(readFileSync('wrangler.toml', 'utf8'), target, process.env[PLACEHOLDERS[target]] as string), target, supabase.url),
+    target,
+    publishable.key,
+  );
   writeFileSync('wrangler.generated.toml', out);
   console.log(`Wrote wrangler.generated.toml for ${target} (git-ignored).`);
   return 0;
