@@ -87,7 +87,9 @@ async function call(
     });
     if (response.status === 401) return { ok: false, reason: 'unauthorized' };
     if (!response.ok) return { ok: false, reason: 'failed' };
-    return { ok: true, value: await response.json() };
+    // A function that returns nothing answers with an empty body.
+    const text = await response.text();
+    return { ok: true, value: text.trim() === '' ? null : JSON.parse(text) };
   } catch {
     return { ok: false, reason: 'failed' };
   }
@@ -199,4 +201,10 @@ export async function applyPreferences(
   if (!result.ok) return result;
   const stored = toStored(result.value);
   return stored ? { ok: true, value: stored } : { ok: false, reason: 'failed' };
+}
+
+/** Deletes the caller's own rows and sign-in identity through the database function. An empty or null answer is success. */
+export async function deleteAccount(env: SyncEnv, authorization: string, fetcher: SyncFetch = fetch): Promise<SyncResult<null>> {
+  const result = await call(env, authorization, 'rpc/delete_my_account', { method: 'POST', body: {} }, fetcher);
+  return result.ok ? { ok: true, value: null } : result;
 }
