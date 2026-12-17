@@ -14,7 +14,7 @@ describe('contract validator', () => {
   });
 
   it('rejects a provider status outside the enum', () => {
-    const errors = validateAgainstContract('ProviderHealth', { id: 'viator', status: 'down' });
+    const errors = validateAgainstContract('ProviderHealth', { id: 'viator', status: 'down', breaker: 'closed', quota: { used: 0, limit: 10 } });
     expect(errors).toEqual(['$.status must be one of ok, cached, degraded, off']);
   });
 
@@ -32,5 +32,12 @@ describe('contract validator', () => {
   it('treats a price with an out-of-range currency code as invalid', () => {
     const errors = validate({ $ref: '#/components/schemas/Price' }, { kind: 'free', from: null, to: null, currency: 'gbp' }, '$');
     expect(errors).toEqual(['$.currency does not match ^[A-Z]{3}$']);
+  });
+});
+
+describe('ProviderHealth breaker and quota', () => {
+  it('rejects a bad breaker and a non-integer quota', () => {
+    const errors = validateAgainstContract('ProviderHealth', { id: 'viator', status: 'ok', breaker: 'half', quota: { used: 1.5, limit: 10 } });
+    expect(errors.length).toBeGreaterThan(0);
   });
 });

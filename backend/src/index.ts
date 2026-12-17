@@ -1,4 +1,4 @@
-import type { ActivityQuery, ErrorBody } from './types';
+import type { ActivityQuery, ErrorBody, ProviderId } from './types';
 import { ViatorProvider } from './providers/viator';
 import { GeoapifyProvider } from './providers/geoapify';
 import { TicketmasterProvider } from './providers/ticketmaster';
@@ -8,7 +8,7 @@ import type { ActivityProvider } from './providers/adapter';
 import { verifyBearer } from './auth';
 import { checkRateLimit } from './ratelimit';
 import type { RateLimiter } from './ratelimit';
-import { getActivity, searchActivities } from './activities';
+import { getActivity, readProviderState, searchActivities } from './activities';
 import { buildLogRecord } from './log';
 import type { LogInput } from './log';
 
@@ -219,7 +219,21 @@ async function handle(request: Request, env: Env, context: ExecutionContext, tra
     if (request.method !== 'GET') {
       return errorResponse(405, 'method_not_allowed', 'Use GET');
     }
-    return json({ status: 'ok', version: env.API_VERSION, providers: [] });
+    const keys: Record<ProviderId, string | undefined> = {
+      viator: env.VIATOR_API_KEY,
+      ticketmaster: env.TICKETMASTER_API_KEY,
+      skiddle: env.SKIDDLE_API_KEY,
+      geoapify: env.GEOAPIFY_API_KEY,
+    };
+    const ids = Object.keys(keys) as ProviderId[];
+    const states = await readProviderState(env.CACHE ?? { get: async () => null }, ids, new Date());
+    const providers = states.map((state) => ({
+      id: state.id,
+      status: !keys[state.id] ? 'off' : state.breaker === 'open' ? 'degraded' : 'ok',
+      breaker: state.breaker,
+      quota: state.quota,
+    }));
+    return json({ status: 'ok', version: env.API_VERSION, providers });
   }
 
   if (isLimitedRoute(url.pathname) && request.method === 'GET') {
