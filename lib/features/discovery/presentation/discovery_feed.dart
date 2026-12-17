@@ -354,14 +354,14 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
               );
             }
             if (items == null) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Could not load activities'),
-                    TextButton(onPressed: _retry, child: const Text('Retry')),
-                  ],
-                ),
+              return _MessageState(
+                key: const Key('feedError'),
+                icon: LucideIcons.wifiOff,
+                title: 'Could not load activities',
+                hint: 'Check your connection, then try again.',
+                actionLabel: 'Retry',
+                onAction: _retry,
+                centered: true,
               );
             }
             return ListenableBuilder(
@@ -556,9 +556,17 @@ class _DiscoveryFeedState extends State<DiscoveryFeed> {
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.pageMargin,
                             ),
-                            child: _EmptyState(
-                              onClear: filters.isDefault && _category == 0
-                                  ? null
+                            child: _MessageState(
+                              key: const Key('feedEmpty'),
+                              icon: LucideIcons.searchX,
+                              title: filters.isDefault && _category == 0
+                                  ? 'No activities available right now'
+                                  : 'No spots match these filters',
+                              actionLabel: filters.isDefault && _category == 0
+                                  ? 'Try again'
+                                  : 'Clear filters',
+                              onAction: filters.isDefault && _category == 0
+                                  ? _retry
                                   : _clearFilters,
                             ),
                           ),
@@ -819,43 +827,70 @@ class _QuizCard extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onClear});
+/// Empty and error messages: an icon, what happened, a hint and one button.
+class _MessageState extends StatelessWidget {
+  const _MessageState({
+    required this.icon,
+    required this.title,
+    this.hint,
+    required this.actionLabel,
+    required this.onAction,
+    this.centered = false,
+    super.key,
+  });
 
-  final VoidCallback? onClear;
+  final IconData icon;
+  final String title;
+  final String? hint;
+  final String actionLabel;
+  final VoidCallback onAction;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.x6,
-        // Keeps Clear filters clear of the floating Map pill.
-        bottom: 44 + 2 * AppSpacing.pageMargin + AppSpacing.x6,
+    final column = Padding(
+      padding: EdgeInsets.only(
+        top: centered ? AppSpacing.x6 : AppSpacing.x4,
+        left: AppSpacing.pageMargin,
+        right: AppSpacing.pageMargin,
+        // Keeps the button clear of the floating Map pill.
+        bottom: centered ? 0 : 44 + 2 * AppSpacing.pageMargin + AppSpacing.x6,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(LucideIcons.searchX, size: 40, color: scheme.onSurfaceVariant),
+          Icon(icon, size: 40, color: scheme.onSurfaceVariant),
           const SizedBox(height: AppSpacing.x2),
           Text(
-            onClear == null
-                ? 'No activities available right now'
-                : 'No spots match these filters',
+            title,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium,
           ),
-          if (onClear != null) const SizedBox(height: AppSpacing.x4),
-          if (onClear != null)
-            FeedChip(
-              label: 'Clear filters',
-              fill: scheme.primary,
-              foreground: scheme.onPrimary,
-              onTap: onClear!,
+          if (hint != null) ...[
+            const SizedBox(height: AppSpacing.x1),
+            Text(
+              hint!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
+          ],
+          const SizedBox(height: AppSpacing.x4),
+          FeedChip(
+            label: actionLabel,
+            fill: scheme.primary,
+            foreground: scheme.onPrimary,
+            onTap: onAction,
+          ),
         ],
       ),
     );
+    return centered
+        ? Center(child: SingleChildScrollView(child: column))
+        : column;
   }
 }
 
