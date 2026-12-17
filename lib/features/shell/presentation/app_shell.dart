@@ -1,4 +1,5 @@
 import '../../../core/auth/auth_service.dart';
+import '../../../core/api/sync_client.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../activities/data/sample_activity_repository.dart';
 import '../../activities/domain/activity_repository.dart';
 import '../../discovery/application/filter_controller.dart';
 import '../../discovery/application/saved_controller.dart';
+import '../../discovery/application/saved_sync.dart';
 import '../../discovery/presentation/discovery_feed.dart';
 import '../../discovery/presentation/filters_sheet.dart';
 import '../../discovery/presentation/saved_spots_screen.dart';
@@ -37,6 +39,7 @@ class AppShell extends StatefulWidget {
     this.updateClient,
     this.buildNumber,
     this.authService = const DisabledAuthService(),
+    this.syncClient,
     super.key,
   });
 
@@ -49,6 +52,9 @@ class AppShell extends StatefulWidget {
   final AppUpdateClient? updateClient;
   final int? buildNumber;
   final AuthService authService;
+
+  /// Copies saved spots to the account. Null keeps them on the phone only.
+  final SyncClient? syncClient;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -64,6 +70,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   final FilterController _filters = FilterController();
   final SavedController _saved = SavedController();
+  late final SavedSync _sync = SavedSync(
+    saved: _saved,
+    auth: widget.authService,
+    client: widget.syncClient,
+  );
   late final PreferencesController _preferences =
       widget.preferences ?? PreferencesController();
   late final LocationController _location = LocationController(
@@ -89,7 +100,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _preferences.load();
     _preferences.addListener(_locationPreferenceChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _prepareLocation());
-    _saved.load();
+    _sync.start(_saved.load());
     _recent.load();
     _loadDefaults();
     _checkForUpdate();
@@ -101,6 +112,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _checkForUpdate();
       widget.authService.restoreSession();
+      _sync.resume();
     }
   }
 
@@ -251,6 +263,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _preferences.dispose();
     _location.dispose();
     _filters.dispose();
+    _sync.dispose();
     _saved.dispose();
     _recent.dispose();
     _defaults.dispose();

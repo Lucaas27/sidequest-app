@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join, extname, normalize, resolve } from 'node:path';
 import { brotliCompressSync, deflateSync, constants } from 'node:zlib';
 
-export const APP_PORT = 8443; // the build must use API_BASE_URL=https://127.0.0.1:8443
-export const IMAGE_PORT = 8444; // a second origin for photos, with no CORS header
+export const APP_PORT = Number(process.env.FIXTURE_APP_PORT ?? 8443); // the build must use API_BASE_URL=https://127.0.0.1:<this port>
+export const IMAGE_PORT = Number(process.env.FIXTURE_IMAGE_PORT ?? 8444); // a second origin for photos, with no CORS header
 export const HOST_URL = 'https://events.example.test/london-jazz'; // never contacted
 
 // Playwright: PLAYWRIGHT_MODULE (path to the playwright package folder), else a
@@ -103,6 +103,7 @@ export async function startServers(dir, log = () => {}, options = {}) {
       setTimeout(() => {
         res.setHeader('content-type', 'application/json');
         if (u.pathname === '/v1/activities') res.end(JSON.stringify({ items, cursor: null, sources: {} }));
+        else if (u.pathname === '/v1/me/saved') res.end('{"items":[]}'); // saved-spot sync, always empty
         else if (u.pathname.startsWith('/v1/activities/')) {
           const id = decodeURIComponent(u.pathname.split('/')[3]);
           const custom = options.detail?.(id);
