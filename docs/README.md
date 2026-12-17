@@ -16,7 +16,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 
 | Topic | Source of truth | Status |
 |---|---|---|
-| What is built, what is pending, and the issue for each | [`docs/STATUS.md`](STATUS.md) | Current as of 2026-12-12. Update it in the PR that changes a status |
+| What is built, what is pending, and the issue for each | [`docs/STATUS.md`](STATUS.md) | Current as of 2026-12-17. Update it in the PR that changes a status |
 | How fast the web preview loads, how it is measured, what still slows it, and the phone-size screenshot check | [`docs/WEB_STARTUP.md`](WEB_STARTUP.md) | Measured 2026-12-15 |
 | Product purpose, users, MVP scope, edge cases, product decision log | [`PRODUCT.md`](../PRODUCT.md) | Approved (MVP scope and decision log) |
 | Product vision (identity, audience, long-term ambition) | [`docs/PRODUCT_VISION.md`](PRODUCT_VISION.md) | Approved identity and current activity discovery scope; additional location-aware recommendations remain an ambition. |
@@ -29,6 +29,7 @@ Nothing marked Proposed may be written into code, tests or screens as a requirem
 | What the software factory may decide (the 2026-12-04 delegation) | [`CLAUDE.md`](../CLAUDE.md) "Design capability (Stitch)" and "Reserved for the owner" | Approved (2026-12-04). Authoritative for the software factory |
 | Secrets: where they live, rotation, secret scanning and the pre-commit hook | [`docs/SECRETS.md`](SECRETS.md) | Approved (#106, #114). Enable the hook with `git config core.hooksPath scripts/hooks` |
 | Safe Cloudflare and Supabase MCP setup for Claude Code and Codex | [`docs/CLOUD_MCP.md`](CLOUD_MCP.md) | Read-only development connections and approval boundaries (#169) |
+| Owner launch checklist: the single ordered list of steps only the owner can do, linking to the detailed guides | [`docs/setup/OWNER_LAUNCH.md`](setup/OWNER_LAUNCH.md) | Written 2026-12-17. Add new owner-only steps here |
 | Supabase development project setup (owner guide: project, anonymous sign-in, signing keys, JWKS check) | [`docs/setup/SUPABASE.md`](setup/SUPABASE.md) | Guide written, waiting for the owner (#170) |
 | Activity provider accounts (Viator, Ticketmaster, Skiddle, Geoapify) and staging Worker secrets | [`docs/setup/PROVIDERS.md`](setup/PROVIDERS.md) | Owner guide (#171). Placeholders only; checks print a status or count, never a key |
 | Private web preview on every push to `main` (one-time owner steps, opening it on a phone, the checks each run makes, reading the run summary). Staging only | [`docs/setup/WEB_PREVIEW.md`](setup/WEB_PREVIEW.md) | Owner guide. Custom Domain and Access set up and checked 2026-12-15 |
