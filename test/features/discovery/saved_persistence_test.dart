@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -10,6 +12,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sidequest/core/theme/app_theme.dart';
 import 'package:sidequest/features/activities/data/activity_snapshot.dart';
+import 'package:sidequest/features/activities/data/api_activity_repository.dart';
 import 'package:sidequest/features/activities/data/sample_activity_repository.dart';
 import 'package:sidequest/features/activities/domain/activity.dart';
 import 'package:sidequest/features/activities/domain/activity_query.dart';
@@ -32,6 +35,16 @@ base class _ThrowingPlatform extends InMemorySharedPreferencesAsync {
     String value,
     SharedPreferencesOptions options,
   ) => throw Exception('write failed');
+}
+
+/// Says the answer came from the phone's copy, and that the copy is empty.
+class _OfflineNullRepo extends ApiActivityRepository {
+  _OfflineNullRepo() : super(baseUrl: 'https://example.test') {
+    offline = true;
+  }
+
+  @override
+  Future<Activity?> getActivity(String id) async => null;
 }
 
 class _Repo implements ActivityRepository {
@@ -285,6 +298,68 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Try again'), findsNothing);
       expect(find.textContaining("Couldn't check"), findsNothing);
+      saved.dispose();
+    });
+
+    testWidgets('network down: a saved spot opens with a saved-earlier note', (
+      tester,
+    ) async {
+      final saved = SavedController()..toggle(bareActivity);
+      final repo = ApiActivityRepository(
+        baseUrl: 'https://example.test',
+        client: MockClient((_) async => throw http.ClientException('down')),
+        storage: SharedPreferencesAsync(),
+      );
+      await pump(tester, repo, saved);
+      expect(find.text(bareActivity.title), findsOneWidget);
+      expect(find.text('No longer listed'), findsNothing);
+      expect(find.byType(MaterialBanner), findsNothing);
+      expect(find.textContaining('Saved earlier'), findsOneWidget);
+      expect(find.textContaining('may be out of date'), findsOneWidget);
+      expect(saved.isSaved(bareActivity.id), isTrue);
+      saved.dispose();
+    });
+
+    testWidgets('a copy kept on the phone is never read as a removal', (
+      tester,
+    ) async {
+      final saved = SavedController()..toggle(bareActivity);
+      final repo = _OfflineNullRepo();
+      await pump(tester, repo, saved);
+      expect(find.text('No longer listed'), findsNothing);
+      expect(find.text(bareActivity.title), findsOneWidget);
+      expect(find.textContaining('Saved earlier'), findsOneWidget);
+      saved.dispose();
+    });
+
+    testWidgets('offline with a stored copy says when it was fetched', (
+      tester,
+    ) async {
+      final saved = SavedController()..toggle(bareActivity);
+      var down = false;
+      final id = bareActivity.id;
+      final body = jsonEncode({
+        'id': id,
+        'title': bareActivity.title,
+        'kind': 'experience',
+        'source': 'viator',
+        'price': {'kind': 'free'},
+      });
+      final repo = ApiActivityRepository(
+        baseUrl: 'https://example.test',
+        client: MockClient(
+          (_) async =>
+              down ? throw http.ClientException('x') : http.Response(body, 200),
+        ),
+        storage: SharedPreferencesAsync(),
+        now: () => DateTime.utc(2026, 12, 17, 9, 30),
+      );
+      await repo.getActivity(id);
+      down = true;
+      await pump(tester, repo, saved);
+      expect(find.text('No longer listed'), findsNothing);
+      expect(find.textContaining('Saved earlier, on'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       saved.dispose();
     });
 

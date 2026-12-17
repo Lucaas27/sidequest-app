@@ -187,7 +187,10 @@ void main() {
       await tester.tap(find.text('Visit host site'));
       await tester.pump();
 
-      expect(find.text("Couldn't open the host site"), findsOneWidget);
+      expect(
+        find.text("Opening the host's site needs a connection."),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }
