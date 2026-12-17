@@ -27,7 +27,7 @@ FLUTTER_REWRITES_ANALYSIS = (
 )
 PYTHON_WRITES_BYTECODE = (
     "#!/usr/bin/env bash\n"
-    "mkdir -p factory/bin/__pycache__ && touch factory/bin/__pycache__/job.cpython-313.pyc\n"
+    "mkdir -p factory/tests/__pycache__ && touch factory/tests/__pycache__/guard.cpython-313.pyc\n"
 )
 
 
