@@ -78,16 +78,17 @@ class _DeleteDataSectionState extends State<DeleteDataSection> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.x2),
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.x2),
+      child: SizedBox(
+        width: double.infinity,
         child: TextButton(
           key: const Key('deleteMyData'),
           onPressed: _busy ? null : _tap,
           style: TextButton.styleFrom(
             foregroundColor: scheme.error,
             minimumSize: const Size(48, 48),
+            alignment: Alignment.centerLeft,
           ),
           child: const Text('Delete my data'),
         ),
