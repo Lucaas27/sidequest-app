@@ -155,33 +155,32 @@
     "/me/preferences": {
       "get": {
         "operationId": "getPreferences",
-        "summary": "Vibe defaults and alert settings",
+        "summary": "Stored preferences of the signed-in user",
         "security": [{ "supabaseAccessToken": [] }],
         "responses": {
           "200": {
-            "description": "Preferences",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
+            "description": "The stored preferences, or null in preferences when none were saved yet",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoredPreferences" } } }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "501": { "$ref": "#/components/responses/NotImplemented" }
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
         }
       },
       "put": {
         "operationId": "putPreferences",
-        "summary": "Replace the preferences",
+        "summary": "Replace the preferences. A change older than the stored one is ignored and the stored preferences come back.",
         "security": [{ "supabaseAccessToken": [] }],
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
-        },
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PreferencesChange" } } } },
         "responses": {
           "200": {
-            "description": "Stored preferences",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Preferences" } } }
+            "description": "The stored preferences",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoredPreferences" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "501": { "$ref": "#/components/responses/NotImplemented" }
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/SyncNotConfigured" }
         }
       }
     },
@@ -418,14 +417,33 @@
       },
       "Preferences": {
         "type": "object",
-        "required": ["moods", "maxPrice", "maxDistanceMi", "locationAlerts", "weekendEventAlerts"],
+        "required": ["locationServices", "moods", "maxPrice", "maxDistance", "currency", "distanceUnit"],
         "additionalProperties": false,
         "properties": {
-          "moods": { "type": "array", "items": { "type": "string" } },
+          "locationServices": { "type": "boolean" },
+          "moods": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 100 } },
           "maxPrice": { "type": ["number", "null"], "minimum": 0 },
-          "maxDistanceMi": { "type": ["number", "null"], "minimum": 0 },
-          "locationAlerts": { "type": "boolean" },
-          "weekendEventAlerts": { "type": "boolean" }
+          "maxDistance": { "type": ["number", "null"], "minimum": 0 },
+          "currency": { "type": "string", "minLength": 1, "maxLength": 10 },
+          "distanceUnit": { "type": "string", "minLength": 1, "maxLength": 10 }
+        }
+      },
+      "PreferencesChange": {
+        "type": "object",
+        "required": ["preferences", "changedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "preferences": { "$ref": "#/components/schemas/Preferences" },
+          "changedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "StoredPreferences": {
+        "type": "object",
+        "required": ["preferences"],
+        "additionalProperties": false,
+        "properties": {
+          "preferences": { "oneOf": [{ "$ref": "#/components/schemas/Preferences" }, { "type": "null" }] },
+          "changedAt": { "type": "string", "format": "date-time" }
         }
       }
     }
