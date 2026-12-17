@@ -51,6 +51,7 @@ const _keys = [
   LocationController.cityKey,
   PreferencesSync.pendingKey,
   OnboardingController.seenKey,
+  OnboardingController.locationExplainedKey,
 ];
 
 Future<void> _seed() async {
@@ -68,6 +69,7 @@ Future<void> _seed() async {
       .selectCity('London');
   await SharedPreferencesAsync().setBool(PreferencesSync.pendingKey, true);
   await OnboardingController().markSeen();
+  await OnboardingController().markLocationExplained();
   await Future<void>.delayed(const Duration(milliseconds: 50));
 }
 

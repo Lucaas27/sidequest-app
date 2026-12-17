@@ -28,8 +28,8 @@ import '../../profile/application/recently_viewed_controller.dart';
 import '../../profile/application/vibe_defaults_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../location/location_controller.dart';
+import '../../location/presentation/location_explanation.dart';
 import '../../location/location_service.dart';
-import '../../../core/market/launch_cities.dart';
 import 'app_header.dart';
 import 'welcome_screen.dart';
 import '../data/app_update_client.dart';
@@ -198,30 +198,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
     if (!mounted) return;
     await _preferences.load();
+    if (!mounted) return;
     var chooseCity = !_preferences.locationServices;
-    if (widget.showLocationRationale &&
-        _preferences.locationServices &&
-        mounted) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Find activities near you'),
-          content: const Text(
-            'Allow location while using Sidequest to search nearby. You can choose a city instead.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Choose a city'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Continue'),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true) {
+    if (_preferences.locationServices && !_onboarding.locationExplained) {
+      final proceed = await showLocationExplanation(context);
+      await _onboarding.markLocationExplained();
+      if (!proceed) {
         chooseCity = true;
         await _preferences.setLocationServices(false);
       }
@@ -248,26 +230,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Future<void> _syncLocationPreference() async {
     final enabled = _preferences.locationServices;
     if (enabled && widget.showLocationRationale && mounted) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Find activities near you'),
-          content: const Text(
-            'Allow location while using Sidequest to search nearby. You can choose a city instead.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Choose a city'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Continue'),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true) {
+      final proceed = await showLocationExplanation(context);
+      if (!proceed) {
         await _preferences.setLocationServices(false);
         await _location.refresh(enabled: false);
         _showCityPicker();
@@ -280,19 +244,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _showCityPicker() async {
-    final city = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Choose your city'),
-        children: [
-          for (final city in launchCities.keys)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, city),
-              child: Text(city),
-            ),
-        ],
-      ),
-    );
+    final city = await showCityPicker(context);
     if (city != null) await _location.selectCity(city);
   }
 

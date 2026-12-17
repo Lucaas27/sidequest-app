@@ -43,7 +43,10 @@ class _RecordingRepository implements ActivityRepository {
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({'onboarding.seen': true});
+        InMemorySharedPreferencesAsync.withData({
+          'onboarding.seen': true,
+          'onboarding.locationExplained': true,
+        });
   });
 
   for (final access in LocationAccess.values) {

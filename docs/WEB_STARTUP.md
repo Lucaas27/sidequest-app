@@ -118,6 +118,8 @@ Screens: `explore`, `filters`, `detail`, `quiz`, `map`, `saved`, `profile`, plus
 | Screen | What it shows | Fixture answer |
 | --- | --- | --- |
 | `welcome` | The first-launch welcome page. Every other screen starts as someone who has already seen it | normal |
+| `location` | The location explanation, before the phone is asked | normal |
+| `city` | The city picker, opened from the explanation | normal |
 | `delete` | Profile, then the 'Delete my data?' confirmation (signed-out wording) | normal |
 | `signin` | Profile, then the sign-in sheet. Needs `--accounts` | normal |
 | `explore-empty` | Explore with no activities | `empty` |
